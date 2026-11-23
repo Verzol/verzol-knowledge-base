@@ -1,0 +1,12 @@
+---
+title: "Experience"
+description: "Bài học từ công việc thực tế. Tên khách hàng, dữ liệu nội bộ và cấu hình đã được ẩn danh."
+listing:
+  contents: _listing.yml
+  type: default
+  sort: "date desc"
+  categories: numbered
+  filter-ui: true
+  date-format: iso
+  fields: [date, title, description, categories]
+---

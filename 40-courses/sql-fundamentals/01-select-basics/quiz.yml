@@ -1,0 +1,59 @@
+lesson: 01-select-basics
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Theo thứ tự xử lý logic của một câu SELECT, mệnh đề nào được xử lý đầu tiên?"
+    options:
+      a: "SELECT"
+      b: "WHERE"
+      c: "FROM"
+      d: "ORDER BY"
+    answer: c
+    explanation: "Engine xác định nguồn dữ liệu (FROM) trước, lọc dòng (WHERE), rồi mới tính các cột trong SELECT; ORDER BY và LIMIT chạy sau cùng."
+    difficulty: easy
+    tags: [select, query-order]
+
+  - id: q2
+    type: true_false
+    prompt: "Câu `SELECT * FROM customers WHERE city = NULL;` trả về các khách hàng chưa có city."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "So sánh với NULL bằng `=` cho kết quả UNKNOWN, không phải TRUE, nên không dòng nào được trả về. Phải viết `WHERE city IS NULL`."
+    difficulty: easy
+    tags: [null-handling, where]
+
+  - id: q3
+    type: multi_choice
+    prompt: "Điều kiện WHERE nào trả về đúng các khách hàng có city là 'Hanoi' hoặc 'Hue', và chỉ những khách hàng đó?"
+    options:
+      a: "city IN ('Hanoi', 'Hue')"
+      b: "city = 'Hanoi' OR city = 'Hue'"
+      c: "city = 'Hanoi' AND city = 'Hue'"
+      d: "city BETWEEN 'Hanoi' AND 'Hue'"
+    answer: [a, b]
+    explanation: "IN là cách viết gọn của nhiều điều kiện OR. AND không bao giờ đúng vì một dòng không thể có hai giá trị city cùng lúc. BETWEEN so sánh theo thứ tự chuỗi nên lấy cả các giá trị nằm giữa, ví dụ 'Hoi An'."
+    difficulty: medium
+    tags: [where, in, between]
+
+  - id: q4
+    type: short_answer
+    prompt: "Từ khoá nào đặt ngay sau SELECT để loại các dòng trùng lặp khỏi kết quả?"
+    answer: DISTINCT
+    explanation: "`SELECT DISTINCT account_type FROM accounts;` trả về mỗi giá trị account_type đúng một lần."
+    difficulty: easy
+    tags: [distinct]
+
+  - id: q5
+    type: single_choice
+    prompt: "Trên PostgreSQL, câu `SELECT balance / 1000000.0 AS balance_million FROM accounts WHERE balance_million > 10;` báo lỗi. Vì sao?"
+    options:
+      a: "Không được chia cho số thập phân trong SELECT."
+      b: "WHERE được xử lý trước SELECT nên alias balance_million chưa tồn tại."
+      c: "Alias phải đặt trong dấu nháy kép."
+      d: "Thiếu ORDER BY trước WHERE."
+    answer: b
+    explanation: "Alias chỉ có sau bước SELECT. Lặp lại biểu thức trong WHERE (`WHERE balance / 1000000.0 > 10`) hoặc dùng subquery. Alias dùng được trong ORDER BY. SQLite chấp nhận alias trong WHERE, nhưng đó là mở rộng riêng, không theo chuẩn."
+    difficulty: medium
+    tags: [alias, query-order]

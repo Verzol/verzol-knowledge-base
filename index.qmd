@@ -1,0 +1,32 @@
+---
+title: "Verzol Knowledge Base"
+listing:
+  id: recent
+  contents: _listing-recent.yml
+  type: table
+  sort: "date desc"
+  max-items: 5
+  sort-ui: false
+  filter-ui: false
+  date-format: iso
+  fields: [date, title, description]
+  field-display-names:
+    date: "Cập nhật"
+    title: "Ghi chú"
+    description: "Tóm tắt"
+---
+
+Kho kiến thức cá nhân về data engineering, banking, project management và english teaching. Mỗi ghi chú đi qua vòng **capture -> distill -> practice -> review**: ghi nhanh, chắt lọc thành kiến thức, luyện tập bằng course và quiz, rồi ôn lại hằng tuần.
+
+## Các mục
+
+- [Knowledge](10-knowledge/index.qmd): kiến thức đã chắt lọc, chia theo domain.
+- [Findings](20-findings/index.qmd): phát hiện nhỏ (TIL), có bằng chứng tái hiện được.
+- [Experience](30-experience/index.qmd): bài học rút ra từ công việc thực tế, đã ẩn danh.
+- [Courses](40-courses/index.qmd): khoá học tự soạn gồm bài học, lab và quiz.
+- [Glossary](60-glossary/index.qmd): thuật ngữ và định nghĩa ngắn.
+
+## Cập nhật gần đây
+
+::: {#recent}
+:::

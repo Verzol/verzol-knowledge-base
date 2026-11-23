@@ -1,0 +1,18 @@
+title: SQL Fundamentals
+description: >-
+  Nền tảng SQL cho Data Analyst / Data Engineer: lấy, lọc, sắp xếp và tổng hợp dữ liệu.
+  Ví dụ và lab dùng dữ liệu ngân hàng giả lập, chạy được trên PostgreSQL và SQLite.
+goals:
+  - Viết câu SELECT để lấy, lọc, sắp xếp và giới hạn dữ liệu
+  - Xử lý đúng NULL trong điều kiện lọc và trong hàm aggregate
+  - Tổng hợp dữ liệu bằng GROUP BY, HAVING và các hàm aggregate
+  - Giải thích được thứ tự xử lý logic của một câu query
+prerequisites:
+  - Biết khái niệm bảng, dòng, cột
+  - Có PostgreSQL hoặc SQLite để chạy lab (DBeaver hoặc DB Browser for SQLite đều dùng được)
+estimated_hours: 4
+lessons:
+  - id: 01-select-basics
+    title: SELECT cơ bản
+  - id: 02-aggregation
+    title: Aggregation với GROUP BY và HAVING

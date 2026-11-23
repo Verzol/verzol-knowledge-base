@@ -1,0 +1,55 @@
+project:
+  type: website
+  output-dir: _site
+  # Turns note frontmatter (updated, tags) into listing data (date, categories).
+  pre-render: scripts/build_listings.py
+  render:
+    - "*.qmd"
+    - "*.md"
+    - "!README.md"
+    - "!ROADMAP.md"
+    - "!CONVENTIONS.md"
+    - "!00-inbox/"
+    - "!templates/"
+    - "!scripts/"
+    - "!.obsidian/"
+  resources:
+    - "40-courses/**/lab/*.sql"
+    - "assets/"
+
+website:
+  title: "Verzol Knowledge Base"
+  site-url: "https://verzol.github.io/verzol-knowledge-base/"
+  repo-url: "https://github.com/Verzol/verzol-knowledge-base"
+  search: true
+  page-navigation: false
+  navbar:
+    background: "#FFFFFF"
+    foreground: "#1F2328"
+    left:
+      - href: 10-knowledge/index.qmd
+        text: Knowledge
+      - href: 20-findings/index.qmd
+        text: Findings
+      - href: 30-experience/index.qmd
+        text: Experience
+      - href: 40-courses/index.qmd
+        text: Courses
+      - href: 60-glossary/index.qmd
+        text: Glossary
+    right:
+      - icon: github
+        href: "https://github.com/Verzol/verzol-knowledge-base"
+        aria-label: GitHub
+
+format:
+  html:
+    theme: default
+    css: styles.css
+    lang: vi
+    toc: true
+    toc-depth: 2
+    highlight-style: github
+    code-copy: true
+    anchor-sections: true
+    link-external-newwindow: true

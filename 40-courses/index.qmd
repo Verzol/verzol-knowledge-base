@@ -1,0 +1,15 @@
+---
+title: "Courses"
+description: "Khoá học tự soạn. Mỗi bài có lý thuyết, lab SQL và quiz chạy bằng scripts/quiz.py."
+listing:
+  contents: _listing.yml
+  type: table
+  sort: false
+  categories: true
+  filter-ui: false
+  sort-ui: false
+  fields: [title, description]
+  field-display-names:
+    title: "Bài học"
+    description: "Nội dung"
+---

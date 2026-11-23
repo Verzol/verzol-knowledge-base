@@ -1,0 +1,15 @@
+---
+title: "Glossary"
+description: "Thuật ngữ và định nghĩa ngắn."
+listing:
+  contents: _listing.yml
+  type: table
+  sort: "title"
+  categories: true
+  filter-ui: true
+  sort-ui: false
+  fields: [title, description]
+  field-display-names:
+    title: "Thuật ngữ"
+    description: "Định nghĩa"
+---

@@ -1,0 +1,13 @@
+---
+title: "Knowledge"
+description: "Kiến thức đã chắt lọc. Lọc theo domain hoặc tag ở cột Categories."
+listing:
+  contents: _listing.yml
+  type: default
+  sort: "date desc"
+  categories: numbered
+  filter-ui: true
+  sort-ui: [date, title]
+  date-format: iso
+  fields: [date, title, description, categories]
+---
