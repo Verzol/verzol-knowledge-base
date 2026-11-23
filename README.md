@@ -6,6 +6,9 @@ Kho kiến thức cá nhân để học và làm việc trong các domain: data 
 - Publish: Quarto website trên GitHub Pages.
 - Ngôn ngữ nội dung: tiếng Việt, giữ thuật ngữ kỹ thuật bằng English. Tên file và folder: English, kebab-case.
 
+![Bản đồ repo: soạn thảo, các folder theo vòng capture, distill, practice, review, và publish lên GitHub Pages](assets/repo-map.png)
+<!-- alt: Bản đồ repo verzol-knowledge-base. Ghi chú được soạn trong Obsidian hoặc tạo bằng new_note.py từ templates, đi qua các folder theo vòng capture, distill, practice và review hằng tuần, rồi được validate và render bằng Quarto lên GitHub Pages mỗi khi push lên main. -->
+
 ## Quy trình: capture -> distill -> practice -> review
 
 | Bước | Làm gì | Ở đâu |
@@ -14,6 +17,9 @@ Kho kiến thức cá nhân để học và làm việc trong các domain: data 
 | Distill | Viết lại bằng lời mình, có ví dụ và giới hạn áp dụng | `10-knowledge/`, `60-glossary/`, `30-experience/` |
 | Practice | Biến kiến thức ổn định thành bài học, lab và quiz | `40-courses/` |
 | Review | 30 phút mỗi tuần: dọn inbox, nâng cấp 1 đến 2 note, làm lại một quiz cũ | Xem [CONVENTIONS.md](CONVENTIONS.md) |
+
+![Vòng học: điều kiện để một note đi từ capture sang distill, practice, và vai trò của review hằng tuần](assets/learning-loop.png)
+<!-- alt: Vòng học capture, distill, practice, review. Điều mới gặp được ghi vào inbox, findings hoặc resources, rồi được chắt lọc thành knowledge note theo các điều kiện nâng cấp; khi có từ 3 note growing cùng chủ đề thì soạn thành course có quiz; câu quiz làm sai đưa về đọc lại note, và review hằng tuần giữ cho cả vòng chạy. -->
 
 ## Bản đồ thư mục
 
@@ -80,3 +86,6 @@ quarto render       # build ra _site/
 ```
 
 Mỗi lần push lên `main`, GitHub Actions chạy `validate.py`, render site và deploy lên GitHub Pages.
+
+![Quy trình publish: push lên main, validate, render bằng Quarto, deploy lên GitHub Pages](assets/publish-pipeline.png)
+<!-- alt: Quy trình publish site lên GitHub Pages. Sau khi sửa note và kiểm tra trên máy, push lên main kích hoạt GitHub Actions: validate.py chạy trước, lỗi thì dừng và không deploy; nếu qua, Quarto render site (build_listings.py chạy trước) rồi deploy lên GitHub Pages. -->
