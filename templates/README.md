@@ -1,14 +1,14 @@
 # templates
 
-Một template cho mỗi loại note: `knowledge`, `finding`, `experience`, `lesson`, `resource`, `glossary`.
+One template per note type: `knowledge`, `finding`, `experience`, `lesson`, `resource`, `glossary`.
 
-**Thuộc về đây**
+**Belongs here**
 
-- Chỉ các file template. `scripts/new_note.py` copy từ đây và điền `{{title}}`, `{{date}}`.
-- Có thể dùng trực tiếp trong Obsidian (core plugin Templates, folder đã cấu hình là `templates`).
+- Templates only. `scripts/new_note.py` copies them and fills in `{{title}}` and `{{date}}`.
+- They also work in Obsidian (Templates core plugin, folder already set to `templates`).
 
-**Không thuộc về đây**
+**Does not belong here**
 
-- Ghi chú thật. Folder này không được validate và không được publish.
+- Real notes. This folder is not validated and not published.
 
-Khi sửa template, giữ đủ các trường frontmatter trong CONVENTIONS.md.
+Section headings are in Vietnamese; `new_note.py --translate` swaps them for English in the `.en.md` copy. When editing a template, keep every frontmatter field from CONVENTIONS.md.

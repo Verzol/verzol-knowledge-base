@@ -1,17 +1,19 @@
 # 10-knowledge
 
-Kiến thức đã chắt lọc (distill), viết lại bằng lời mình, chia theo domain:
+Distilled knowledge, rewritten in your own words, one subfolder per domain:
 `data-engineering/`, `banking/`, `project-management/`, `english-teaching/`.
 
-**Thuộc về đây**
+**Belongs here**
 
-- Khái niệm, kỹ thuật, nguyên lý đã hiểu đủ để giải thích lại, có ví dụ và giới hạn áp dụng.
-- Finding được dùng lại nhiều lần, đã nâng cấp thành kiến thức (xem CONVENTIONS.md).
+- Concepts, techniques and principles you understand well enough to explain, with examples and limits.
+- Findings you keep reusing, promoted to a knowledge note (see CONVENTIONS.md).
+- English versions of notes, next to the original: `note.md` + `note.en.md`.
 
-**Không thuộc về đây**
+**Does not belong here**
 
-- Ghi chép thô, trích dẫn chưa xử lý: để ở `00-inbox/` hoặc `50-resources/`.
-- Định nghĩa một hai câu: để ở `60-glossary/`.
-- Trải nghiệm dự án cụ thể: để ở `30-experience/`.
+- Raw notes and unprocessed quotes: keep them in `00-inbox/` or `50-resources/`.
+- One- or two-sentence definitions: put them in `60-glossary/`.
+- Stories from a specific project: put them in `30-experience/`.
 
-Tạo mới: `python scripts/new_note.py knowledge "<title>" --domain <domain>`
+New note: `python scripts/new_note.py knowledge "<title>" --domain <domain>`
+English version: `python scripts/new_note.py --translate 10-knowledge/<domain>/<note>.md`

@@ -1,15 +1,15 @@
 # 00-inbox
 
-Nơi ghi nhanh (capture). Ghi trước, sắp xếp sau.
+Quick capture. Write first, sort later.
 
-**Thuộc về đây**
+**Belongs here**
 
-- Ý tưởng, câu hỏi, link, đoạn ghi chú vừa gặp mà chưa kịp xử lý.
-- Ghi chú tạo bằng `python scripts/new_note.py <type> "<title>" --inbox`.
+- Ideas, questions, links and half-formed notes you have not processed yet.
+- Notes created with `python scripts/new_note.py <type> "<title>" --inbox`.
 
-**Không thuộc về đây**
+**Does not belong here**
 
-- Ghi chú đã chắt lọc xong: chuyển sang đúng folder (10 đến 60).
-- Ghi chú nằm đây quá 2 tuần: xử lý trong weekly review (chuyển đi hoặc xoá).
+- Notes that are already distilled: move them to the right folder (10 to 60).
+- Anything older than two weeks: handle it in the weekly review (move it or delete it).
 
-Ghi chú trong inbox vẫn phải có frontmatter (dùng template). Inbox không được publish lên site.
+Inbox notes still need frontmatter (use a template). The inbox is never published to the site.

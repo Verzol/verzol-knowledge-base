@@ -11,22 +11,24 @@ listing:
   date-format: iso
   fields: [date, title, description]
   field-display-names:
-    date: "Cập nhật"
-    title: "Ghi chú"
-    description: "Tóm tắt"
+    date: "Updated"
+    title: "Note"
+    description: "Summary"
 ---
 
-Kho kiến thức cá nhân về data engineering, banking, project management và english teaching. Mỗi ghi chú đi qua vòng **capture -> distill -> practice -> review**: ghi nhanh, chắt lọc thành kiến thức, luyện tập bằng course và quiz, rồi ôn lại hằng tuần.
+A personal knowledge base for data engineering, banking, project management and English teaching. Every note goes through **capture -> distill -> practice -> review**: write it down quickly, distill it into knowledge, practice it with courses and quizzes, and review it every week.
 
-## Các mục
+Notes are written in Vietnamese with technical terms in English. Some notes also have an English version; pick the `en` category on a section page to list them.
 
-- [Knowledge](10-knowledge/index.qmd): kiến thức đã chắt lọc, chia theo domain.
-- [Findings](20-findings/index.qmd): phát hiện nhỏ (TIL), có bằng chứng tái hiện được.
-- [Experience](30-experience/index.qmd): bài học rút ra từ công việc thực tế, đã ẩn danh.
-- [Courses](40-courses/index.qmd): khoá học tự soạn gồm bài học, lab và quiz.
-- [Glossary](60-glossary/index.qmd): thuật ngữ và định nghĩa ngắn.
+## Sections
 
-## Cập nhật gần đây
+- [Knowledge](10-knowledge/index.qmd): distilled knowledge, grouped by domain.
+- [Findings](20-findings/index.qmd): small findings (TIL) with reproducible evidence.
+- [Experience](30-experience/index.qmd): lessons from real work, anonymized.
+- [Courses](40-courses/index.qmd): self-made courses with lessons, labs and quizzes.
+- [Glossary](60-glossary/index.qmd): terms and short definitions.
+
+## Recently updated
 
 ::: {#recent}
 :::

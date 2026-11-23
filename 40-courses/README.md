@@ -1,26 +1,26 @@
 # 40-courses
 
-Khoá học tự soạn (practice). Mỗi khoá là một folder:
+Self-made courses (practice). Each course is one folder:
 
 ```
 <course>/
   course.yml              # title, description, goals, prerequisites, estimated_hours, lessons
   01-<slug>/
-    lesson.md             # lý thuyết, ví dụ, lab
-    quiz.yml              # 5 câu hỏi, schema trong CONVENTIONS.md
-    lab/exercise.sql      # đề bài (kèm dữ liệu mẫu)
-    lab/solution.sql      # lời giải
+    lesson.md             # theory, examples, lab
+    quiz.yml              # 5 questions, schema in CONVENTIONS.md
+    lab/exercise.sql      # exercises, with sample data
+    lab/solution.sql      # solutions, with expected results
 ```
 
-**Thuộc về đây**
+**Belongs here**
 
-- Kiến thức đã ổn định, đủ để dạy lại cho chính mình hoặc người khác.
+- Knowledge stable enough to teach back to yourself or someone else.
 
-**Không thuộc về đây**
+**Does not belong here**
 
-- Ghi chú đang học dở: để ở `10-knowledge/` với status `seed` hoặc `growing`.
-- Câu hỏi viết dạng văn xuôi trong Markdown: quiz luôn là file YAML.
+- Notes you are still learning: keep them in `10-knowledge/` with status `seed` or `growing`.
+- Questions written as prose in Markdown: quizzes are always YAML files.
 
-Làm quiz: `python scripts/quiz.py 40-courses/sql-fundamentals/01-select-basics/quiz.yml`
-Cả khoá: `python scripts/quiz.py --course 40-courses/sql-fundamentals`
-Thêm bài: `python scripts/new_note.py lesson "<title>" --course <course>`
+Take a quiz: `python scripts/quiz.py 40-courses/sql-fundamentals/01-select-basics/quiz.yml`
+Whole course: `python scripts/quiz.py --course 40-courses/sql-fundamentals`
+Add a lesson: `python scripts/new_note.py lesson "<title>" --course <course>`

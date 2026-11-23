@@ -22,10 +22,10 @@ from pathlib import Path
 import yaml
 
 from kb_common import (
-    CONFIDENCES, DIFFICULTIES, DOMAINS, FINDING_NAME_RE, INBOX_DIR, KEBAB_NAME_RE,
-    KNOWLEDGE_DOMAINS, QUESTION_TYPES, REPO_ROOT, REQUIRED_FIELDS, STATUSES, TYPE_DIRS,
-    TYPES, FrontmatterError, as_date, iter_notes, iter_quizzes, load_yaml, read_note, rel,
-    use_utf8_console,
+    CONFIDENCES, DIFFICULTIES, DOMAINS, EN_SUFFIX, FINDING_NAME_RE, INBOX_DIR, KEBAB_NAME_RE,
+    KNOWLEDGE_DOMAINS, LANGS, OPTIONAL_FIELDS, QUESTION_TYPES, REPO_ROOT, REQUIRED_FIELDS,
+    STATUSES, TYPE_DIRS, TYPES, FrontmatterError, as_date, iter_notes, iter_quizzes,
+    load_yaml, read_note, rel, use_utf8_console,
 )
 
 
@@ -84,7 +84,7 @@ def check_note(path: Path, report: Report) -> None:
     missing = [f for f in REQUIRED_FIELDS if f not in meta]
     for field in missing:
         report.error(path, f"missing field: {field}")
-    for field in sorted(set(meta) - set(REQUIRED_FIELDS)):
+    for field in sorted(set(meta) - set(REQUIRED_FIELDS) - set(OPTIONAL_FIELDS)):
         report.warn(path, f"unknown field: {field}")
 
     title = meta.get("title")
@@ -127,7 +127,43 @@ def check_note(path: Path, report: Report) -> None:
             elif not (path.parent / target).exists():
                 report.error(path, f"related path does not exist: {link}")
 
+    check_language(path, meta, report)
     check_location(path, note_type, domain, report)
+
+
+def check_language(path: Path, meta: dict, report: Report) -> None:
+    """lang matches the filename; a translation pair must point at each other."""
+    lang = meta.get("lang")
+    if "lang" in meta and lang not in LANGS:
+        report.error(path, f"lang '{lang}' not in {list(LANGS)}")
+        return
+    is_en_file = path.name.endswith(EN_SUFFIX)
+    if lang == "en" and not is_en_file:
+        report.error(path, f"lang is 'en' but the filename does not end with {EN_SUFFIX}")
+    if lang == "vi" and is_en_file:
+        report.error(path, f"filename ends with {EN_SUFFIX} but lang is 'vi'")
+
+    if "translation" not in meta:
+        return
+    link = meta["translation"]
+    if not (isinstance(link, str) and link.strip()):
+        report.error(path, "translation must be a relative path to the other-language note")
+        return
+    other = (path.parent / link).resolve()
+    if not other.is_file():
+        report.error(path, f"translation path does not exist: {link}")
+        return
+    try:
+        other_meta, _ = read_note(other)
+    except (FrontmatterError, UnicodeDecodeError):
+        return  # the other file reports its own frontmatter error
+    back = other_meta.get("translation")
+    if not isinstance(back, str) or (other.parent / back).resolve() != path.resolve():
+        report.error(path, f"{link} does not link back here in its 'translation' field")
+    if other_meta.get("lang") == lang:
+        report.error(path, f"translation {link} has the same lang '{lang}'")
+    if other_meta.get("type") != meta.get("type"):
+        report.error(path, f"translation {link} has a different type '{other_meta.get('type')}'")
 
 
 def check_location(path: Path, note_type, domain, report: Report) -> None:
@@ -143,9 +179,9 @@ def check_location(path: Path, note_type, domain, report: Report) -> None:
     name = path.name
     if expected_type == "finding":
         if not FINDING_NAME_RE.match(name):
-            report.error(path, "finding filename must be YYYY-MM-DD-short-slug.md")
+            report.error(path, "finding filename must be YYYY-MM-DD-short-slug.md (or .en.md)")
     elif not KEBAB_NAME_RE.match(name):
-        report.error(path, "filename must be kebab-case: lowercase letters, digits, hyphens")
+        report.error(path, "filename must be kebab-case (lowercase letters, digits, hyphens), ending .md or .en.md")
 
     if expected_type == "knowledge":
         if len(parts) != 3 or parts[1] not in KNOWLEDGE_DOMAINS:
@@ -153,8 +189,8 @@ def check_location(path: Path, note_type, domain, report: Report) -> None:
         elif domain in DOMAINS and domain != parts[1]:
             report.error(path, f"domain '{domain}' does not match folder '{parts[1]}'")
 
-    if expected_type == "lesson" and name != "lesson.md":
-        report.error(path, "notes inside 40-courses/ must be named lesson.md")
+    if expected_type == "lesson" and name not in ("lesson.md", "lesson.en.md"):
+        report.error(path, "notes inside 40-courses/ must be named lesson.md (or lesson.en.md)")
 
 
 # --- quizzes ----------------------------------------------------------------

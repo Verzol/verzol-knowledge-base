@@ -23,11 +23,14 @@ DOMAINS = ("data-engineering", "banking", "project-management", "english-teachin
 KNOWLEDGE_DOMAINS = DOMAINS[:-1]
 STATUSES = ("seed", "growing", "evergreen")
 CONFIDENCES = ("low", "medium", "high")
+LANGS = ("vi", "en")
+EN_SUFFIX = ".en.md"  # English copy of a note lives next to it: note.md + note.en.md
 
 REQUIRED_FIELDS = (
-    "title", "type", "domain", "tags", "status", "confidence",
+    "title", "type", "domain", "tags", "status", "confidence", "lang",
     "created", "updated", "sources", "related",
 )
+OPTIONAL_FIELDS = ("translation",)  # relative path to the other-language copy
 
 QUESTION_TYPES = ("single_choice", "multi_choice", "true_false", "short_answer")
 DIFFICULTIES = ("easy", "medium", "hard")
@@ -46,8 +49,8 @@ TYPE_DIRS = {
 CONTENT_DIRS = (INBOX_DIR, *TYPE_DIRS.values())
 TEMPLATES_DIR = "templates"
 
-FINDING_NAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
-KEBAB_NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+FINDING_NAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*(?:\.en)?\.md$")
+KEBAB_NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.en)?\.md$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -81,8 +84,8 @@ class FrontmatterError(ValueError):
     pass
 
 
-def split_frontmatter(text: str) -> tuple[dict, str]:
-    """Return (metadata, body). Raise FrontmatterError if missing or invalid."""
+def split_raw(text: str) -> tuple[str, str]:
+    """Return (frontmatter YAML text, body) without parsing. Raise FrontmatterError."""
     text = text.lstrip("﻿")
     if not text.startswith("---"):
         raise FrontmatterError("missing frontmatter (file must start with '---')")
@@ -91,11 +94,13 @@ def split_frontmatter(text: str) -> tuple[dict, str]:
         raise FrontmatterError("first line must be exactly '---'")
     for i in range(1, len(lines)):
         if lines[i].strip() == "---":
-            raw = "".join(lines[1:i])
-            body = "".join(lines[i + 1:])
-            break
-    else:
-        raise FrontmatterError("frontmatter is not closed with '---'")
+            return "".join(lines[1:i]), "".join(lines[i + 1:])
+    raise FrontmatterError("frontmatter is not closed with '---'")
+
+
+def split_frontmatter(text: str) -> tuple[dict, str]:
+    """Return (metadata, body). Raise FrontmatterError if missing or invalid."""
+    raw, body = split_raw(text)
     try:
         meta = load_yaml(raw)
     except (yaml.YAMLError, ValueError) as exc:

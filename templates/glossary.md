@@ -5,6 +5,7 @@ domain: general  # data-engineering | banking | project-management | english-tea
 tags: []
 status: seed  # seed | growing | evergreen
 confidence: low  # low | medium | high
+lang: vi  # vi | en; English copy: python scripts/new_note.py --translate <note>
 created: "{{date}}"
 updated: "{{date}}"
 sources: []

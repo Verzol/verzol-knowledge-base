@@ -1,6 +1,6 @@
 ---
 title: "Glossary"
-description: "Thuật ngữ và định nghĩa ngắn."
+description: "Terms and short definitions."
 listing:
   contents: _listing.yml
   type: table
@@ -10,6 +10,6 @@ listing:
   sort-ui: false
   fields: [title, description]
   field-display-names:
-    title: "Thuật ngữ"
-    description: "Định nghĩa"
+    title: "Term"
+    description: "Definition"
 ---

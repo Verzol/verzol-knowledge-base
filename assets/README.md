@@ -1,14 +1,15 @@
 # assets
 
-Hình ảnh và file đính kèm dùng chung cho các ghi chú (Obsidian đã cấu hình dán ảnh vào đây).
+Images and attachments shared by notes and docs (Obsidian is set to paste images here).
 
-**Thuộc về đây**
+**Belongs here**
 
-- Ảnh chụp màn hình, sơ đồ, hình minh hoạ. Tên file kebab-case, ví dụ `scd-type-2-example.png`.
+- Screenshots, diagrams, illustrations. Kebab-case names, e.g. `scd-type-2-example.png`.
+- The README diagrams: `repo-map.png`, `learning-loop.png`, `publish-pipeline.png`.
 
-**Không thuộc về đây**
+**Does not belong here**
 
-- Ảnh chụp chứa dữ liệu nội bộ, tên khách hàng, thông tin hệ thống thật.
-- File lớn (video, dataset). Để link ngoài thay vì commit.
+- Screenshots showing internal data, client names or real system details.
+- Large files (videos, datasets). Link to them instead of committing them.
 
-Link từ ghi chú bằng đường dẫn tương đối, ví dụ `![SCD](../../assets/scd-type-2-example.png)`.
+Link from a note with a relative path, e.g. `![SCD](../../assets/scd-type-2-example.png)`.

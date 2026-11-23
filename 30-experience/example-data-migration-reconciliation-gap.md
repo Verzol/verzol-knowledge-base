@@ -5,6 +5,7 @@ domain: banking
 tags: [data-migration, reconciliation, uat, example]
 status: seed
 confidence: medium
+lang: vi
 created: 2026-11-23
 updated: 2026-11-23
 sources: []

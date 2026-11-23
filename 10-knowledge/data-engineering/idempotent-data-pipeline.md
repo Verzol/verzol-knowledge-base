@@ -5,6 +5,7 @@ domain: data-engineering
 tags: [pipeline, idempotency, backfill, merge, example]
 status: growing
 confidence: high
+lang: vi
 created: 2026-11-23
 updated: 2026-11-23
 sources:
@@ -14,7 +15,10 @@ related:
   - ../../60-glossary/etl-vs-elt.md
   - ../../60-glossary/scd.md
   - ../../20-findings/2026-11-23-postgres-null-in-unique-constraint.md
+translation: idempotent-data-pipeline.en.md
 ---
+
+> English: [idempotent-data-pipeline.en.md](idempotent-data-pipeline.en.md)
 
 > Ví dụ mẫu: ghi chú khởi tạo để minh hoạ cấu trúc một knowledge note. Sửa hoặc xoá tuỳ ý.
 

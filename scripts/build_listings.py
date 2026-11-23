@@ -86,7 +86,8 @@ def load_notes() -> list[dict]:
 def item(note: dict, page_dir: Path, date_field: str) -> dict:
     meta = note["meta"]
     date = as_date(meta.get(date_field))
-    categories = [meta.get("domain", "general"), *(meta.get("tags") or [])]
+    # Language first, so the site's category filter can show only vi or only en notes.
+    categories = [meta.get("lang", "vi"), meta.get("domain", "general"), *(meta.get("tags") or [])]
     return {
         "title": str(meta.get("title", note["path"].stem)),
         "path": href(note["path"], page_dir),

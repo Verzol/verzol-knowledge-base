@@ -1,6 +1,6 @@
 ---
 title: "Findings"
-description: "Phát hiện nhỏ (TIL), mới nhất lên đầu."
+description: "Small findings (TIL), newest first."
 listing:
   contents: _listing.yml
   type: default

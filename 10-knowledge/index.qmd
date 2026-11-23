@@ -1,6 +1,6 @@
 ---
 title: "Knowledge"
-description: "Kiến thức đã chắt lọc. Lọc theo domain hoặc tag ở cột Categories."
+description: "Distilled knowledge. Filter by language (vi, en), domain or tag in the categories list."
 listing:
   contents: _listing.yml
   type: default

@@ -5,6 +5,7 @@ domain: data-engineering
 tags: [pipeline, data-warehouse, example]
 status: seed
 confidence: high
+lang: vi
 created: 2026-11-23
 updated: 2026-11-23
 sources:

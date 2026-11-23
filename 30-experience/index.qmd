@@ -1,6 +1,6 @@
 ---
 title: "Experience"
-description: "Bài học từ công việc thực tế. Tên khách hàng, dữ liệu nội bộ và cấu hình đã được ẩn danh."
+description: "Lessons from real work. Client names, internal data and configs are anonymized."
 listing:
   contents: _listing.yml
   type: default

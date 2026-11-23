@@ -8,7 +8,9 @@ Quy ước chung cho mọi note trong repo. `scripts/validate.py` kiểm tra t�
 - Finding: `YYYY-MM-DD-short-slug.md`, ngày là ngày phát hiện. Ví dụ: `2026-11-23-postgres-null-in-unique-constraint.md`.
 - Lesson: `40-courses/<course>/<NN>-<slug>/lesson.md`, `NN` là số thứ tự hai chữ số.
 - Ảnh: `assets/<kebab-case>.png`.
-- Nội dung: tiếng Việt, giữ thuật ngữ kỹ thuật bằng English (pipeline, idempotent, GROUP BY, stakeholder...).
+- Bản tiếng Anh của một note: cùng tên, thêm `.en` trước `.md`, đặt cạnh bản gốc. Ví dụ: `idempotent-data-pipeline.en.md`. Xem mục 6.
+- Nội dung note: tiếng Việt, giữ thuật ngữ kỹ thuật bằng English (pipeline, idempotent, GROUP BY, stakeholder...).
+- Tài liệu public của repo (README gốc, README từng folder, trang chủ và các trang listing của site, sơ đồ trong `assets/`): English. CONVENTIONS.md, ROADMAP.md và template: tiếng Việt.
 - Không dùng emoji trong nội dung.
 
 ## 2. Link
@@ -29,10 +31,12 @@ domain: data-engineering # data-engineering | banking | project-management | eng
 tags: [pipeline, idempotency]
 status: seed             # seed | growing | evergreen
 confidence: medium       # low | medium | high
+lang: vi                 # vi | en
 created: 2026-11-23
 updated: 2026-11-23
 sources: ["Tên sách hoặc URL"]
 related: [../../60-glossary/scd.md]
+translation: idempotent-data-pipeline.en.md   # không bắt buộc: chỉ có khi note có bản ngôn ngữ kia
 ---
 ```
 
@@ -44,9 +48,11 @@ related: [../../60-glossary/scd.md]
 | `tags` | list | Kebab-case, English. Dùng `[]` khi trống |
 | `status` | enum | Xem vòng đời ở mục 4 |
 | `confidence` | enum | Mức chắc chắn về nội dung, không phải mức độ hoàn thiện |
+| `lang` | enum | `vi` hoặc `en`. File `.en.md` phải là `en`, file thường phải là `vi`. Quarto cũng dùng trường này cho thuộc tính `lang` của trang |
 | `created`, `updated` | date | `YYYY-MM-DD`; `updated` không sớm hơn `created`. Cập nhật `updated` mỗi khi sửa nội dung |
 | `sources` | list | Sách, tài liệu, URL. Dùng `[]` khi trống |
 | `related` | list | Đường dẫn tương đối tới note khác; file phải tồn tại |
+| `translation` | string, không bắt buộc | Đường dẫn tới bản ngôn ngữ kia. Hai file phải trỏ về nhau, khác `lang`, cùng `type` |
 
 Quiz không viết trong Markdown mà là file `quiz.yml` riêng:
 
@@ -91,7 +97,18 @@ Khi nâng cấp: tạo knowledge note mới, link ngược về finding trong `r
 - Tự viết được lab có lời giải và quiz 5 câu mà không cần tra lại tài liệu.
 - Có lý do để luyện lại định kỳ (kỹ năng cần cho công việc hoặc phỏng vấn).
 
-## 6. Weekly review (30 phút)
+## 6. Song ngữ: bản tiếng Anh của một note
+
+Bản gốc luôn là tiếng Việt. Bản tiếng Anh là file riêng đặt cạnh bản gốc: `note.md` + `note.en.md`.
+
+- **Khi nào dịch**: note đã `growing` hoặc `evergreen` và đáng chia sẻ (đồng nghiệp, phỏng vấn, portfolio). Không dịch note `seed`: nội dung còn thay đổi nhiều, dịch sớm là làm hai lần.
+- **Cách tạo**: `python scripts/new_note.py --translate <đường dẫn note.md>`. Script tạo `note.en.md` với heading đã đổi sang English, đặt `lang: en`, nối hai file qua trường `translation` và thêm dòng link chuyển ngôn ngữ ở đầu mỗi file. Phần thân vẫn là tiếng Việt kèm dòng `TODO`: dịch xong thì xoá dòng đó.
+- **Khi sửa nội dung**: sửa bản tiếng Việt trước, rồi cập nhật bản tiếng Anh trong cùng lần commit, hoặc ghi vào inbox để làm ở weekly review. Cập nhật `updated` ở cả hai file.
+- **Được phép khác nhau**: `title`, `created`, `updated`, phần thân. **Phải giống nhau**: `type`, `domain`, `tags`, `status`, `related`.
+- `validate.py` báo lỗi khi hai file không trỏ về nhau, cùng `lang`, khác `type`, hoặc khi tên file không khớp `lang`.
+- Ví dụ: [idempotent-data-pipeline.md](10-knowledge/data-engineering/idempotent-data-pipeline.md) và [idempotent-data-pipeline.en.md](10-knowledge/data-engineering/idempotent-data-pipeline.en.md).
+
+## 7. Weekly review (30 phút)
 
 | Thời lượng | Việc |
 |---|---|
@@ -101,7 +118,7 @@ Khi nâng cấp: tạo knowledge note mới, link ngược về finding trong `r
 
 Kết thúc review: chạy `python scripts/validate.py`, commit, push.
 
-## 7. Bảo mật và ẩn danh
+## 8. Bảo mật và ẩn danh
 
 - Repo được publish công khai. Không ghi tên khách hàng, tên dự án nội bộ, dữ liệu thật, log, cấu hình, số tài khoản, IP, connection string.
 - Experience log mô tả loại dự án và vai trò, không mô tả tổ chức cụ thể.

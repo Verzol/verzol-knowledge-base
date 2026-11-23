@@ -1,16 +1,16 @@
 # 30-experience
 
-Nhật ký trải nghiệm thực tế: chuyện gì đã xảy ra, root cause, lần sau làm khác thế nào.
+Experience logs: what happened, the root cause, and what to do differently next time.
 
-**Thuộc về đây**
+**Belongs here**
 
-- Bài học từ dự án, sự cố, cuộc họp, buổi dạy, đã được **ẩn danh**.
+- Lessons from projects, incidents, meetings and classes, **anonymized**.
 
-**Không thuộc về đây**
+**Does not belong here**
 
-- Tên khách hàng, tên dự án nội bộ, dữ liệu thật, log, cấu hình, số tài khoản, IP. Không bao giờ.
-- Kiến thức chung không gắn với trải nghiệm cụ thể: để ở `10-knowledge/`.
+- Client names, internal project names, real data, logs, configs, account numbers, IP addresses. Never.
+- General knowledge not tied to a specific experience: put it in `10-knowledge/`.
 
-Repo này được publish công khai lên GitHub Pages. Viết như thể đồng nghiệp và khách hàng đều đọc được.
+This repo is published publicly on GitHub Pages. Write as if your colleagues and clients will read it.
 
-Tạo mới: `python scripts/new_note.py experience "<title>" --domain <domain>`
+New log: `python scripts/new_note.py experience "<title>" --domain <domain>`

@@ -1,6 +1,6 @@
 ---
 title: "Courses"
-description: "Khoá học tự soạn. Mỗi bài có lý thuyết, lab SQL và quiz chạy bằng scripts/quiz.py."
+description: "Self-made courses. Each lesson has theory, a SQL lab and a quiz you run with scripts/quiz.py."
 listing:
   contents: _listing.yml
   type: table
@@ -10,6 +10,6 @@ listing:
   sort-ui: false
   fields: [title, description]
   field-display-names:
-    title: "Bài học"
-    description: "Nội dung"
+    title: "Lesson"
+    description: "Learning objectives"
 ---

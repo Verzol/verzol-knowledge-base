@@ -1,14 +1,14 @@
 # 50-resources
 
-Ghi chú về nguồn học: sách, khoá học, bài viết, video, tài liệu chính thức.
+Notes on learning sources: books, courses, articles, videos, official documentation.
 
-**Thuộc về đây**
+**Belongs here**
 
-- Thông tin nguồn, ý chính viết lại bằng lời mình, tối đa 2 trích dẫn, đánh giá.
+- Source details, the key ideas in your own words, at most 2 quotes, and your assessment.
 
-**Không thuộc về đây**
+**Does not belong here**
 
-- Chép nguyên văn cả chương hoặc cả bài: vi phạm bản quyền và không giúp nhớ.
-- File PDF, slide gốc: chỉ để link, không commit file của người khác.
+- Whole chapters or articles copied word for word: that breaks copyright and does not help you remember.
+- Original PDFs or slides: link to them, do not commit files you do not own.
 
-Tạo mới: `python scripts/new_note.py resource "<title>"`
+New note: `python scripts/new_note.py resource "<title>"`

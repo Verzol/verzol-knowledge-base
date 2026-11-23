@@ -1,13 +1,13 @@
 # 60-glossary
 
-Thuật ngữ: mỗi file một thuật ngữ, gồm định nghĩa ngắn, ví dụ và các khái niệm dễ nhầm.
+Terms: one file per term, with a short definition, an example, and what it is often confused with.
 
-**Thuộc về đây**
+**Belongs here**
 
-- Thuật ngữ, viết tắt hay gặp trong công việc và khi học (SCD, ETL, CIF, RACI...).
+- Terms and abbreviations you meet at work and while learning (SCD, ETL, CIF, RACI...).
 
-**Không thuộc về đây**
+**Does not belong here**
 
-- Giải thích dài có lý thuyết và nhiều ví dụ: viết thành knowledge note rồi link từ đây.
+- Long explanations with theory and several examples: write a knowledge note and link to it from here.
 
-Tạo mới: `python scripts/new_note.py glossary "<term>" --domain <domain>`
+New term: `python scripts/new_note.py glossary "<term>" --domain <domain>`

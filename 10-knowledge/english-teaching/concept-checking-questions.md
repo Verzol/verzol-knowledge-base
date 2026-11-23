@@ -5,6 +5,7 @@ domain: english-teaching
 tags: [ccq, checking-understanding, vocabulary, grammar, example]
 status: seed
 confidence: high
+lang: vi
 created: 2026-11-23
 updated: 2026-11-23
 sources:

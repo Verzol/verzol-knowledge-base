@@ -17,6 +17,10 @@ project:
     - "40-courses/**/lab/*.sql"
     - "assets/"
 
+# Site pages are English. Each note sets its own `lang` (vi or en) in frontmatter,
+# which overrides this per page: <html lang> and Quarto's UI labels follow the note.
+lang: en
+
 website:
   title: "Verzol Knowledge Base"
   site-url: "https://verzol.github.io/verzol-knowledge-base/"
@@ -46,7 +50,6 @@ format:
   html:
     theme: default
     css: styles.css
-    lang: vi
     toc: true
     toc-depth: 2
     highlight-style: github

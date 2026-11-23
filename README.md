@@ -1,44 +1,44 @@
 # verzol-knowledge-base
 
-Kho kiến thức cá nhân để học và làm việc trong các domain: data engineering, banking, project management, english teaching. Repo lưu bài học, ghi chú nghiên cứu, phát hiện nhỏ (TIL), nhật ký trải nghiệm thực tế và các khoá học tự soạn (lesson, quiz, lab).
+A personal knowledge base for learning and work across four domains: data engineering, banking, project management and English teaching. It holds lessons, research notes, small findings (TIL), anonymized experience logs, and self-made courses with lessons, quizzes and labs.
 
-- Soạn thảo: Obsidian, mở folder gốc của repo làm vault.
-- Publish: Quarto website trên GitHub Pages.
-- Ngôn ngữ nội dung: tiếng Việt, giữ thuật ngữ kỹ thuật bằng English. Tên file và folder: English, kebab-case.
+- Editing: Obsidian, with the repo root opened as the vault.
+- Publishing: a Quarto website on GitHub Pages.
+- Language: notes are written in Vietnamese, keeping technical terms in English. Any note can have an English version next to it (`note.md` + `note.en.md`). Repo docs are in English. File and folder names are English kebab-case.
 
-![Bản đồ repo: soạn thảo, các folder theo vòng capture, distill, practice, review, và publish lên GitHub Pages](assets/repo-map.png)
-<!-- alt: Bản đồ repo verzol-knowledge-base. Ghi chú được soạn trong Obsidian hoặc tạo bằng new_note.py từ templates, đi qua các folder theo vòng capture, distill, practice và review hằng tuần, rồi được validate và render bằng Quarto lên GitHub Pages mỗi khi push lên main. -->
+![Repo map: editing, the folders along capture, distill, practice and review, and publishing to GitHub Pages](assets/repo-map.png)
+<!-- alt: Map of the verzol-knowledge-base repo. Notes are written in Obsidian or created by new_note.py from templates, move through the folders along capture, distill, practice and a weekly review, and are validated and rendered by Quarto to GitHub Pages on every push to main. -->
 
-## Quy trình: capture -> distill -> practice -> review
+## Workflow: capture -> distill -> practice -> review
 
-| Bước | Làm gì | Ở đâu |
+| Step | What you do | Where |
 |---|---|---|
-| Capture | Ghi nhanh ý tưởng, câu hỏi, link, phát hiện | `00-inbox/`, `20-findings/`, `50-resources/` |
-| Distill | Viết lại bằng lời mình, có ví dụ và giới hạn áp dụng | `10-knowledge/`, `60-glossary/`, `30-experience/` |
-| Practice | Biến kiến thức ổn định thành bài học, lab và quiz | `40-courses/` |
-| Review | 30 phút mỗi tuần: dọn inbox, nâng cấp 1 đến 2 note, làm lại một quiz cũ | Xem [CONVENTIONS.md](CONVENTIONS.md) |
+| Capture | Jot down ideas, questions, links and findings quickly | `00-inbox/`, `20-findings/`, `50-resources/` |
+| Distill | Rewrite in your own words, with examples and limits | `10-knowledge/`, `60-glossary/`, `30-experience/` |
+| Practice | Turn stable knowledge into lessons, labs and quizzes | `40-courses/` |
+| Review | 30 minutes a week: clear the inbox, promote 1 to 2 notes, retake one old quiz | See [CONVENTIONS.md](CONVENTIONS.md) |
 
-![Vòng học: điều kiện để một note đi từ capture sang distill, practice, và vai trò của review hằng tuần](assets/learning-loop.png)
-<!-- alt: Vòng học capture, distill, practice, review. Điều mới gặp được ghi vào inbox, findings hoặc resources, rồi được chắt lọc thành knowledge note theo các điều kiện nâng cấp; khi có từ 3 note growing cùng chủ đề thì soạn thành course có quiz; câu quiz làm sai đưa về đọc lại note, và review hằng tuần giữ cho cả vòng chạy. -->
+![Learning loop: the rules for moving a note from capture to distill to practice, and the role of the weekly review](assets/learning-loop.png)
+<!-- alt: The capture, distill, practice, review loop. New things go into the inbox, findings or resources, are distilled into a knowledge note when they meet the promotion rules, become a course with a quiz once there are 3 or more growing notes on a topic; wrong quiz answers send you back to the note, and the weekly review keeps the loop running. -->
 
-## Bản đồ thư mục
+## Folder map
 
-| Folder | Nội dung |
+| Folder | Contents |
 |---|---|
-| [00-inbox/](00-inbox/) | Ghi nhanh, chưa xử lý. Không publish. |
-| [10-knowledge/](10-knowledge/) | Kiến thức đã chắt lọc, chia theo domain |
-| [20-findings/](20-findings/) | Phát hiện nhỏ có bằng chứng, tên file có ngày |
-| [30-experience/](30-experience/) | Bài học từ trải nghiệm thực tế, đã ẩn danh |
-| [40-courses/](40-courses/) | Khoá học tự soạn: lesson, quiz (YAML), lab |
-| [50-resources/](50-resources/) | Ghi chú về sách, khoá học, bài viết |
-| [60-glossary/](60-glossary/) | Thuật ngữ |
-| [templates/](templates/) | Template cho từng loại note |
-| [assets/](assets/) | Hình ảnh dùng chung |
-| [scripts/](scripts/) | Validate, quiz, tạo note, dữ liệu listing cho site |
+| [00-inbox/](00-inbox/) | Quick captures, not yet processed. Never published |
+| [10-knowledge/](10-knowledge/) | Distilled knowledge, one subfolder per domain |
+| [20-findings/](20-findings/) | Small findings with evidence, dated filenames |
+| [30-experience/](30-experience/) | Lessons from real work, anonymized |
+| [40-courses/](40-courses/) | Self-made courses: lessons, quizzes (YAML), labs |
+| [50-resources/](50-resources/) | Notes on books, courses and articles |
+| [60-glossary/](60-glossary/) | Terms |
+| [templates/](templates/) | One template per note type |
+| [assets/](assets/) | Shared images |
+| [scripts/](scripts/) | Validation, quizzes, note creation, site listing data |
 
-Quy ước đặt tên, frontmatter schema và vòng đời note: [CONVENTIONS.md](CONVENTIONS.md). Kế hoạch học theo quý: [ROADMAP.md](ROADMAP.md).
+Naming rules, the frontmatter schema and the note lifecycle are in [CONVENTIONS.md](CONVENTIONS.md) (Vietnamese). Quarterly learning plan: [ROADMAP.md](ROADMAP.md).
 
-## Cài đặt
+## Setup
 
 ```bash
 python -m venv .venv
@@ -46,7 +46,9 @@ python -m venv .venv
 pip install -r scripts/requirements.txt
 ```
 
-## Thêm một note
+Python 3.11+ and PyYAML only. Every script runs on Windows, macOS and Linux.
+
+## Add a note
 
 ```bash
 python scripts/new_note.py finding "postgres null in unique"
@@ -55,18 +57,26 @@ python scripts/new_note.py glossary "CDC" --domain data-engineering
 python scripts/new_note.py experience "cutover checklist" --domain banking
 python scripts/new_note.py resource "the data warehouse toolkit"
 python scripts/new_note.py lesson "joins" --course sql-fundamentals
-python scripts/new_note.py finding "some idea" --inbox      # ghi nhanh vào 00-inbox
+python scripts/new_note.py finding "some idea" --inbox      # quick capture into 00-inbox
 ```
 
-Script copy template đúng loại, điền title và ngày, đặt file vào đúng folder (finding có tên `YYYY-MM-DD-slug.md`). Sau khi viết xong:
+The script copies the right template, fills in the title and dates, and puts the file in the right folder (findings get a `YYYY-MM-DD-slug.md` name). When you are done writing:
 
 ```bash
 python scripts/validate.py
 ```
 
-Trong Obsidian: bật core plugin **Templates** (folder đã cấu hình là `templates`). Link giữa các note là Markdown link tương đối (`[text](../path/file.md)`), không dùng wikilink, để site Quarto hiển thị đúng.
+In Obsidian, turn on the **Templates** core plugin (the templates folder is already set to `templates`). Links between notes are relative Markdown links (`[text](../path/file.md)`), not wikilinks, so they also work on the Quarto site.
 
-## Làm quiz
+## Add an English version of a note
+
+```bash
+python scripts/new_note.py --translate 10-knowledge/data-engineering/idempotent-data-pipeline.md
+```
+
+This creates `idempotent-data-pipeline.en.md` next to the original, with the section headings already in English, and links the two files both ways through the `translation` frontmatter field and a language link at the top of each note. Translate the body, then run `validate.py`, which checks that every pair points at each other. Translate notes that are worth sharing (usually `growing` or `evergreen`), not every seed. Example pair: [idempotent-data-pipeline.md](10-knowledge/data-engineering/idempotent-data-pipeline.md) and [idempotent-data-pipeline.en.md](10-knowledge/data-engineering/idempotent-data-pipeline.en.md).
+
+## Take a quiz
 
 ```bash
 python scripts/quiz.py 40-courses/sql-fundamentals/01-select-basics/quiz.yml
@@ -74,18 +84,18 @@ python scripts/quiz.py 40-courses/sql-fundamentals/02-aggregation/quiz.yml --shu
 python scripts/quiz.py --course 40-courses/sql-fundamentals
 ```
 
-Sau mỗi câu, script hiện đáp án và giải thích; cuối bài hiện điểm. Kết quả được ghi vào `scripts/.quiz-history.csv` (không commit).
+After each question the script shows the answer and an explanation; at the end it shows your score. Results are appended to `scripts/.quiz-history.csv` (not committed). A quiz you stop halfway is not saved.
 
-## Xem site trên máy
+## Preview the site locally
 
-Cần cài [Quarto](https://quarto.org/docs/get-started/).
+Install [Quarto](https://quarto.org/docs/get-started/) first.
 
 ```bash
-quarto preview      # mở site, tự reload khi sửa file
-quarto render       # build ra _site/
+quarto preview      # opens the site and reloads on every save
+quarto render       # builds the site into _site/
 ```
 
-Mỗi lần push lên `main`, GitHub Actions chạy `validate.py`, render site và deploy lên GitHub Pages.
+On every push to `main`, GitHub Actions runs `validate.py`, renders the site and deploys it to GitHub Pages.
 
-![Quy trình publish: push lên main, validate, render bằng Quarto, deploy lên GitHub Pages](assets/publish-pipeline.png)
-<!-- alt: Quy trình publish site lên GitHub Pages. Sau khi sửa note và kiểm tra trên máy, push lên main kích hoạt GitHub Actions: validate.py chạy trước, lỗi thì dừng và không deploy; nếu qua, Quarto render site (build_listings.py chạy trước) rồi deploy lên GitHub Pages. -->
+![Publish pipeline: push to main, validate, render with Quarto, deploy to GitHub Pages](assets/publish-pipeline.png)
+<!-- alt: How the site is published to GitHub Pages. After editing and checking notes locally, a push to main triggers GitHub Actions: validate.py runs first and stops the run without deploying if it finds errors; otherwise Quarto renders the site (build_listings.py runs first) and it is deployed to GitHub Pages. -->
