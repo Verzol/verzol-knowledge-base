@@ -2,7 +2,7 @@
 title: "Experience"
 description: "Lessons from real work. Client names, internal data and configs are anonymized."
 listing:
-  contents: _listing.yml
+  contents: listing.yml
   type: default
   sort: "date desc"
   categories: numbered

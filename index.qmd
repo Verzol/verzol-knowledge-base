@@ -2,7 +2,7 @@
 title: "Verzol Knowledge Base"
 listing:
   id: recent
-  contents: _listing-recent.yml
+  contents: listing-recent.yml
   type: table
   sort: "date desc"
   max-items: 5

@@ -36,7 +36,7 @@ A personal knowledge base for learning and work across four domains: data engine
 | [assets/](assets/) | Shared images |
 | [scripts/](scripts/) | Validation, quizzes, note creation, site listing data |
 
-Naming rules, the frontmatter schema and the note lifecycle are in [CONVENTIONS.md](CONVENTIONS.md) (Vietnamese). Quarterly learning plan: [ROADMAP.md](ROADMAP.md).
+Naming rules, the frontmatter schema and the note lifecycle are in [CONVENTIONS.md](CONVENTIONS.md) (Vietnamese). Quarterly learning plan: [ROADMAP.md](ROADMAP.md). Change history, current state and open items: [WORKLOG.md](WORKLOG.md).
 
 ## Setup
 

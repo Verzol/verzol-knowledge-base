@@ -5,8 +5,8 @@ Can also be run by hand: python scripts/build_listings.py
 
 Why this exists: Quarto listings sort and filter on `date` and `categories`,
 while our schema uses `created` / `updated` and `tags`. This script maps one
-to the other and writes `_listing*.yml` files (gitignored; Quarto does not
-render files starting with "_"). Notes in 00-inbox/ are never published.
+to the other and writes `listing.yml` / `listing-recent.yml` files (gitignored;
+not named with a leading "_", which Quarto would skip). 00-inbox/ is never published.
 """
 
 from __future__ import annotations
@@ -111,7 +111,7 @@ def build_sections(notes: list[dict]) -> None:
         page_dir = REPO_ROOT / TYPE_DIRS[note_type]
         items = [item(n, page_dir, date_field) for n in notes if n["meta"].get("type") == note_type]
         items.sort(key=lambda i: (i["date"], i["title"]), reverse=True)
-        write(page_dir / "_listing.yml", items)
+        write(page_dir / "listing.yml", items)
 
 
 def build_courses(notes: list[dict]) -> None:
@@ -129,13 +129,13 @@ def build_courses(notes: list[dict]) -> None:
             entry["title"] = f"{course.get('title', manifest.parent.name)} {number:02d}: {entry['title']}"
             entry["categories"] = [course.get("title", manifest.parent.name)]
             items.append(entry)
-    write(courses_dir / "_listing.yml", items)
+    write(courses_dir / "listing.yml", items)
 
 
 def build_recent(notes: list[dict]) -> None:
     items = [item(n, REPO_ROOT, "updated") for n in notes]
     items.sort(key=lambda i: (i["date"], i["title"]), reverse=True)
-    write(REPO_ROOT / "_listing-recent.yml", items[:RECENT_COUNT])
+    write(REPO_ROOT / "listing-recent.yml", items[:RECENT_COUNT])
 
 
 def main() -> int:

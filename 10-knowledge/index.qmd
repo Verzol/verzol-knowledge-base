@@ -2,7 +2,7 @@
 title: "Knowledge"
 description: "Distilled knowledge. Filter by language (vi, en), domain or tag in the categories list."
 listing:
-  contents: _listing.yml
+  contents: listing.yml
   type: default
   sort: "date desc"
   categories: numbered

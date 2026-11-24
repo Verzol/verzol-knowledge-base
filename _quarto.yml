@@ -2,13 +2,16 @@ project:
   type: website
   output-dir: _site
   # Turns note frontmatter (updated, tags) into listing data (date, categories).
-  pre-render: scripts/build_listings.py
+  # Run through `python` explicitly: a bare .py path makes Quarto pick its own
+  # interpreter (on Windows the `py` launcher default), which may lack PyYAML.
+  pre-render: python scripts/build_listings.py
   render:
     - "*.qmd"
     - "*.md"
     - "!README.md"
     - "!ROADMAP.md"
     - "!CONVENTIONS.md"
+    - "!WORKLOG.md"
     - "!00-inbox/"
     - "!templates/"
     - "!scripts/"

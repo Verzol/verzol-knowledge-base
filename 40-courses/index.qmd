@@ -2,7 +2,7 @@
 title: "Courses"
 description: "Self-made courses. Each lesson has theory, a SQL lab and a quiz you run with scripts/quiz.py."
 listing:
-  contents: _listing.yml
+  contents: listing.yml
   type: table
   sort: false
   categories: true

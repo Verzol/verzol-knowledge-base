@@ -2,7 +2,7 @@
 title: "Glossary"
 description: "Terms and short definitions."
 listing:
-  contents: _listing.yml
+  contents: listing.yml
   type: table
   sort: "title"
   categories: true

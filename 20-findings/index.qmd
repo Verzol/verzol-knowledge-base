@@ -2,7 +2,7 @@
 title: "Findings"
 description: "Small findings (TIL), newest first."
 listing:
-  contents: _listing.yml
+  contents: listing.yml
   type: default
   sort: "date desc"
   categories: numbered
