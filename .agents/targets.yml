@@ -1,0 +1,48 @@
+# How the tool-neutral sources in .agents/ become files each AI coding tool reads.
+# Edit this file, then run: python scripts/sync_agents.py
+# validate.py fails if a generated file is out of date or edited by hand.
+#
+# Roles (.agents/roles/*.md) declare a tier and capabilities:
+#   tier: planning  -> plans and judges (research plan, question bank, adjudication)
+#   tier: routine   -> search, checklists, rubric grading
+#   capabilities    -> read, search, find, web_search, web_fetch
+#
+# Skills in .agents/skills/ are read in place by tools that support that path
+# (Antigravity CLI, Codex and others). Tools that need their own copy get one.
+
+targets:
+  claude:
+    # Claude Code: skills in .claude/skills, subagents in .claude/agents.
+    skills_dir: .claude/skills
+    agents_dir: .claude/agents
+    format: claude          # frontmatter: tools as a comma string, model alias
+    models:
+      planning: opus
+      routine: sonnet
+    tools:
+      read: Read
+      search: Grep
+      find: Glob
+      web_search: WebSearch
+      web_fetch: WebFetch
+
+  antigravity:
+    # Antigravity CLI (agy), which replaced Gemini CLI for personal Google plans on 2026-06-18.
+    # Reads .agents/skills natively (no skills copy) and custom agents from .agents/agents/<name>.md.
+    # docs: antigravity.google/docs/subagents. Check with /agents after a sync: a bad file is dropped silently.
+    skills_dir: null
+    agents_dir: .agents/agents
+    format: antigravity     # frontmatter: subagent: true, tools as a list, model as a tier
+    models:
+      # The agent `model` field takes only inherit, flash or pro (2026-11). A model id such as
+      # gemini-4-carbon stops the agent from registering (agy issues #1150, #1242, #1551).
+      # pro and flash both run Gemini 4 Hydrogen, so the only way to get Carbon or Neon is
+      # inherit: pick Gemini 4 Carbon in /model (not Orchestrator) before running /learn.
+      planning: inherit
+      routine: flash
+    tools:
+      read: view_file
+      search: grep_search
+      find: null            # glob tool name not confirmed; grep_search and view_file cover it
+      web_search: search_web
+      web_fetch: read_url_content

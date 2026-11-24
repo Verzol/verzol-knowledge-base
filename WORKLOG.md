@@ -13,18 +13,18 @@ For the rules on notes, read [CONVENTIONS.md](CONVENTIONS.md). For the learning 
 
 ## Current state
 
-- **Structure:** `00-inbox`, `10-knowledge` (4 domains), `20-findings`, `30-experience`, `40-courses`, `50-resources`, `60-glossary`, `templates`, `assets`, `scripts`. Root docs: README, CONVENTIONS, ROADMAP, CLAUDE, WORKLOG.
-- **Content:** 12 notes, 11 in Vietnamese plus 1 English copy. Course `sql-fundamentals` has 2 lessons, each with a 5-question quiz and a SQL lab. All sample content is generic and marked as an example.
-- **Languages:** notes are Vietnamese. An English copy is a separate `.en.md` file next to the original. Public docs (README files, site pages, diagrams) are English. CONVENTIONS.md, ROADMAP.md and the templates are Vietnamese.
-- **Tooling:** `validate.py`, `quiz.py`, `new_note.py` (including `--translate`) and `build_listings.py` in [scripts/](scripts/). Python 3.11+ with PyYAML.
-- **Site:** Quarto 1.11.9 renders it locally with no warnings. It has not been deployed yet.
-- **Git:** `main` has not been pushed. `origin/main` only has the initial commit.
+- **Structure:** `00-inbox`, `10-knowledge` (4 domains), `20-findings`, `30-experience`, `40-courses`, `50-resources`, `60-glossary`, `templates`, `assets`, `scripts`, `web`. Root docs: README, CONVENTIONS, ROADMAP, AGENTS, CLAUDE, GEMINI, WORKLOG.
+- **Content:** 18 notes, 17 in Vietnamese plus 1 English copy (`sql-for-analytics` hub note, 4 SQL resource notes, and Lesson 01 of `sql-for-analytics`). Course `sql-fundamentals` has 2 sample lessons; course `sql-for-analytics` has Lesson 01 (`01-select-filtering-null-logic`) with 2 `doc-diagrams` PNGs, a 6-exercise SQL lab verified on `sqlite3 3.49.1`, and a 7-question `quiz.yml` verified by `kb-fact-checker`.
+- **Languages:** notes are Vietnamese. An English copy is a separate `.en.md` file next to the original. Public docs (README files, `web/` UI copy, diagrams) are English/Vietnamese as appropriate. CONVENTIONS.md, ROADMAP.md and the templates are Vietnamese.
+- **Tooling:** `validate.py`, `quiz.py`, `new_note.py` (including `--translate`), `build_site_data.py`, `sync_agents.py` and `audit_tools.py` in [scripts/](scripts/). Python 3.11+ with PyYAML, plus Node.js 20+ for `web/`.
+- **Skills:** the `learn` skill (`start`, `lesson`, `study` and `audit` modes), written once in tool-neutral form in [.agents/](.agents/skills/learn/SKILL.md), together with 5 sub-agent roles (`kb-researcher`, `kb-lesson-author`, `kb-examiner`, `kb-fact-checker`, `kb-grader`) that each carry a tier (planning or routine). `scripts/sync_agents.py` generates the copies for Claude Code (`.claude/skills`, `.claude/agents`) and Antigravity CLI (`.agents/agents`); Antigravity, Codex and other tools read `.agents/skills` directly. Claude Code also has hand-written workflows in `.claude/workflows/` (`learn-research`, `learn-lesson`, `learn-audit-prep`, `learn-audit-grade`). The deterministic audit steps are in `scripts/audit_tools.py`. Project rules are in `AGENTS.md`, which `CLAUDE.md` imports and Antigravity reads directly.
+- **Site:** custom Vite + React + TypeScript SPA in [web/](web/) with the Verzol Neo-Pop theme, bespoke 20-icon SVG pack ([VerzolIcons.tsx](web/src/components/VerzolIcons.tsx)) and living Verzol Buddy companion ([VerzolBuddy.tsx](web/src/components/VerzolBuddy.tsx)), deployed through GitHub Actions (`publish.yml`) on every push to `main` to https://verzol.github.io/verzol-knowledge-base/. Includes a split-pane Course Studio (CodeMirror SQL editor + bundled offline `sql.js` SQLite WASM + live SQL pitfall sniffer + interactive Quiz), Knowledge Reader (hover link previews, `vi`/`en` switcher, interactive hub checklists, backlinks), `Ctrl+K` command palette, dark/light mode, `localStorage` progress & backup, and an interactive Knowledge Graph. Quarto has been removed.
 
 ## Open items
 
-- [ ] Push `main`, set GitHub **Settings > Pages > Source** to **GitHub Actions**, and check that the first "Publish site" run succeeds.
+- [ ] Build the remaining `/learn` utility modes when needed: capture (`til`), distill, review (with a `scripts/kb_status.py` report).
+- [ ] Run `/learn lesson sql-for-analytics` (Lesson 1 first, then remaining lessons) and `/learn audit sql-for-analytics` after working through the path; adjust `references/` if needed after the first full cycle.
 - [ ] In Obsidian, turn on the Templates core plugin. Its folder is already set to `templates`.
-- [ ] Fill in the 2026-Q4 goals in [ROADMAP.md](ROADMAP.md), which is still empty.
 - [ ] Replace the example notes with real notes over time.
 - [ ] Decide whether the `quiz.py` prompts stay in Vietnamese or switch to English.
 
@@ -32,13 +32,154 @@ For the rules on notes, read [CONVENTIONS.md](CONVENTIONS.md). For the learning 
 
 - **Environment:** Windows, with Git Bash and PowerShell. Read and write files as UTF-8 with `\n` line endings. Bash heredocs with large text that contains apostrophes fail here, so write the text to a file instead.
 - **YAML 1.1 surprises:** `yes`, `no`, `on`, `off`, `null` and `true` are not strings. That is why quiz option keys are `a` to `d` and the tag is `null-handling`. Dates are loaded as strings, so an invalid date is reported as an error instead of crashing the validator.
-- **Quarto skips anything starting with `_`,** including in listing globs. That is why the generated listing data is named `listing.yml` and `listing-recent.yml` (gitignored).
-- **Pre-render uses `python scripts/build_listings.py`.** A bare `.py` path lets Quarto choose the interpreter, and on Windows that can be a Python without PyYAML.
+- **Web SPA (`web/`):** `python scripts/build_site_data.py` reuses `kb_common.py` to compile all published notes, courses, quizzes, labs, backlinks and graph edges into `web/public/kb-data.json` (gitignored) and copies `assets/` into `web/public/assets/`. `web/vite.config.ts` copies `sql-wasm.wasm` from `node_modules/sql.js` for offline SQLite execution, watches the vault folders in `npm run dev` to auto-rebuild `kb-data.json`, and writes `dist/404.html` + `dist/.nojekyll` so deep SPA routes work on GitHub Pages (`/verzol-knowledge-base/`).
+- **Agent files:** edit `.agents/` (the skills, roles and `targets.yml`), then run `python scripts/sync_agents.py`. Never edit `.claude/skills`, `.claude/agents` or `.agents/agents` by hand, because `validate.py` fails on drift. If the coverage or dispute rules in `scripts/audit_tools.py` change, update the copies in `.claude/workflows/learn-audit-prep.js` and `learn-audit-grade.js` too.
+- **Antigravity CLI:** the owner uses a Google AI Pro plan, so Gemini CLI is not available (it stopped serving personal plans on 2026-06-18); Antigravity CLI (`agy`) is used instead. Its custom-agent `model` field accepts only `inherit`, `flash` or `pro`, and a model id makes the agent silently fail to register (agy issues #1150, #1242, #1551, open in 2026-11). `flash` and `pro` both run Gemini 4 Hydrogen, so the planning roles use `inherit`, and the owner picks Gemini 4 Carbon in `/model` (not Orchestrator, issue #1548). Gemini 4 Argon is reported to leave Antigravity around 2026-11-30. These facts come from search snippets, not full pages. Revisit when agy supports model pinning.
 - **Diagram sources are not in the repo.** To change a diagram in `assets/`, redraw it, re-render it to the same filename, and look at the PNG before committing.
 
 ## Entries
 
-### 2026-11-23: Quarto installed, site render fixed, worklog added
+### 2026-11-24: Custom Verzol Neo-Pop SVG icon pack (`VerzolIcons.tsx`)
+
+- **Changed:**
+  - Authored a 20-icon bespoke multi-layer SVG component library in [VerzolIcons.tsx](web/src/components/VerzolIcons.tsx) styled directly after the Verzol mascot's chunky Navy Ink (`#0B2240`) contour, Cobalt Fur (`#2255C4`), Salmon-Peach Ear (`#FF9B85`), Ice-Blue Tie (`#8EE0FF`) and cel-shaded highlights (e.g., Corgi-eared compass & graduation cap, paw-embossed notebook, striped-tie briefcase, computer-mouse book stack, A-Z glossary tag, constellation graph, plump bone, dual-tone streak flame, SQL cylinder `>_`, ear stopwatch, quiz lightning bubble).
+  - Replaced `lucide-react` navigation, hero, KPI stat, Buddy Hub, Command Palette and course/note badges across [AppShell.tsx](web/src/components/AppShell.tsx), [DashboardPage.tsx](web/src/pages/DashboardPage.tsx), [CoursesPage.tsx](web/src/pages/CoursesPage.tsx), [SectionListPage.tsx](web/src/pages/SectionListPage.tsx), [VerzolBuddy.tsx](web/src/components/VerzolBuddy.tsx), [CommandPalette.tsx](web/src/components/CommandPalette.tsx), [QuizPanel.tsx](web/src/components/QuizPanel.tsx), [CourseStudioPage.tsx](web/src/pages/CourseStudioPage.tsx), [NoteReaderPage.tsx](web/src/pages/NoteReaderPage.tsx), [KnowledgeGraphPage.tsx](web/src/pages/KnowledgeGraphPage.tsx), [SqlLabPane.tsx](web/src/components/SqlLabPane.tsx) and [index.css](web/src/index.css).
+  - Re-aligned widescreen desktop containers (`max-w-[1660px]`), tightened `w-60` sidebar and hero vertical rhythm, converted the 4 KPI tiles to horizontal progress cards (`Lab 0/18`), balanced the 12-column Dashboard grid (Courses + Recent Notes on left, Quarterly Plan + Domain breakdown on right), and switched `SectionListPage` / `CoursesPage` to multi-column responsive grids so 1920×1080 monitors have zero wasted side margins or empty card voids.
+- **Why:** the owner asked to replace generic thin `lucide-react` strokes with an original custom icon set tailored to Verzol's Neo-Pop character style.
+- **Verified:** `npm run build` (`tsc -b && vite build`), `validate.py` (0 errors, 0 warnings), and Playwright visual inspection in both Light and Dark modes.
+- **Open:** commit and push when ready; author Lessons 02–06 of `sql-for-analytics` when ready.
+
+### 2026-11-24: Bold outer type scale, dynamic motion, and concise Vietnamese microcopy in web/
+
+- **Changed:**
+  - Ran a UX, typography scale and microcopy audit subagent across `web/src/` and applied its two-zone specification: wider `w-68` sidebar with `15px` nav items in [AppShell.tsx](web/src/components/AppShell.tsx), `30–36px` hero/stat typography and decluttered cards in [DashboardPage.tsx](web/src/pages/DashboardPage.tsx), [CoursesPage.tsx](web/src/pages/CoursesPage.tsx) (SVG circular progress ring + collapsible goals disclosure) and [SectionListPage.tsx](web/src/pages/SectionListPage.tsx), spring hover physics and staggered rise/mascot-float animations in [index.css](web/src/index.css), and comfortable `16.6px` editorial `.kb-prose` inside [NoteReaderPage.tsx](web/src/pages/NoteReaderPage.tsx) and [CourseStudioPage.tsx](web/src/pages/CourseStudioPage.tsx).
+  - Rewrote all verbose Vietnamese UI copy, buttons and [VerzolBuddy.tsx](web/src/components/VerzolBuddy.tsx) / [SqlLabPane.tsx](web/src/components/SqlLabPane.tsx) / [QuizPanel.tsx](web/src/components/QuizPanel.tsx) bubbles to concise, natural phrasing (10–16 words max per bubble) while keeping 100% of lesson and note detail untouched.
+- **Why:** the owner noted that outer pages were too small (`11–12px`), cramped and wordy, and wanted bold, dynamic outer pages with short copy while keeping full technical detail inside lessons.
+- **Verified:** `validate.py` (0 errors, 0 warnings), `npm run build` (`tsc -b && vite build`), and Playwright visual inspection across Dashboard, Courses, Section Browser and Course Studio.
+- **Open:** commit and push when ready; author Lessons 02–06 of `sql-for-analytics` when ready.
+
+### 2026-11-24: Verzol Cobalt & Peach Neo-Pop theme + living Verzol Buddy study companion
+
+- **Changed:**
+  - Updated [build_site_data.py](scripts/build_site_data.py) and [.gitignore](.gitignore) to sync the lightweight Verzol runtime mascot assets from `assets/final/` (`animations/*.webp`, `avatars/*.png`, `mascot/*.png`, `talk/base-*.png`) into `web/public/verzol/`.
+  - Styled [web/](web/) around Verzol's Cobalt Fur (`#1E4DB7`), Salmon-Peach Ear (`#FF9B85`), Ice-Blue Tie (`#88CCF9`) and Navy Ink (`#0B2240`) palette (`Plus Jakarta Sans` headings, tactile Neo-Pop cards and buttons, diagonal tie-stripe ribbons, Verzol hero banner and empty states) while keeping Markdown reading and CodeMirror SQL areas clean.
+  - Added [VerzolBuddy.tsx](web/src/components/VerzolBuddy.tsx) and reactive buddy hooks in [AppContext.tsx](web/src/context/AppContext.tsx), [SqlLabPane.tsx](web/src/components/SqlLabPane.tsx) and [QuizPanel.tsx](web/src/components/QuizPanel.tsx): uses all 11 `.webp` animations (mouse-chomping `running` while typing SQL, context-aware SQL pitfall sniffer for `= NULL` / `WHERE` alias / `CASE` without `ELSE` / `LIMIT` without `ORDER BY`, `jumping`/`review` on wins, `sleeping` after 90s idle, bottom-edge patrol walks), Daily Streak & Bones rewards, a 25-minute Pomodoro timer, and a 15-second random Pop-Quiz mode.
+- **Why:** the owner provided the Verzol character asset pack in `assets/final/` and asked for a creative mascot-themed UI and an active study-accountability companion bot.
+- **Verified:** `validate.py` (0 errors, 0 warnings), `npm run build` (`tsc -b && vite build`), and Playwright visual + interactive checks on `http://127.0.0.1:5173/`.
+- **Open:** commit and push when ready; author Lessons 02–06 of `sql-for-analytics` when ready.
+
+### 2026-11-24: Replaced Quarto with custom Vite + React + TypeScript learning platform (web/)
+
+- **Changed:**
+  - Created [build_site_data.py](scripts/build_site_data.py) (reusing `kb_common.py`) to compile notes, courses, quizzes, SQL labs, backlinks, `ROADMAP.md` and Knowledge Graph data into `web/public/kb-data.json` and sync `assets/`.
+  - Built [web/](web/) (Vite 6 + React 18 + TypeScript + Tailwind CSS v4 + CodeMirror 6 + bundled offline `sql.js` WebAssembly): Dashboard, resizable split-pane Course Studio (SQL IDE with live schema explorer, per-exercise drafts, solution viewer and interactive Quiz), Knowledge Reader (hover link previews, sticky TOC, `vi`/`en` switcher, interactive hub-note checklists, backlinks), `Ctrl+K` Command Palette, Dark/Light mode, `localStorage` progress export/import, and an interactive force-directed Knowledge Graph.
+  - Deleted Quarto files (`_quarto.yml`, `styles.css`, `index.qmd`, `*/index.qmd`, `scripts/build_listings.py`, `scripts/course-web.html`, `_site/`) and updated [publish.yml](.github/workflows/publish.yml), [.gitignore](.gitignore), [README.md](README.md), [CONVENTIONS.md](CONVENTIONS.md), [AGENTS.md](AGENTS.md) and [scripts/README.md](scripts/README.md).
+- **Why:** the owner wanted a modern custom application frontend (Linear / DataCamp style) replacing Quarto completely, while keeping every Markdown note, YAML quiz and Obsidian workflow untouched.
+- **Verified:** `validate.py` (0 errors, 0 warnings), `test_audit_tools.py` (7/7 OK), `build_site_data.py`, `npm run build` (`tsc -b && vite build`, including `GITHUB_PAGES=true` subpath build and `404.html` SPA fallback), and browser checks across Dashboard, Split-Pane SQL Studio, Knowledge Reader and Knowledge Graph.
+- **Open:** commit and push to `main` when ready to deploy the new SPA to GitHub Pages; generate Lessons 02–06 of `sql-for-analytics` when ready.
+
+### 2026-11-24: SQL for Analytics Lesson 01 + interactive web SQL lab and quiz
+
+- **Changed:**
+  - Authored Lesson 01 of [course.yml](40-courses/sql-for-analytics/course.yml): [lesson.md](40-courses/sql-for-analytics/01-select-filtering-null-logic/lesson.md), [exercise.sql](40-courses/sql-for-analytics/01-select-filtering-null-logic/lab/exercise.sql), [solution.sql](40-courses/sql-for-analytics/01-select-filtering-null-logic/lab/solution.sql) and [quiz.yml](40-courses/sql-for-analytics/01-select-filtering-null-logic/quiz.yml), plus 300-DPI diagrams [sql-for-analytics-01-logical-order.png](assets/sql-for-analytics-01-logical-order.png) and [sql-for-analytics-01-three-valued-logic.png](assets/sql-for-analytics-01-three-valued-logic.png), linked both ways with [sql-for-analytics.md](10-knowledge/data-engineering/sql-for-analytics.md).
+  - Added an interactive web study layer for Quarto course pages: [build_listings.py](scripts/build_listings.py) compiles each `quiz.yml` to a gitignored `quiz.json`, and [course-web.html](scripts/course-web.html) (wired via [_quarto.yml](_quarto.yml) and styled in [styles.css](styles.css)) mounts an in-browser SQLite (`sql.js` WebAssembly) lab playground preloaded with `lab/exercise.sql` plus an interactive quiz widget on every `40-courses/*/*/lesson.html` page.
+- **Why:** the owner asked to test the new `/learn lesson` mode on `sql-for-analytics` and study directly in the web browser rather than switching to the terminal for SQLite and `quiz.py`.
+- **Verified:** all 6 lab solutions and 3 inline examples executed against Python `sqlite3 3.49.1` and matched expected row counts and values; `kb-fact-checker` caught 2 errors (`0 BETWEEN 1 AND NULL` is `FALSE`, and the PostgreSQL `functions-conditional.html` URL) and 4 dialect caveats (`ORDER BY` standalone alias rule, alias shadowing in `WHERE`, `NULLIF` vs `inf` in DuckDB, and default `\` escape in PostgreSQL `LIKE`), all fixed in `lesson.md`. `validate.py` passes with 0 errors and `quarto render` builds cleanly.
+- **Open:** owner studies Lesson 01 on the web, distills Subtopic 1 into [sql-for-analytics.md](10-knowledge/data-engineering/sql-for-analytics.md), then runs `/learn lesson sql-for-analytics 2` (or `all`) when ready.
+
+### 2026-11-24: /learn upgraded with lesson and study modes, kb-lesson-author, and two-zone rule
+
+- **Changed:**
+  - Added two modes to [.agents/skills/learn/](.agents/skills/learn/SKILL.md): [lesson.md](.agents/skills/learn/references/lesson.md) (`/learn lesson <topic> [n | all]`, generating verified study lessons, diagrams, runnable labs and 5–8 question `quiz.yml` files in `40-courses/`, starting with Lesson 1 for review) and [study.md](.agents/skills/learn/references/study.md) (`/learn study <topic> [n]`, interactive 1-on-1 tutoring in chat with `doc-diagrams` visuals and a closing distill prompt into `10-knowledge/`).
+  - Added the 5th sub-agent role [kb-lesson-author.md](.agents/roles/kb-lesson-author.md) (`tier: planning`), expanded [kb-fact-checker.md](.agents/roles/kb-fact-checker.md) to verify authored `40-courses/` lessons/labs/quizzes as well as owner notes, updated [kb-examiner.md](.agents/roles/kb-examiner.md) so audits never read `40-courses/`, added the Claude Code workflow [learn-lesson.js](.claude/workflows/learn-lesson.js), and synced `.claude/` and `.agents/agents/` via `sync_agents.py`.
+  - Updated [AGENTS.md](AGENTS.md), [GEMINI.md](GEMINI.md), [CLAUDE.md](CLAUDE.md), [CONVENTIONS.md](CONVENTIONS.md), [40-courses/README.md](40-courses/README.md), [README.md](README.md), [_quarto.yml](_quarto.yml) (`40-courses/**/lab/*`) and [new_note.py](scripts/new_note.py) (`HEADINGS_EN`).
+- **Why:** after creating the `sql-for-analytics` hub note, the owner asked for AI-generated lessons from the skill and chose to upgrade `/learn` with two distinct zones: `10-knowledge/` stays strictly in the owner's own words, while `40-courses/` holds structured curricula authored from confirmed sources, verified by local code/SQL execution and `kb-fact-checker` cross-checks, alongside interactive `study` coaching in chat.
+- **Verified:** `sync_agents.py`, `validate.py` (0 errors, 0 warnings) and `test_audit_tools.py` (7 unit tests pass).
+- **Open:** run `/learn lesson sql-for-analytics` to generate Lesson 1 (`01-...`) and verify the authoring + SQL execution + fact-check pipeline on a real subtopic.
+
+### 2026-11-24: First real /learn run in Antigravity CLI — SQL for analytics
+
+- **Changed:**
+  - Created seed hub note [sql-for-analytics.md](10-knowledge/data-engineering/sql-for-analytics.md) with a 6-subtopic path covering SQL fundamentals (`SELECT`, three-valued `NULL` logic, `GROUP BY`/`HAVING`, table grain) through multi-table `JOIN`s, `CTE`s/set operations, window functions/framing, and a hands-on analytics & query-debugging lab (structure and questions only, no explanations).
+  - Rendered and embedded [sql-for-analytics-learning-path.png](assets/sql-for-analytics-learning-path.png) at 300 DPI via `doc-diagrams` (`render_mermaid.py`).
+  - Created 4 checked resource notes linked both ways: [mode-sql-tutorial.md](50-resources/mode-sql-tutorial.md), [postgresql-documentation-the-sql-language.md](50-resources/postgresql-documentation-the-sql-language.md), [duckdb-sql-documentation.md](50-resources/duckdb-sql-documentation.md) and [use-the-index-luke.md](50-resources/use-the-index-luke.md).
+  - Added the `2026-Q4` goal and active study link to [ROADMAP.md](ROADMAP.md).
+- **Why:** first real topic planned with `/learn` in Antigravity CLI (Gemini 4 Carbon). After reviewing the initial analytical-only draft, the owner asked to include SQL fundamentals as well in one end-to-end SQL for analytics path.
+- **Verified:** all 4 `kb-*` subagents registered in Antigravity, `.agents/skills/learn/SKILL.md` was discovered directly, and `AGENTS.md` plus `GEMINI.md` loaded without duplication. Note: `/learn` also triggers Antigravity's built-in `/learn` slash-command hint, though `AGENTS.md` steers `/learn <topic>` to the repo skill; and the subagent runtime exposed `search_web` without a direct URL page reader, so the main session verified all 4 resource URLs (`HTTP 200`) before creating resource notes. `validate.py` passes with 0 errors and `quarto render` builds cleanly.
+- **Open:** work through Subtopics 1–6 in [sql-for-analytics.md](10-knowledge/data-engineering/sql-for-analytics.md), then run `/learn audit sql-for-analytics`.
+
+### 2026-11-24: Antigravity CLI replaces the Gemini CLI target
+
+- **Changed:**
+  - In `.agents/targets.yml`, the `gemini` target (`.gemini/agents/`) is replaced by `antigravity`. Agent files are now generated in `.agents/agents/kb-*.md` with `subagent: true`, tools `view_file`, `grep_search`, `search_web` and `read_url_content`, and `model: inherit` (planning) or `flash` (routine).
+  - `sync_agents.py` gained the `antigravity` format, and a capability mapped to `null` is now left out. The `.gemini/` folder was deleted.
+  - `GEMINI.md` no longer imports AGENTS.md, because Antigravity reads both files.
+  - Updated `orchestration.md`, SKILL.md, audit.md, AGENTS.md, the README and `scripts/README.md`.
+- **Why:** the owner's model picker shows Gemini 4 Neon, Carbon, Argon and Hydrogen, plus Orchestrator. That picker belongs to Antigravity CLI, which serves the Pro plan. Gemini CLI does not serve personal plans any more. In the previous session "Carbon, Neon" were mistaken for other agents; they are Gemini 4 models.
+- **Verified:** sync, `validate.py`, the unit tests and `quarto render`. Antigravity itself was not run.
+- **Open:** first run in agy. Check `/agents`, and check the glob tool name, which would restore the `find` capability.
+
+### 2026-11-24: /learn for several AI agents (Claude Code, Gemini CLI, AGENTS.md tools)
+
+- **Changed:**
+  - Moved the skill to `.agents/skills/learn/` and the 4 sub-agents to `.agents/roles/`. Each role now has a `tier` and a list of `capabilities` instead of a model and tool names.
+  - Added `.agents/targets.yml`, which maps each tier to a model and each capability to a tool name, for Claude and for Gemini. Added `scripts/sync_agents.py`, which generates the tool-specific files, and `validate.py` now fails when they drift.
+  - Added `scripts/audit_tools.py` (coverage, disputes, finalize) with unit tests, which CI also runs. `learn-audit-grade.js` now returns the raw gradings and `finalize` computes the levels.
+  - Added `references/orchestration.md`, which describes three levels: saved workflows, subagents, or a single agent playing the roles. Rewrote the skill text so it no longer assumes Claude Code.
+  - Moved the project rules from `CLAUDE.md` into `AGENTS.md`. `CLAUDE.md` and `GEMINI.md` now import it and add only tool-specific notes.
+  - Updated the README (with a table of supported tools), `scripts/README.md`, `_quarto.yml` (excludes) and `publish.yml` (runs the tests).
+- **Why:** the owner also uses Gemini and two other agents that read AGENTS.md, and wants to add more tools later.
+  - The official Gemini CLI docs say it reads workspace skills from `.agents/skills/`, which takes precedence over `.gemini/skills/`, and subagents from `.gemini/agents/*.md`. The subagent fields are `name`, `description`, `kind`, `tools` as a list, `model`, `temperature`, `max_turns` and `timeout_mins`. Subagents can run in parallel but cannot call other subagents.
+  - So the skill needs no Gemini copy. Only the roles are generated.
+  - Moving the logic to Python means a level computed in one tool is identical in another.
+- **Verified:**
+  - 7 unit tests pass.
+  - The mocked workflows still use 5, 5, 3 and 1 agents, with explicit models.
+  - End to end, the mocked grade workflow output passed through `audit_tools.py finalize` gives the expected levels in full and quick mode.
+  - A drift test in a scratch copy caught all three injected problems: a hand edit, a stray file, and a tier mapping changed without a sync.
+  - `validate.py` passes and `quarto render` shows 0 warnings.
+  - Gemini CLI itself was not run.
+- **Open:** a first real run in Gemini CLI, and checking the Gemini model ids.
+
+### 2026-11-24: Orchestration workflows for /learn, Opus for planning and Sonnet for routine work
+
+- **Changed:** added 3 saved workflows in `.claude/workflows/`:
+  - `learn-research`: 2 scouts, an Opus plan, a Sonnet critic, and an Opus revision only if needed (4 to 5 agents).
+  - `learn-audit-prep`: two parallel chains. The question-bank chain runs an Opus examiner, a coverage check in code, a Sonnet critic, and at most 1 Opus revision. The fact-check chain runs a Sonnet fact-checker, then 1 Sonnet skeptic for all findings in one pass (4 to 5 agents).
+  - `learn-audit-grade`: 2 Sonnet graders (1 in quick mode), agreement checked in code, an Opus adjudicator only for disputed answers, and the levels computed in code.
+
+  `start.md` and `audit.md` now call the workflows and keep a direct Agent-tool fallback. SKILL.md has an Orchestration section, and the README and CLAUDE.md are updated.
+- **Why:** the owner asked for an orchestrator. A workflow runs in the background and cannot talk to the owner, so the main session stays the conductor for the intake, the exam and the debrief. The workflows handle the fan-out and the cross-checks. Coverage counts and depth levels are computed in code rather than by an agent, so they are the same every run. The owner also asked for fewer agents, with Opus for planning and Sonnet for easy work. The first version used 8 to 15 agents per audit, and this one uses 5 to 7, or 4 to 5 for a quick audit. The changes: the two concept and pitfall scouts are merged into one; the bank gets at most 1 revision, after which coverage is re-checked in code; one batch skeptic replaces 2 skeptics per finding; and quick mode uses a single grader. The model is set in each agent's frontmatter and on every workflow call.
+- **Verified:**
+  - Ran all 3 scripts against mocked agents with a Node harness, which uses no tokens. Every agent call has an explicit model: the full grade runs 3 agents, quick grade 1, prep 5, research 5, which are the maximums with a revision. The grading picks the lower score on a 1-point difference, sends a 2-point dispute to the adjudicator, marks a misconception as not met, and marks an untested subtopic as not tested.
+  - Prep detects the coverage gaps, then revises the bank until the coverage check and the critic are both clean.
+  - The fact-check marks a finding the skeptic refutes as disputed, and keeps it.
+  - Research revises once on a high-severity critique.
+  - Claude Code lists the 3 workflows.
+- **Open:** a first real run of the workflows. Their token cost and duration are not measured yet.
+
+### 2026-11-24: /learn audit mode, research sub-agent, diagrams
+
+- **Changed:** added audit mode ([references/audit.md](.claude/skills/learn/references/audit.md)) and shared diagram rules ([references/diagrams.md](.claude/skills/learn/references/diagrams.md)). Added 4 sub-agents in `.claude/agents/`: `kb-researcher`, `kb-examiner`, `kb-fact-checker` and `kb-grader`. Start mode now runs `kb-researcher` and adds a learning-path diagram to the hub note. Added `Kiểm tra hiểu biết` to the English heading map in `new_note.py`. Updated SKILL.md, the README and CLAUDE.md.
+- **Why:** the owner wants to check whether they really understand a topic deeply, using sub-agents, being thorough, and using diagrams. Design decisions:
+  - The examiner never sees the owner's notes, so the exam tests understanding rather than what is written down.
+  - A separate grader scores from the transcript only, so the lenient interviewer does not mark its own exam.
+  - There are no hints during the exam; all teaching happens in the debrief.
+  - The owner rates their confidence before every answer, so high-confidence wrong answers show up as misconceptions.
+  - The depth levels are L1 to L5 (recall, explain, apply, analyze, evaluate).
+  - Answer keys stay in the scratchpad.
+  - An audit can change `confidence`, never `status`.
+- **Verified:** rendered a sample mastery map with the tone classes through doc-diagrams `render_mermaid.py` and looked at it; that is why maps with more than 4 subtopics now use `flowchart TB`. `validate.py` passes. `quarto render` does not publish `.claude/`. The sub-agents have not been run on a real topic yet.
+- **Open:** a first real audit.
+
+### 2026-11-24: First deploy, /learn skill (start mode)
+
+- **Changed:** pushed `main`. Added the `/learn` skill ([SKILL.md](.claude/skills/learn/SKILL.md), [references/start.md](.claude/skills/learn/references/start.md)). Added the new hub-note headings (`Vì sao học`, `Lộ trình học`, `Thuật ngữ cần nắm`) to the heading map in `new_note.py` so `--translate` turns them into English. Added the skill to the README, CLAUDE.md and the `_quarto.yml` exclusions.
+- **Why:** the first deploy failed with a 404 because Pages was not enabled yet. The build had passed, so re-running only the deploy job fixed it. The owner wants one command for starting a new topic. Their choices: the skill lives in the repo, it is called `/learn`, version 1 has only start mode, and Claude writes the outline and questions while the owner writes the explanations.
+- **Verified:** the re-run deploy succeeded, and the home page, a section page, the English note and a diagram all return 200. I ran the start flow by hand in a scratch copy (a hub note with sections, a resource note linked both ways, then `--translate`), and `validate.py` passes at each step. `quarto render` does not publish `.claude/`.
+- **Open:** the other modes, and a first real run of `/learn`.
+
+### 2026-11-23: Quarto installed, site render fixed, worklog added (599d9f5)
 
 - **Changed:** installed Quarto 1.11.9 with winget. Renamed the generated listing files from `_listing.yml` to `listing.yml` and from `_listing-recent.yml` to `listing-recent.yml`. Updated the 6 `index.qmd` pages, [build_listings.py](scripts/build_listings.py) and `.gitignore`. Changed the pre-render command in [_quarto.yml](_quarto.yml) to `python scripts/build_listings.py`. Added this worklog, a rule about it in [CLAUDE.md](CLAUDE.md), and a link in the README.
 - **Why:** this was the first real render. Every listing page came out empty because Quarto ignores files that start with `_`. The pre-render step crashed because Quarto picked Python 3.14, which has no PyYAML. The listing bug would also have broken the GitHub Actions build.

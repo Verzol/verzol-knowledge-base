@@ -4,11 +4,13 @@ Command-line tools. Run them from the repo root. Needs Python 3.11+ and PyYAML (
 
 | Script | What it does |
 |---|---|
-| `validate.py` | Checks every note's frontmatter, `related` paths, translation pairs, and the `quiz.yml` and `course.yml` schemas. Exits non-zero on errors. |
+| `validate.py` | Checks every note's frontmatter, `related` paths, translation pairs, the `quiz.yml` and `course.yml` schemas, and that the generated agent files are in sync. Exits non-zero on errors. |
 | `quiz.py` | Runs a quiz in the terminal. Saves results to `scripts/.quiz-history.csv` (gitignored). |
 | `new_note.py` | Creates a note from a template in the right folder with the right name, or an English copy with `--translate`. |
-| `build_listings.py` | Runs automatically before `quarto render`; builds the site listing data from frontmatter. |
+| `build_site_data.py` | Compiles all notes, courses, quizzes, SQL labs, backlinks and graph data into `web/public/kb-data.json` and syncs `assets/` for the Vite + React web app. |
 | `kb_common.py` | Shared schema constants and helpers. |
+| `sync_agents.py` | Generates the Claude Code and Antigravity CLI agent files from `.agents/`. `--check` reports drift; `validate.py` runs that check. |
+| `audit_tools.py` | The deterministic steps of a `/learn` audit (question-bank coverage, grade disputes, final levels), shared by every AI tool. Tests: `python -m unittest scripts/test_audit_tools.py`. |
 
 ```bash
 python scripts/validate.py

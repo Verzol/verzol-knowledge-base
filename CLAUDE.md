@@ -1,15 +1,9 @@
 # CLAUDE.md
 
-Personal learning knowledge base. Before creating or editing notes, read [CONVENTIONS.md](CONVENTIONS.md) and [README.md](README.md).
+@AGENTS.md
 
-**Worklog:** at the start of a session, read [WORKLOG.md](WORKLOG.md): Current state, Open items, Working notes and the latest entry. Before ending a session that changed the repo, add an entry at the top of Entries (Changed, Why, Verified, Open), and update Current state, Open items and Working notes if they changed. Never put secrets or client data in it.
+## Claude Code specifics
 
-- Notes in Vietnamese, technical terms in English. An English version of a note is a separate `<name>.en.md` next to it, created with `python scripts/new_note.py --translate <note>` (rules: CONVENTIONS.md section 6).
-- Public docs in English: root README, folder READMEs, site pages (`*.qmd`), diagrams in `assets/`. CONVENTIONS.md, ROADMAP.md and templates stay Vietnamese.
-- File and folder names in English kebab-case. No emoji.
-- Every note needs the frontmatter schema in CONVENTIONS.md. Create notes with `python scripts/new_note.py`.
-- Markdown relative links only, never `[[wikilinks]]`.
-- Quizzes are YAML (`quiz.yml`), never prose.
-- Do not add folders beyond the structure in README.md.
-- Never invent personal experiences; experience logs must be anonymized.
-- Run `python scripts/validate.py` after any change to notes, quizzes or courses.
+- The `/learn` skill in `.claude/skills/` and the subagents in `.claude/agents/` are generated copies. Edit `.agents/` instead, then run `python scripts/sync_agents.py`.
+- The background steps of `/learn` run as saved workflows in `.claude/workflows/` (`learn-research`, `learn-lesson`, `learn-audit-prep`, `learn-audit-grade`). These are written by hand and only work in Claude Code. After `learn-lesson`, execute the lab locally and render diagrams before finishing; after `learn-audit-grade`, save the gradings it returns and run `python scripts/audit_tools.py finalize`.
+- Model per tier: planning is `opus` and routine is `sonnet` (`.agents/targets.yml`).

@@ -37,6 +37,10 @@ from kb_common import (
 # Template section headings (Vietnamese) -> English, used by --translate.
 HEADINGS_EN = {
     "Tóm tắt 1 câu": "One-line summary",
+    "Vì sao học": "Why learn this",
+    "Lộ trình học": "Learning path",
+    "Thuật ngữ cần nắm": "Key terms",
+    "Kiểm tra hiểu biết": "Understanding audit",
     "Lý thuyết": "Theory",
     "Ví dụ": "Examples",
     "Khi nào dùng, khi nào không": "When to use, when not to",
@@ -52,6 +56,7 @@ HEADINGS_EN = {
     "Mục tiêu bài học": "Learning objectives",
     "Lab": "Lab",
     "Tóm tắt": "Summary",
+    "Tự đúc kết vào hub note": "Distill into hub note",
     "Thông tin nguồn": "Source details",
     "Ý chính (viết lại bằng lời mình)": "Key ideas (in my own words)",
     "Trích dẫn đáng nhớ (tối đa 2)": "Memorable quotes (max 2)",

@@ -9,6 +9,7 @@ Checks:
   - every path in `related` exists
   - every quiz.yml matches the quiz schema and every answer is a valid option key
   - every course.yml lists lessons that exist
+  - the generated agent files (.claude/, .agents/agents/) match their sources in .agents/
 
 Exit code 0 when clean, 1 when any error is found. Warnings do not fail.
 """
@@ -327,6 +328,19 @@ def check_course(path: Path, report: Report) -> None:
                 report.error(path, f"lesson '{lesson_id}' is missing {required}")
 
 
+def check_agent_files(report: Report) -> None:
+    """Generated agent files must match .agents/ (see scripts/sync_agents.py)."""
+    if not (REPO_ROOT / ".agents" / "targets.yml").exists():
+        return
+    from sync_agents import SyncError, drift
+    try:
+        problems = drift()
+    except SyncError as exc:
+        problems = [str(exc)]
+    for problem in problems:
+        report.error(REPO_ROOT / ".agents", problem)
+
+
 def main() -> int:
     use_utf8_console()
     report = Report()
@@ -341,6 +355,7 @@ def main() -> int:
         check_quiz(path, report)
     for path in courses:
         check_course(path, report)
+    check_agent_files(report)
 
     print("Validating knowledge base")
     print(f"  notes:   {len(notes)}")

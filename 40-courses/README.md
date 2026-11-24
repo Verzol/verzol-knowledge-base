@@ -1,24 +1,25 @@
 # 40-courses
 
-Self-made courses (practice). Each course is one folder:
+Structured courses with lessons, runnable labs and YAML quizzes:
 
 ```
 <course>/
   course.yml              # title, description, goals, prerequisites, estimated_hours, lessons
   01-<slug>/
-    lesson.md             # theory, examples, lab
-    quiz.yml              # 5 questions, schema in CONVENTIONS.md
-    lab/exercise.sql      # exercises, with sample data
-    lab/solution.sql      # solutions, with expected results
+    lesson.md             # theory, examples, lab, distill prompt
+    quiz.yml              # 5-8 questions, schema in CONVENTIONS.md
+    lab/exercise.sql      # exercises, with sample data (or .py, etc.)
+    lab/solution.sql      # verified solutions, with expected results
 ```
 
 **Belongs here**
 
-- Knowledge stable enough to teach back to yourself or someone else.
+- Self-made courses distilled once knowledge is stable enough to teach back.
+- Study curricula generated via `/learn lesson <topic>` from a hub note's learning path and confirmed sources, verified by local code/SQL execution and `kb-fact-checker` (while `10-knowledge/` stays strictly in the owner's own words).
 
 **Does not belong here**
 
-- Notes you are still learning: keep them in `10-knowledge/` with status `seed` or `growing`.
+- Unstructured seed captures or unverified drafts: keep personal notes in `10-knowledge/`.
 - Questions written as prose in Markdown: quizzes are always YAML files.
 
 Take a quiz: `python scripts/quiz.py 40-courses/sql-fundamentals/01-select-basics/quiz.yml`

@@ -1,0 +1,38 @@
+---
+title: "Use The Index, Luke"
+type: resource
+domain: data-engineering
+tags: [sql, indexing, query-plan, performance]
+status: seed
+confidence: low
+lang: vi
+created: 2026-11-24
+updated: 2026-11-24
+sources:
+  - "https://use-the-index-luke.com/sql/explain-plan"
+related:
+  - ../10-knowledge/data-engineering/sql-for-analytics.md
+---
+
+## Thông tin nguồn
+
+- Tác giả: Markus Winand
+- Loại: sách
+- Link: https://use-the-index-luke.com/sql/explain-plan
+- Ngày đọc xong:
+
+## Ý chính (viết lại bằng lời mình)
+
+- 
+
+## Trích dẫn đáng nhớ (tối đa 2)
+
+> 
+
+## Đánh giá
+
+<!-- Có đáng đọc lại không, phù hợp trình độ nào, điểm mạnh và hạn chế. -->
+
+## Liên quan
+
+- [SQL for analytics](../10-knowledge/data-engineering/sql-for-analytics.md)

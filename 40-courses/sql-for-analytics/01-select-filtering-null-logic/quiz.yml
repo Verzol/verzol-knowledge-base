@@ -1,0 +1,85 @@
+lesson: 01-select-filtering-null-logic
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Trên chuẩn SQL và PostgreSQL, điều gì xảy ra khi chạy câu lệnh `SELECT order_id, gross_amount - COALESCE(discount_amount, 0) AS net_amount FROM payment_orders WHERE net_amount >= 1000000 ORDER BY net_amount DESC;`?"
+    options:
+      a: "Chạy thành công vì từ khoá SELECT đứng đầu câu query nên alias net_amount đã tồn tại cho cả WHERE lẫn ORDER BY."
+      b: "Báo lỗi ở WHERE vì theo logical query processing order, WHERE chạy trước SELECT nên alias net_amount chưa tồn tại; còn ORDER BY chạy sau SELECT nên dùng được alias."
+      c: "Báo lỗi ở cả WHERE lẫn ORDER BY vì column alias chỉ dùng để đặt tên cột hiển thị, không dùng được trong mệnh đề nào khác."
+      d: "Chạy thành công nhưng WHERE tự coi net_amount là NULL nên trả về 0 dòng."
+    answer: b
+    explanation: "Engine thực thi theo thứ tự logic `FROM -> WHERE -> SELECT -> DISTINCT -> ORDER BY -> LIMIT`. Ở bước `WHERE`, danh sách `SELECT` chưa được tính nên `net_amount` chưa tồn tại (gây lỗi trên PostgreSQL/chuẩn SQL; phương án a nhầm lẫn thứ tự viết với thứ tự thực thi). Ngược lại, `ORDER BY` chạy sau `SELECT` nên dùng được alias (phương án c sai). DuckDB và SQLite có mở rộng riêng cho phép alias trong `WHERE`, nhưng không thuộc chuẩn SQL."
+    difficulty: medium
+    tags: [query-order, alias, where]
+
+  - id: q2
+    type: single_choice
+    prompt: "Bảng `orders` có 100 dòng: 70 dòng `status = 'settled'`, 20 dòng `status = 'cancelled'`, và 10 dòng `status IS NULL`. Câu `SELECT order_id FROM orders WHERE status <> 'cancelled';` trả về bao nhiêu dòng?"
+    options:
+      a: "80 dòng (gồm 70 dòng 'settled' và 10 dòng NULL vì NULL không phải 'cancelled')."
+      b: "70 dòng (chỉ gồm các dòng 'settled' vì phép so sánh NULL <> 'cancelled' trả về UNKNOWN và bị WHERE loại bỏ)."
+      c: "0 dòng (vì có giá trị NULL trong cột làm toàn bộ biểu thức WHERE thành UNKNOWN)."
+      d: "Báo lỗi runtime vì không được dùng toán tử <> trên cột cho phép NULL."
+    answer: b
+    explanation: "Trong three-valued logic, `'settled' <> 'cancelled'` là `TRUE` (giữ lại 70 dòng), `'cancelled' <> 'cancelled'` là `FALSE` (loại 20 dòng), còn `NULL <> 'cancelled'` trả về `UNKNOWN` chứ không phải `TRUE`. Vì `WHERE` chỉ giữ dòng đạt `TRUE`, cả 10 dòng `NULL` bị âm thầm loại bỏ (phương án a là bẫy sai lệch báo cáo rất phổ biến; muốn lấy đủ 80 dòng phải viết `status <> 'cancelled' OR status IS NULL` hoặc `status IS DISTINCT FROM 'cancelled'`)."
+    difficulty: medium
+    tags: [null-handling, three-valued-logic, where]
+
+  - id: q3
+    type: multi_choice
+    prompt: "Cần lọc lấy các đơn hàng thuộc kênh `'web'` mà KHÔNG ở trạng thái `'refunded'`, đồng thời giữ lại cả các đơn kênh `'web'` có `status IS NULL`. Trên PostgreSQL, DuckDB và SQLite 3.39+, những mệnh đề `WHERE` nào dưới đây cho kết quả ĐÚNG trên mọi dữ liệu?"
+    options:
+      a: "WHERE channel = 'web' AND (status <> 'refunded' OR status IS NULL)"
+      b: "WHERE channel = 'web' AND status <> 'refunded' OR status IS NULL"
+      c: "WHERE channel = 'web' AND status IS DISTINCT FROM 'refunded'"
+      d: "WHERE channel = 'web' AND NOT (status = 'refunded')"
+    answer: [a, c]
+    explanation: "Phương án a xử lý tường minh `OR status IS NULL` và đóng ngoặc tròn đúng chuẩn; phương án c dùng toán tử chuẩn SQL:1999 `IS DISTINCT FROM` coi `NULL` khác `'refunded'` là `TRUE`. Phương án b sai vì `AND` có độ ưu tiên cao hơn `OR`, khiến SQL hiểu thành `(channel = 'web' AND status <> 'refunded') OR status IS NULL` và kéo nhầm mọi dòng `NULL` của kênh khác. Phương án d sai vì khi `status IS NULL`, `status = 'refunded'` là `UNKNOWN` và `NOT UNKNOWN` vẫn là `UNKNOWN` nên dòng `NULL` vẫn bị loại."
+    difficulty: hard
+    tags: [null-handling, three-valued-logic, operator-precedence]
+
+  - id: q4
+    type: true_false
+    prompt: "Khi phân trang bằng `ORDER BY created_at DESC LIMIT 20 OFFSET 20`, kết quả giữa trang 1 và trang 2 luôn cố định, không thể bị trùng hay sót dòng miễn là có mệnh đề `ORDER BY created_at DESC`."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Nếu nhiều dòng có cùng giá trị `created_at` ngay tại ranh giới cắt trang, SQL không đảm bảo thứ tự cố định giữa các dòng hoà nhau qua các lần chạy; một dòng có thể xuất hiện ở cả hai trang hoặc bị bỏ sót. Phải bổ sung cột khoá duy nhất làm tie-breaker, ví dụ `ORDER BY created_at DESC, order_id DESC`."
+    difficulty: medium
+    tags: [pagination, order-by, limit]
+
+  - id: q5
+    type: single_choice
+    prompt: "Trên PostgreSQL hoặc SQLite, xét một dòng dữ liệu có `gross_amount = 1500000` (kiểu `INTEGER`) và `fee_bps = 75` (kiểu `INTEGER`). Biểu thức `SELECT fee_bps / 100 AS fee_pct, CASE WHEN gross_amount >= 500000 THEN 'silver' WHEN gross_amount >= 1000000 THEN 'gold' END AS tier` trả về kết quả nào?"
+    options:
+      a: "fee_pct = 0.75 và tier = 'gold'"
+      b: "fee_pct = 0 và tier = 'gold'"
+      c: "fee_pct = 0 và tier = 'silver'"
+      d: "fee_pct = 1 và tier = NULL"
+    answer: c
+    explanation: "Có hai bẫy xảy ra cùng lúc: (1) trên PostgreSQL và SQLite, `75 / 100` là phép chia hai số nguyên (`integer division`) nên phần thập phân bị cắt cụt về 0 (không làm tròn lên 1 như d, và không ra 0.75 như a trừ khi chia cho `100.0`); (2) `CASE WHEN` kiểm tra tuần tự từ trên xuống và dừng ngay ở nhánh `TRUE` đầu tiên (`1500000 >= 500000`), nên trả về `'silver'` và không bao giờ chạm tới nhánh `'gold'` ở dưới (phương án b sai)."
+    difficulty: medium
+    tags: [integer-division, case-when]
+
+  - id: q6
+    type: single_choice
+    prompt: "Cột `created_at` có kiểu `TIMESTAMP`. Cách viết `WHERE` nào dưới đây lấy trọn vẹn mọi giao dịch trong ngày `2026-10-02` (từ `00:00:00` đến hết ngày) mà không làm lọt giao dịch của ngày hôm sau và vẫn giữ khả năng quét B-tree index trực tiếp trên cột `created_at`?"
+    options:
+      a: "WHERE created_at BETWEEN '2026-10-02' AND '2026-10-02'"
+      b: "WHERE created_at BETWEEN '2026-10-02 00:00:00' AND '2026-10-03 00:00:00'"
+      c: "WHERE created_at >= '2026-10-02 00:00:00' AND created_at < '2026-10-03 00:00:00'"
+      d: "WHERE CAST(created_at AS VARCHAR(20)) LIKE '2026-10-02%'"
+    answer: c
+    explanation: "Khoảng nửa mở `>= '2026-10-02 00:00:00' AND < '2026-10-03 00:00:00'` lấy trọn mọi thời điểm trong ngày `2026-10-02`, loại trừ chính xác mốc `00:00:00` của ngày `2026-10-03`, và giữ nguyên cột trần `created_at` cho index range scan. Phương án a chỉ khớp đúng mốc `00:00:00` (bỏ rơi cả ngày 02/10); phương án b dùng `BETWEEN` bao gồm cả cận trên nên lấy lọt giao dịch lúc `2026-10-03 00:00:00`; phương án d bọc hàm `CAST` quanh cột làm mất khả năng dùng B-tree index chuẩn trên `created_at`."
+    difficulty: medium
+    tags: [timestamp-filtering, between]
+
+  - id: q7
+    type: short_answer
+    prompt: "Trong three-valued logic của SQL, ngoài `TRUE` và `FALSE`, giá trị chân lý thứ ba trả về khi đánh giá biểu thức `NULL = NULL` hoặc `NULL <> 'closed'` có tên tiếng Anh là gì (chỉ điền 1 từ khoá)?"
+    answer: UNKNOWN
+    explanation: "Mọi phép so sánh bằng toán tử thường (`=`, `<>`, `<`, `>`) với `NULL` đều trả về giá trị chân lý thứ ba là `UNKNOWN` (khác với giá trị dữ liệu `NULL` của cột, dù khi chiếu biểu thức boolean ra `SELECT` một số engine hiển thị `UNKNOWN` dưới dạng `NULL`)."
+    difficulty: easy
+    tags: [three-valued-logic, null-handling]

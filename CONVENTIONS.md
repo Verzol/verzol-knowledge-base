@@ -10,12 +10,12 @@ Quy ước chung cho mọi note trong repo. `scripts/validate.py` kiểm tra t�
 - Ảnh: `assets/<kebab-case>.png`.
 - Bản tiếng Anh của một note: cùng tên, thêm `.en` trước `.md`, đặt cạnh bản gốc. Ví dụ: `idempotent-data-pipeline.en.md`. Xem mục 6.
 - Nội dung note: tiếng Việt, giữ thuật ngữ kỹ thuật bằng English (pipeline, idempotent, GROUP BY, stakeholder...).
-- Tài liệu public của repo (README gốc, README từng folder, trang chủ và các trang listing của site, sơ đồ trong `assets/`): English. CONVENTIONS.md, ROADMAP.md và template: tiếng Việt.
+- Tài liệu public của repo (README gốc, README từng folder, mã nguồn `web/`, sơ đồ trong `assets/`): English. CONVENTIONS.md, ROADMAP.md và template: tiếng Việt.
 - Không dùng emoji trong nội dung.
 
 ## 2. Link
 
-- Chỉ dùng Markdown link tương đối: `[SCD](../../60-glossary/scd.md)`. Không dùng wikilink `[[...]]`, vì Quarto không hiểu wikilink.
+- Chỉ dùng Markdown link tương đối: `[SCD](../../60-glossary/scd.md)`. Không dùng wikilink `[[...]]`, để link hoạt động đồng nhất trên Obsidian, GitHub và ứng dụng web.
 - Obsidian đã cấu hình sẵn (`.obsidian/app.json`: `useMarkdownLinks: true`, `newLinkFormat: relative`), nên kéo thả hay autocomplete link đều tạo đúng định dạng.
 - Đường dẫn trong `related` cũng là đường dẫn tương đối tính từ file hiện tại.
 
@@ -48,7 +48,7 @@ translation: idempotent-data-pipeline.en.md   # không bắt buộc: chỉ có k
 | `tags` | list | Kebab-case, English. Dùng `[]` khi trống |
 | `status` | enum | Xem vòng đời ở mục 4 |
 | `confidence` | enum | Mức chắc chắn về nội dung, không phải mức độ hoàn thiện |
-| `lang` | enum | `vi` hoặc `en`. File `.en.md` phải là `en`, file thường phải là `vi`. Quarto cũng dùng trường này cho thuộc tính `lang` của trang |
+| `lang` | enum | `vi` hoặc `en`. File `.en.md` phải là `en`, file thường phải là `vi`. Ứng dụng web dùng trường này để lọc và chuyển đổi ngôn ngữ |
 | `created`, `updated` | date | `YYYY-MM-DD`; `updated` không sớm hơn `created`. Cập nhật `updated` mỗi khi sửa nội dung |
 | `sources` | list | Sách, tài liệu, URL. Dùng `[]` khi trống |
 | `related` | list | Đường dẫn tương đối tới note khác; file phải tồn tại |
@@ -91,11 +91,10 @@ Note có thể quay về `growing` khi phát hiện sai hoặc thiếu.
 
 Khi nâng cấp: tạo knowledge note mới, link ngược về finding trong `related`, giữ nguyên finding làm bằng chứng.
 
-**Knowledge thành course** khi:
+**Course trong `40-courses/`** có hai nguồn hình thành (tách bạch rõ với `10-knowledge/`):
 
-- Có từ 3 knowledge note `growing` trở lên cùng một chủ đề, đủ để xếp thành chuỗi bài có thứ tự.
-- Tự viết được lab có lời giải và quiz 5 câu mà không cần tra lại tài liệu.
-- Có lý do để luyện lại định kỳ (kỹ năng cần cho công việc hoặc phỏng vấn).
+- **Tự đúc kết từ kiến thức đã vững:** có từ 3 knowledge note `growing` trở lên cùng chủ đề, tự viết lab có lời giải và `quiz.yml` để luyện lại định kỳ.
+- **Giáo trình học tập từ hub note (`/learn lesson`):** biên soạn từ lộ trình của một hub note và các nguồn đã kiểm chứng, bắt buộc kèm sơ đồ minh hoạ khi cần, lab chạy kiểm chứng thực tế trên máy và `quiz.yml` (5-8 câu) được `kb-fact-checker` đối chiếu chéo với tài liệu gốc. Dù đã có bài học trong `40-courses/`, phần giải thích trong `10-knowledge/` vẫn luôn do người học tự viết lại bằng lời mình sau khi học xong.
 
 ## 6. Song ngữ: bản tiếng Anh của một note
 

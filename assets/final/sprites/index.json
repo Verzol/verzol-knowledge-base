@@ -1,0 +1,364 @@
+{
+  "name": "Verzol",
+  "version": 1,
+  "frameWidth": 192,
+  "frameHeight": 208,
+  "sheet": "orca/Verzol.codex-pet/spritesheet.png",
+  "columns": 4,
+  "rows": 11,
+  "defaultAnimation": "idle",
+  "animations": {
+    "idle": {
+      "labelVi": "Đứng chờ và chớp mắt",
+      "row": 0,
+      "loopDurationMs": 3640,
+      "webp": "animations/idle.webp",
+      "frames": [
+        {
+          "file": "sprites/frames/idle/00.png",
+          "durationMs": 2400,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "file": "sprites/frames/idle/01.png",
+          "durationMs": 450,
+          "x": 192,
+          "y": 0
+        },
+        {
+          "file": "sprites/frames/idle/02.png",
+          "durationMs": 140,
+          "x": 384,
+          "y": 0
+        },
+        {
+          "file": "sprites/frames/idle/03.png",
+          "durationMs": 650,
+          "x": 576,
+          "y": 0
+        }
+      ]
+    },
+    "running-right": {
+      "labelVi": "Chạy sang phải",
+      "row": 1,
+      "loopDurationMs": 560,
+      "webp": "animations/running-right.webp",
+      "frames": [
+        {
+          "file": "sprites/frames/running-right/00.png",
+          "durationMs": 140,
+          "x": 0,
+          "y": 208
+        },
+        {
+          "file": "sprites/frames/running-right/01.png",
+          "durationMs": 140,
+          "x": 192,
+          "y": 208
+        },
+        {
+          "file": "sprites/frames/running-right/02.png",
+          "durationMs": 140,
+          "x": 384,
+          "y": 208
+        },
+        {
+          "file": "sprites/frames/running-right/03.png",
+          "durationMs": 140,
+          "x": 576,
+          "y": 208
+        }
+      ]
+    },
+    "running-left": {
+      "labelVi": "Chạy sang trái",
+      "row": 2,
+      "loopDurationMs": 560,
+      "webp": "animations/running-left.webp",
+      "frames": [
+        {
+          "file": "sprites/frames/running-left/00.png",
+          "durationMs": 140,
+          "x": 0,
+          "y": 416
+        },
+        {
+          "file": "sprites/frames/running-left/01.png",
+          "durationMs": 140,
+          "x": 192,
+          "y": 416
+        },
+        {
+          "file": "sprites/frames/running-left/02.png",
+          "durationMs": 140,
+          "x": 384,
+          "y": 416
+        },
+        {
+          "file": "sprites/frames/running-left/03.png",
+          "durationMs": 140,
+          "x": 576,
+          "y": 416
+        }
+      ]
+    },
+    "waving": {
+      "labelVi": "Vẫy tay",
+      "row": 3,
+      "loopDurationMs": 1060,
+      "webp": "animations/waving.webp",
+      "frames": [
+        {
+          "file": "sprites/frames/waving/00.png",
+          "durationMs": 350,
+          "x": 0,
+          "y": 624
+        },
+        {
+          "file": "sprites/frames/waving/01.png",
+          "durationMs": 160,
+          "x": 192,
+          "y": 624
+        },
+        {
+          "file": "sprites/frames/waving/02.png",
+          "durationMs": 200,
+          "x": 384,
+          "y": 624
+        },
+        {
+          "file": "sprites/frames/waving/03.png",
+          "durationMs": 350,
+          "x": 576,
+          "y": 624
+        }
+      ]
+    },
+    "jumping": {
+      "labelVi": "Nhảy vui",
+      "row": 4,
+      "loopDurationMs": 840,
+      "webp": "animations/jumping.webp",
+      "frames": [
+        {
+          "file": "sprites/frames/jumping/00.png",
+          "durationMs": 200,
+          "x": 0,
+          "y": 832
+        },
+        {
+          "file": "sprites/frames/jumping/01.png",
+          "durationMs": 140,
+          "x": 192,
+          "y": 832
+        },
+        {
+          "file": "sprites/frames/jumping/02.png",
+          "durationMs": 180,
+          "x": 384,
+          "y": 832
+        },
+        {
+          "file": "sprites/frames/jumping/03.png",
+          "durationMs": 320,
+          "x": 576,
+          "y": 832
+        }
+      ]
+    },
+    "failed": {
+      "labelVi": "Bối rối, đổ mồ hôi",
+      "row": 5,
+      "loopDurationMs": 1880,
+      "webp": "animations/failed.webp",
+      "frames": [
+        {
+          "file": "sprites/frames/failed/00.png",
+          "durationMs": 500,
+          "x": 0,
+          "y": 1040
+        },
+        {
+          "file": "sprites/frames/failed/01.png",
+          "durationMs": 280,
+          "x": 192,
+          "y": 1040
+        },
+        {
+          "file": "sprites/frames/failed/02.png",
+          "durationMs": 300,
+          "x": 384,
+          "y": 1040
+        },
+        {
+          "file": "sprites/frames/failed/03.png",
+          "durationMs": 800,
+          "x": 576,
+          "y": 1040
+        }
+      ]
+    },
+    "waiting": {
+      "labelVi": "Ngồi chờ",
+      "row": 6,
+      "loopDurationMs": 3100,
+      "webp": "animations/waiting.webp",
+      "frames": [
+        {
+          "file": "sprites/frames/waiting/00.png",
+          "durationMs": 1200,
+          "x": 0,
+          "y": 1248
+        },
+        {
+          "file": "sprites/frames/waiting/01.png",
+          "durationMs": 750,
+          "x": 192,
+          "y": 1248
+        },
+        {
+          "file": "sprites/frames/waiting/02.png",
+          "durationMs": 150,
+          "x": 384,
+          "y": 1248
+        },
+        {
+          "file": "sprites/frames/waiting/03.png",
+          "durationMs": 1000,
+          "x": 576,
+          "y": 1248
+        }
+      ]
+    },
+    "running": {
+      "labelVi": "Ôm chuột máy tính làm việc",
+      "row": 7,
+      "loopDurationMs": 1240,
+      "webp": "animations/running.webp",
+      "frames": [
+        {
+          "file": "sprites/frames/running/00.png",
+          "durationMs": 400,
+          "x": 0,
+          "y": 1456
+        },
+        {
+          "file": "sprites/frames/running/01.png",
+          "durationMs": 220,
+          "x": 192,
+          "y": 1456
+        },
+        {
+          "file": "sprites/frames/running/02.png",
+          "durationMs": 400,
+          "x": 384,
+          "y": 1456
+        },
+        {
+          "file": "sprites/frames/running/03.png",
+          "durationMs": 220,
+          "x": 576,
+          "y": 1456
+        }
+      ]
+    },
+    "review": {
+      "labelVi": "Hoàn thành, cười và vẫy đuôi",
+      "row": 8,
+      "loopDurationMs": 2130,
+      "webp": "animations/review.webp",
+      "frames": [
+        {
+          "file": "sprites/frames/review/00.png",
+          "durationMs": 800,
+          "x": 0,
+          "y": 1664
+        },
+        {
+          "file": "sprites/frames/review/01.png",
+          "durationMs": 350,
+          "x": 192,
+          "y": 1664
+        },
+        {
+          "file": "sprites/frames/review/02.png",
+          "durationMs": 180,
+          "x": 384,
+          "y": 1664
+        },
+        {
+          "file": "sprites/frames/review/03.png",
+          "durationMs": 800,
+          "x": 576,
+          "y": 1664
+        }
+      ]
+    },
+    "thinking": {
+      "labelVi": "Suy nghĩ, chống cằm",
+      "row": 9,
+      "loopDurationMs": 3000,
+      "webp": "animations/thinking.webp",
+      "frames": [
+        {
+          "file": "sprites/frames/thinking/00.png",
+          "durationMs": 900,
+          "x": 0,
+          "y": 1872
+        },
+        {
+          "file": "sprites/frames/thinking/01.png",
+          "durationMs": 600,
+          "x": 192,
+          "y": 1872
+        },
+        {
+          "file": "sprites/frames/thinking/02.png",
+          "durationMs": 600,
+          "x": 384,
+          "y": 1872
+        },
+        {
+          "file": "sprites/frames/thinking/03.png",
+          "durationMs": 900,
+          "x": 576,
+          "y": 1872
+        }
+      ]
+    },
+    "sleeping": {
+      "labelVi": "Cuộn tròn ngủ",
+      "row": 10,
+      "loopDurationMs": 3800,
+      "webp": "animations/sleeping.webp",
+      "frames": [
+        {
+          "file": "sprites/frames/sleeping/00.png",
+          "durationMs": 900,
+          "x": 0,
+          "y": 2080
+        },
+        {
+          "file": "sprites/frames/sleeping/01.png",
+          "durationMs": 1000,
+          "x": 192,
+          "y": 2080
+        },
+        {
+          "file": "sprites/frames/sleeping/02.png",
+          "durationMs": 1000,
+          "x": 384,
+          "y": 2080
+        },
+        {
+          "file": "sprites/frames/sleeping/03.png",
+          "durationMs": 900,
+          "x": 576,
+          "y": 2080
+        }
+      ]
+    }
+  }
+}
