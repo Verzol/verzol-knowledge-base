@@ -54,6 +54,8 @@ export function VerzolBuddy() {
   // rail, and stops patrolling. Speech bubbles open just right of the rail.
   const isStudio = /^\/courses\/[^/]+\/[^/]+/.test(location.pathname)
   const dockInRail = isStudio && typeof window !== 'undefined' && window.innerWidth >= 1024
+  // Small screens get the compact sprite so it covers less of the content.
+  const compactSprite = dockInRail || (typeof window !== 'undefined' && window.innerWidth < 640)
   const spriteDock = dockInRail ? { left: 4, bottom: 150 } : { left: 16 }
   const popupDock = dockInRail ? { left: 76, bottom: 170 } : { left: 16 }
 
@@ -659,7 +661,7 @@ export function VerzolBuddy() {
           <img
             src={`${baseUrl}verzol/animations/${activeMood}.webp`}
             alt="Verzol Buddy"
-            className={`${dockInRail ? 'w-14 h-16' : 'w-22 h-24'} object-contain drop-shadow-[0_4px_8px_rgba(11,34,64,0.28)] group-hover:scale-108 transition-transform`}
+            className={`${compactSprite ? 'w-14 h-16' : 'w-22 h-24'} object-contain drop-shadow-[0_4px_8px_rgba(11,34,64,0.28)] group-hover:scale-108 transition-transform`}
           />
         </button>
       </div>

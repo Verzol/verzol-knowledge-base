@@ -8,6 +8,7 @@ import initSqlJs, { type Database, type QueryExecResult, type SqlJsStatic } from
 import {
   CheckCircle2,
   Circle,
+  XCircle,
   Eye,
   EyeOff,
   Play,
@@ -49,6 +50,44 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
   const [queryError, setQueryError] = useState<string | null>(null)
   const [execMs, setExecMs] = useState<number | null>(null)
   const [grade, setGrade] = useState<GradeVerdict | null>(null)
+  // Last grading result per exercise in this session, for the ✓ / ✗ stepper.
+  const [lastResultByTask, setLastResultByTask] = useState<Record<number, 'pass' | 'fail'>>({})
+
+  // Editor height is draggable; the results panel takes the rest.
+  const [editorH, setEditorH] = useState<number>(() => {
+    try {
+      const v = Number(window.localStorage.getItem('vk-editor-h'))
+      return v >= 110 && v <= 520 ? v : 185
+    } catch {
+      return 185
+    }
+  })
+  const editorHRef = useRef(editorH)
+  editorHRef.current = editorH
+  const saveEditorH = (h: number) => {
+    try {
+      window.localStorage.setItem('vk-editor-h', String(Math.round(h)))
+    } catch {
+      /* per-browser convenience only */
+    }
+  }
+  const startEditorResize = (e: React.MouseEvent) => {
+    e.preventDefault()
+    const startY = e.clientY
+    const startH = editorHRef.current
+    const onMove = (ev: MouseEvent) => setEditorH(Math.min(520, Math.max(110, startH + ev.clientY - startY)))
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+      document.body.style.cursor = ''
+      document.body.style.userSelect = ''
+      saveEditorH(editorHRef.current)
+    }
+    document.body.style.cursor = 'row-resize'
+    document.body.style.userSelect = 'none'
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+  }
 
   useEffect(() => {
     if (requestedTab) setActiveSubTab(requestedTab)
@@ -137,6 +176,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
     setSelectedTaskIdx(0)
     setQueryResults(null)
     setQueryError(null)
+    setLastResultByTask({})
 
     initSqlJs({
       locateFile: () => `${import.meta.env.BASE_URL}sql-wasm.wasm`,
@@ -237,6 +277,9 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
           solutionSql: lab.solutions[selectedTaskIdx]?.codeOnly,
         })
         setGrade(verdict)
+        if (verdict.status !== 'skip') {
+          setLastResultByTask((prev) => ({ ...prev, [selectedTaskIdx]: verdict.status as 'pass' | 'fail' }))
+        }
 
         if (verdict.status === 'pass') {
           if (!isSolved) {
@@ -313,7 +356,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
           <button
             type="button"
             onClick={() => setActiveSubTab('editor')}
-            className={`px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition-colors ${
               activeSubTab === 'editor'
                 ? 'bg-blue-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
@@ -325,7 +368,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
           <button
             type="button"
             onClick={() => setActiveSubTab('schema')}
-            className={`px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition-colors ${
               activeSubTab === 'schema'
                 ? 'bg-blue-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
@@ -337,7 +380,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
           <button
             type="button"
             onClick={() => setActiveSubTab('full-files')}
-            className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
               activeSubTab === 'full-files'
                 ? 'bg-blue-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
@@ -355,8 +398,11 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
                 : 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
             }`}
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${dbReady ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-            {dbReady ? 'SQLite WASM Ready' : dbError ? 'DB Error' : 'Loading...'}
+            <span
+              aria-label={dbReady ? 'SQLite sẵn sàng' : dbError ? 'Lỗi DB' : 'Đang tải'}
+              className={`w-1.5 h-1.5 rounded-full ${dbReady ? 'bg-emerald-500' : 'bg-amber-500'}`}
+            />
+            <span className="hidden sm:inline">{dbReady ? 'SQLite WASM Ready' : dbError ? 'DB Error' : 'Loading...'}</span>
           </span>
         </div>
       </div>
@@ -445,21 +491,32 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {lab.tasks.map((t, idx) => {
                     const solved = Boolean(progress.solvedExercises[`${courseSlug}/${lessonId}#${idx}`])
+                    const failed = !solved && lastResultByTask[idx] === 'fail'
                     const active = idx === selectedTaskIdx
+                    const state = solved ? 'đã giải' : failed ? 'lần chạy gần nhất chưa khớp' : 'chưa làm'
                     return (
                       <button
                         key={idx}
                         type="button"
                         onClick={() => setSelectedTaskIdx(idx)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer border ${
-                          active
-                            ? 'bg-blue-600 text-white border-blue-600'
-                            : solved
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                        aria-current={active ? 'step' : undefined}
+                        aria-label={`Bài ${idx + 1}: ${state}`}
+                        title={`${t.title || `Bài ${idx + 1}`} (${state})`}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer border-2 ${
+                          solved
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                            : failed
+                              ? 'bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800'
                               : 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-800/70 dark:text-slate-300 dark:border-slate-700 hover:bg-slate-100'
-                        }`}
+                        } ${active ? 'ring-2 ring-blue-600 ring-offset-1 ring-offset-white dark:ring-offset-[#0c121e]' : ''}`}
                       >
-                        {solved ? <CheckCircle2 className="w-3 h-3" /> : <Circle className="w-3 h-3 opacity-60" />}
+                        {solved ? (
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        ) : failed ? (
+                          <XCircle className="w-3.5 h-3.5" />
+                        ) : (
+                          <Circle className="w-3.5 h-3.5 opacity-60" />
+                        )}
                         <span>Bài {idx + 1}</span>
                       </button>
                     )
@@ -494,10 +551,10 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
           )}
 
           {/* CodeMirror SQL Editor */}
-          <div className="border-b border-slate-200 dark:border-slate-800">
+          <div>
             <CodeMirror
               value={code}
-              height="185px"
+              height={`${editorH}px`}
               theme={theme === 'dark' ? oneDark : 'light'}
               extensions={[sqlLang({ schema: sqlCompletionSchema }), runKeymap]}
               onChange={handleCodeChange}
@@ -509,6 +566,27 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
               }}
               className="text-[13px]"
             />
+            <div
+              role="separator"
+              aria-orientation="horizontal"
+              aria-label="Kéo để đổi chiều cao khung soạn SQL"
+              aria-valuenow={editorH}
+              aria-valuemin={110}
+              aria-valuemax={520}
+              tabIndex={0}
+              onMouseDown={startEditorResize}
+              onKeyDown={(e) => {
+                if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+                e.preventDefault()
+                const next = Math.min(520, Math.max(110, editorH + (e.key === 'ArrowDown' ? 20 : -20)))
+                setEditorH(next)
+                saveEditorH(next)
+              }}
+              title="Kéo để đổi chiều cao"
+              className="h-2 flex items-center justify-center cursor-row-resize border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 hover:bg-blue-100 dark:hover:bg-blue-950 focus-visible:bg-blue-100 focus:outline-none"
+            >
+              <span className="w-8 h-0.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+            </div>
           </div>
 
           {/* Action Toolbar */}

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { LayoutGrid, List } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import type { Domain, NoteStatus, NoteType } from '../types'
 import { DomainBadge, StatusBadge, typeLabel } from '../components/Badges'
@@ -31,6 +32,16 @@ const SECTION_DESCRIPTIONS: Record<string, string> = {
   glossary: 'Định nghĩa thuật ngữ và các cặp khái niệm dễ nhầm.',
 }
 
+const VIEW_KEY = 'vk-section-view'
+
+function readView(): 'grid' | 'list' {
+  try {
+    return window.localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'
+  } catch {
+    return 'grid'
+  }
+}
+
 export function SectionListPage() {
   const { type } = useParams<{ type: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -42,6 +53,15 @@ export function SectionListPage() {
   const [langFilter, setLangFilter] = useState<'vi' | 'en' | 'all'>('vi')
   const [tagFilter, setTagFilter] = useState<string>('all')
   const [query, setQuery] = useState('')
+  const [view, setView] = useState<'grid' | 'list'>(readView)
+  const changeView = (v: 'grid' | 'list') => {
+    setView(v)
+    try {
+      window.localStorage.setItem(VIEW_KEY, v)
+    } catch {
+      /* per-browser convenience only */
+    }
+  }
 
   const sectionNotes = useMemo(() => {
     if (!data) return []
@@ -102,7 +122,7 @@ export function SectionListPage() {
       </div>
 
       {/* Compact Responsive Filter Bar */}
-      <div className="vk-card p-4 space-y-3 vk-stagger-2">
+      <div className="vk-card p-4 space-y-3 sticky top-3 z-20 shadow-[0_8px_20px_-14px_rgba(11,34,64,0.35)]">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
             <VerzolSearchIcon className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -151,6 +171,27 @@ export function SectionListPage() {
                 })),
               ]}
             />
+
+            <div role="group" aria-label="Kiểu hiển thị" className="inline-flex rounded-xl border-2 border-[var(--border-subtle)] overflow-hidden">
+              {([
+                ['grid', LayoutGrid, 'Lưới'],
+                ['list', List, 'Danh sách'],
+              ] as const).map(([v, Icon, label]) => (
+                <button
+                  key={v}
+                  type="button"
+                  title={label}
+                  aria-label={label}
+                  aria-pressed={view === v}
+                  onClick={() => changeView(v)}
+                  className={`px-2.5 py-2 cursor-pointer ${
+                    view === v ? 'bg-[#1e4db7] text-white' : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                </button>
+              ))}
+            </div>
 
             <div className="inline-flex rounded-xl border-2 border-[var(--border-subtle)] overflow-hidden text-sm font-bold">
               {(['vi', 'en', 'all'] as const).map((l) => (
@@ -202,11 +243,41 @@ export function SectionListPage() {
         )}
       </div>
 
-      {/* Multi-Column Note Grid on Wide Screens */}
+      <div className="text-sm font-semibold text-[var(--text-muted)] -mt-1">
+        {filtered.length} ghi chú
+      </div>
+
       <div className="vk-stagger-3">
         {filtered.length === 0 ? (
           <div className="vk-card p-10 text-center text-base text-[var(--text-muted)]">
             Không có ghi chú phù hợp.
+          </div>
+        ) : view === 'list' ? (
+          <div className="vk-card divide-y divide-[var(--border-subtle)] overflow-hidden">
+            {filtered.map((n) => (
+              <Link
+                key={n.path}
+                to={n.routePath}
+                className="px-5 py-3 flex flex-col md:flex-row md:items-center justify-between gap-2 hover:bg-[var(--bg-subtle)] transition-colors"
+              >
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-[15px] text-[var(--text-primary)] truncate">{n.title}</span>
+                    {n.lang === 'en' && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300">
+                        EN
+                      </span>
+                    )}
+                  </div>
+                  {n.summary && <p className="text-[13px] text-[var(--text-muted)] line-clamp-1 m-0">{n.summary}</p>}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <DomainBadge domain={n.domain as Domain} />
+                  <StatusBadge status={n.status} />
+                  <span className="text-xs text-[var(--text-muted)] font-mono">{n.updated.slice(5)}</span>
+                </div>
+              </Link>
+            ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">

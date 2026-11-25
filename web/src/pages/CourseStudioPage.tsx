@@ -37,7 +37,18 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
 
   const [leftTab, setLeftTab] = useState<'theory' | 'quiz'>('theory')
   const [layoutMode, setLayoutMode] = useState<'split' | 'reading' | 'lab'>('split')
-  const [splitPct, setSplitPct] = useState<number>(53)
+  const [splitPct, setSplitPct] = useState<number>(() => {
+    try {
+      const v = Number(window.localStorage.getItem('vk-studio-split'))
+      return v >= 30 && v <= 72 ? v : 53
+    } catch {
+      return 53
+    }
+  })
+  // Phones and small tablets show one pane at a time instead of a cramped split.
+  const [mobilePane, setMobilePane] = useState<'lesson' | 'lab'>('lesson')
+  const splitPctRef = useRef(splitPct)
+  splitPctRef.current = splitPct
   const [requestedLabTab, setRequestedLabTab] = useState<'editor' | 'schema' | 'full-files' | null>(null)
   const draggingRef = useRef(false)
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -61,6 +72,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
     if (leftScrollRef.current) leftScrollRef.current.scrollTop = 0
     setLeftTab('theory')
     setRequestedLabTab(null)
+    setMobilePane('lesson')
   }, [courseSlug, lessonId])
 
   useEffect(() => {
@@ -71,6 +83,13 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
       setSplitPct(Math.min(72, Math.max(30, pct)))
     }
     const onMouseUp = () => {
+      if (draggingRef.current) {
+        try {
+          window.localStorage.setItem('vk-studio-split', String(Math.round(splitPctRef.current)))
+        } catch {
+          /* per-browser convenience only */
+        }
+      }
       draggingRef.current = false
       document.body.style.cursor = ''
       document.body.style.userSelect = ''
@@ -229,6 +248,34 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
         </div>
       </header>
 
+      {hasLab && (
+        <div
+          role="tablist"
+          aria-label="Chọn khung"
+          className="lg:hidden flex border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] shrink-0"
+        >
+          {([
+            ['lesson', 'Bài giảng & Quiz'],
+            ['lab', 'SQL Lab'],
+          ] as const).map(([pane, label]) => (
+            <button
+              key={pane}
+              type="button"
+              role="tab"
+              aria-selected={mobilePane === pane}
+              onClick={() => setMobilePane(pane)}
+              className={`flex-1 py-2.5 text-sm font-bold border-b-2 cursor-pointer ${
+                mobilePane === pane
+                  ? 'border-[var(--vk-cobalt)] text-[var(--vk-cobalt)]'
+                  : 'border-transparent text-[var(--text-muted)]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Split Workspace */}
       <div ref={containerRef} className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         {layoutMode !== 'lab' && (
@@ -238,7 +285,9 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
                 ? { width: `${splitPct}%` }
                 : { width: '100%' }
             }
-            className="h-full flex flex-col min-h-0 max-lg:!w-full bg-[var(--bg-surface)]"
+            className={`h-full flex flex-col min-h-0 max-lg:!w-full bg-[var(--bg-surface)] ${
+              hasLab && mobilePane !== 'lesson' ? 'max-lg:hidden' : ''
+            }`}
           >
             {/* Crisp Tabs */}
             <div className="px-6 pt-3 border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 flex items-center justify-between gap-2 shrink-0">
@@ -301,6 +350,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
                       note={note}
                       onOpenLabFile={() => {
                         if (layoutMode === 'reading') setLayoutMode('split')
+                        setMobilePane('lab')
                         setRequestedLabTab('full-files')
                       }}
                     />
@@ -343,7 +393,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
         {hasLab && lesson.lab && layoutMode !== 'reading' && (
           <div
             style={layoutMode === 'split' ? { width: `${100 - splitPct}%` } : { width: '100%' }}
-            className="h-full min-h-[420px] max-lg:!w-full"
+            className={`h-full min-h-[420px] max-lg:!w-full ${mobilePane !== 'lab' ? 'max-lg:hidden' : ''}`}
           >
             <SqlLabPane
               courseSlug={course.slug}

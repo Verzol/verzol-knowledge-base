@@ -9,6 +9,7 @@ import {
 import { useApp } from '../context/AppContext'
 import { ConfidenceBadge, DomainBadge, StatusBadge, TypeBadge, typeLabel } from '../components/Badges'
 import { MarkdownView } from '../components/MarkdownView'
+import { NoteToc } from '../components/NoteToc'
 import {
   VerzolBookmarkIcon,
   VerzolCheckBadgeIcon,
@@ -247,27 +248,7 @@ export function NoteReaderPage() {
         )}
       </article>
 
-      {/* Sticky Right-Hand Table of Contents */}
-      {note.headings.length > 1 && (
-        <aside className="hidden xl:block w-60 shrink-0 sticky top-8 space-y-3">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-            Mục lục
-          </div>
-          <nav className="space-y-1.5 border-l-2 border-[var(--border-subtle)] pl-3.5">
-            {note.headings.map((h) => (
-              <a
-                key={h.slug}
-                href={`#${h.slug}`}
-                className={`block text-[13px] text-[var(--text-muted)] hover:text-[#1e4db7] dark:hover:text-blue-400 leading-snug py-0.5 ${
-                  h.level === 3 ? 'pl-3 text-xs' : 'font-semibold'
-                }`}
-              >
-                {h.text}
-              </a>
-            ))}
-          </nav>
-        </aside>
-      )}
+      {note.headings.length > 1 && <NoteToc headings={note.headings} />}
     </div>
   )
 }

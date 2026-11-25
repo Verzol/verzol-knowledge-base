@@ -22,7 +22,7 @@ For the rules on notes, read [CONVENTIONS.md](CONVENTIONS.md). For the learning 
 
 ## Open items
 
-- [ ] Web plan phase 2 (layout) and phase 3 (content). Check the mobile drawer in a real narrow viewport; consider code-splitting the 1.3 MB bundle.
+- [ ] Web plan phase 3 (content). Consider code-splitting the 1.3 MB bundle. Branch `web-redesign` is not merged into `main` yet.
 - [ ] Build the remaining `/learn` utility modes when needed: capture (`til`), distill, review (with a `scripts/kb_status.py` report).
 - [ ] Run `/learn lesson sql-for-analytics` (Lesson 1 first, then remaining lessons) and `/learn audit sql-for-analytics` after working through the path; adjust `references/` if needed after the first full cycle.
 - [ ] In Obsidian, turn on the Templates core plugin. Its folder is already set to `templates`.
@@ -39,6 +39,19 @@ For the rules on notes, read [CONVENTIONS.md](CONVENTIONS.md). For the learning 
 - **Diagram sources are not in the repo.** To change a diagram in `assets/`, redraw it, re-render it to the same filename, and look at the PNG before committing.
 
 ## Entries
+
+### 2026-11-25: Page layouts (web plan phase 2)
+
+- **Changed:**
+  - Added [progress.ts](web/src/lib/progress.ts) (`lessonStats`, `courseStats`, `pickNextStep`). "Học tiếp" used to be hard-coded to SQL for Analytics Lesson 01, and course cards always opened the first lesson; both now open the first unfinished lesson of a started course, then the roadmap course.
+  - Rebuilt [DashboardPage.tsx](web/src/pages/DashboardPage.tsx): a "continue" card naming the next lesson with its lab and quiz status, one compact progress card instead of 4 big zero tiles, a "next question to distill" card taken from the roadmap hub note, and the plan. The domain grid was dropped (the sidebar already lists domains).
+  - [SectionListPage.tsx](web/src/pages/SectionListPage.tsx): sticky filter bar, grid/list toggle (saved per browser), result count.
+  - Course Studio: the split ratio is saved per browser; the SQL editor height can be dragged (or changed with arrow keys on the handle, saved per browser); lab exercise pills show solved, last run failed or not done; below `lg` the studio shows one pane at a time with "Bài giảng & Quiz" and "SQL Lab" tabs.
+  - Added [NoteToc.tsx](web/src/components/NoteToc.tsx): the reader TOC highlights the section in view and scrolls smoothly.
+  - Mobile: lab sub-tabs no longer wrap, the DB status shows as a dot, and Buddy uses the compact sprite under 640px.
+- **Why:** phase 2 of the web plan; the owner asked to go ahead with the layout work.
+- **Verified:** `tsc -b`, `npm run build`, `validate.py` (0 errors, 0 warnings); Chrome at 1440px (dashboard, list view, sticky filters, TOC highlight, lab stepper and editor handle) and at 390px inside same-origin iframes (dashboard, mobile drawer, studio pane tabs). The test view setting was removed from the browser afterwards; learning progress was not touched.
+- **Open:** phase 3 (content); consider code-splitting the 1.3 MB bundle.
 
 ### 2026-11-25: SQL lab auto-grading and lesson/graph fixes (web plan phase 1C)
 
