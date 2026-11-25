@@ -418,3 +418,21 @@ button:hover .vk-icon {
 /* Even padding inside callouts: the inner paragraph margins were stacking on top of the padding. */
 .kb-prose blockquote > :first-child { margin-top: 0; }
 .kb-prose blockquote > :last-child { margin-bottom: 0; }
+
+/* SQL lab: readable editor text and task brief chips. */
+.vk-sql-editor .cm-editor { font-size: 15px; }
+.vk-sql-editor .cm-content { line-height: 1.7; padding: 8px 0; }
+.vk-sql-editor .cm-gutters { font-size: 13px; }
+.vk-task-code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.86em;
+  font-weight: 500;
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.3rem;
+  background: rgba(30, 77, 183, 0.08);
+  color: #1e3a8a;
+  white-space: nowrap;
+}
+.dark .vk-task-code { color: #bfdbfe; background: rgba(147, 197, 253, 0.12); }
+.vk-task-kw { color: #9d174d; }
+.dark .vk-task-kw { color: #f9a8d4; }

@@ -41,6 +41,15 @@ For the rules on notes, read [CONVENTIONS.md](CONVENTIONS.md). For the learning 
 
 ## Entries
 
+### 2026-11-25: Readable SQL lab brief and editor
+
+- **Changed:**
+  - Added [LabTaskPrompt.tsx](web/src/components/LabTaskPrompt.tsx). The lab task used to show the raw, hard-wrapped SQL comment in a small 12-13px box. It now shows a title row ("Bài N" plus the topic from the parentheses), one row per requirement (sentences split), nested and numbered sub-items, a query quoted in the brief as a code block, column and table names (from the live schema), quoted values and SQL keywords as code, and Vietnamese words in capitals (KHÔNG, ĐỒNG THỜI) in bold. The exercise files are unchanged; this is display only.
+  - SQL editor text is 15px with 1.7 line height; default editor height is 240px (was 185px; a saved height still wins); exercise pills are larger.
+- **Why:** the owner said the code area was too small, the text hard to read, and the task statement unclear.
+- **Verified:** `tsc -b`, `npm run build`, `validate.py`; Chrome at 1440px on Lesson 01 tasks 1, 4, 5 and 6 (nested list, numbered conditions, quoted query) in light and dark.
+- **Open:** none new.
+
 ### 2026-11-25: Spacing audit across web pages
 
 - **Changed:**

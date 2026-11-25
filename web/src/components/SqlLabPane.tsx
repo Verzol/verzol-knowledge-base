@@ -20,6 +20,7 @@ import { useApp } from '../context/AppContext'
 import type { LessonLab } from '../types'
 import { VerzolSqlLabIcon } from './VerzolIcons'
 import { gradeQuery, type GradeVerdict } from '../lib/sqlGrader'
+import { LabTaskPrompt } from './LabTaskPrompt'
 
 interface TableSchema {
   name: string
@@ -57,9 +58,9 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
   const [editorH, setEditorH] = useState<number>(() => {
     try {
       const v = Number(window.localStorage.getItem('vk-editor-h'))
-      return v >= 110 && v <= 520 ? v : 185
+      return v >= 110 && v <= 520 ? v : 240
     } catch {
-      return 185
+      return 240
     }
   })
   const editorHRef = useRef(editorH)
@@ -345,6 +346,11 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
   }, [schemas])
 
   const currentTask = lab.tasks[selectedTaskIdx]
+  // Table and column names, so the task brief can show them as code.
+  const schemaIdentifiers = useMemo(
+    () => new Set(schemas.flatMap((t) => [t.name.toLowerCase(), ...t.columns.map((c) => c.name.toLowerCase())])),
+    [schemas],
+  )
   const currentSolution = lab.solutions[selectedTaskIdx]
   const solvedCount = lab.tasks.filter((_, i) => progress.solvedExercises[`${courseSlug}/${lessonId}#${i}`]).length
 
@@ -502,7 +508,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
                         aria-current={active ? 'step' : undefined}
                         aria-label={`Bài ${idx + 1}: ${state}`}
                         title={`${t.title || `Bài ${idx + 1}`} (${state})`}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer border-2 ${
+                        className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border-2 ${
                           solved
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
                             : failed
@@ -543,9 +549,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
               </div>
 
               {currentTask && (
-                <div className="px-3.5 py-3 rounded-lg bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 text-[13px] text-slate-700 dark:text-slate-300 whitespace-pre-wrap max-h-40 overflow-y-auto leading-6">
-                  {currentTask.prompt}
-                </div>
+                <LabTaskPrompt prompt={currentTask.prompt} identifiers={schemaIdentifiers} />
               )}
             </div>
           )}
@@ -564,7 +568,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
                 highlightActiveLine: true,
                 autocompletion: true,
               }}
-              className="text-[13px]"
+              className="vk-sql-editor"
             />
             <div
               role="separator"
