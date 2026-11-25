@@ -3,6 +3,8 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import type { Domain, NoteStatus, NoteType } from '../types'
 import { DomainBadge, StatusBadge, typeLabel } from '../components/Badges'
+import { Select } from '../components/ui/Select'
+import { DOMAINS, STATUSES, countBy } from '../lib/taxonomy'
 import {
   VerzolBriefcaseTieIcon,
   VerzolFlaskIcon,
@@ -57,6 +59,13 @@ export function SectionListPage() {
       .map(([t]) => t)
   }, [sectionNotes, langFilter])
 
+  const langNotes = useMemo(
+    () => sectionNotes.filter((n) => langFilter === 'all' || n.lang === langFilter),
+    [sectionNotes, langFilter]
+  )
+  const domainCounts = useMemo(() => countBy(langNotes, (n) => n.domain), [langNotes])
+  const statusCounts = useMemo(() => countBy(langNotes, (n) => n.status), [langNotes])
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return sectionNotes
@@ -107,34 +116,41 @@ export function SectionListPage() {
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
-            <select
+            <Select
+              ariaLabel="Lọc theo mảng"
               value={domainParam}
-              onChange={(e) => {
-                const v = e.target.value
+              onChange={(v) => {
                 if (v === 'all') searchParams.delete('domain')
                 else searchParams.set('domain', v)
                 setSearchParams(searchParams)
               }}
-              className="px-3.5 py-2.5 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-sm font-medium"
-            >
-              <option value="all">Tất cả mảng</option>
-              <option value="data-engineering">Data Engineering</option>
-              <option value="banking">Banking</option>
-              <option value="project-management">Project Mgmt</option>
-              <option value="english-teaching">English Teaching</option>
-              <option value="general">General</option>
-            </select>
+              className="min-w-[190px]"
+              options={[
+                { value: 'all', label: 'Tất cả mảng', count: langNotes.length },
+                ...DOMAINS.filter((d) => domainCounts[d.id] || d.id === domainParam).map((d) => ({
+                  value: d.id as string,
+                  label: d.label,
+                  dot: d.color,
+                  count: domainCounts[d.id] || 0,
+                })),
+              ]}
+            />
 
-            <select
+            <Select
+              ariaLabel="Lọc theo trạng thái"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as NoteStatus | 'all')}
-              className="px-3.5 py-2.5 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-sm font-medium"
-            >
-              <option value="all">Mọi trạng thái</option>
-              <option value="seed">seed</option>
-              <option value="growing">growing</option>
-              <option value="evergreen">evergreen</option>
-            </select>
+              onChange={(v) => setStatusFilter(v as NoteStatus | 'all')}
+              className="min-w-[170px]"
+              options={[
+                { value: 'all', label: 'Mọi trạng thái', count: langNotes.length },
+                ...STATUSES.map((st) => ({
+                  value: st.id as string,
+                  label: st.label,
+                  dot: st.color,
+                  count: statusCounts[st.id] || 0,
+                })),
+              ]}
+            />
 
             <div className="inline-flex rounded-xl border-2 border-[var(--border-subtle)] overflow-hidden text-sm font-bold">
               {(['vi', 'en', 'all'] as const).map((l) => (

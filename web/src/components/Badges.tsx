@@ -1,22 +1,6 @@
 import React from 'react'
 import type { Confidence, Domain, NoteStatus, NoteType } from '../types'
-
-const DOMAIN_LABELS: Record<Domain, string> = {
-  'data-engineering': 'Data Engineering',
-  banking: 'Banking',
-  'project-management': 'Project Mgmt',
-  'english-teaching': 'English Teaching',
-  general: 'General',
-}
-
-const TYPE_LABELS_VI: Record<NoteType, string> = {
-  knowledge: 'Tri thức',
-  finding: 'Phát hiện (TIL)',
-  experience: 'Kinh nghiệm',
-  lesson: 'Bài học',
-  resource: 'Tài liệu',
-  glossary: 'Thuật ngữ',
-}
+import { domainInfo, typeInfo } from '../lib/taxonomy'
 
 export function StatusBadge({ status }: { status: NoteStatus }) {
   const styles: Record<NoteStatus, string> = {
@@ -52,8 +36,9 @@ export function ConfidenceBadge({ confidence }: { confidence: Confidence }) {
 
 export function DomainBadge({ domain }: { domain: Domain }) {
   return (
-    <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
-      {DOMAIN_LABELS[domain] || domain}
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: domainInfo(domain).color }} />
+      {domainInfo(domain).label}
     </span>
   )
 }
@@ -61,15 +46,15 @@ export function DomainBadge({ domain }: { domain: Domain }) {
 export function TypeBadge({ type }: { type: NoteType }) {
   return (
     <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
-      {TYPE_LABELS_VI[type] || type}
+      {typeInfo(type).label}
     </span>
   )
 }
 
 export function domainLabel(domain: Domain): string {
-  return DOMAIN_LABELS[domain] || domain
+  return domainInfo(domain).label
 }
 
 export function typeLabel(type: NoteType): string {
-  return TYPE_LABELS_VI[type] || type
+  return typeInfo(type).label
 }

@@ -1,36 +1,22 @@
-import React, { useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import React, { useCallback, useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { Download, Menu, Upload, X } from 'lucide-react'
 import { useApp } from '../context/AppContext'
-import {
-  VerzolBackupIcon,
-  VerzolBoneIcon,
-  VerzolBookmarkIcon,
-  VerzolBriefcaseTieIcon,
-  VerzolCompassIcon,
-  VerzolFlameIcon,
-  VerzolFlaskIcon,
-  VerzolGlossaryTagIcon,
-  VerzolGradCapIcon,
-  VerzolGraphPawIcon,
-  VerzolMoonIcon,
-  VerzolNotebookPawIcon,
-  VerzolResourceMouseIcon,
-  VerzolSearchIcon,
-  VerzolSunIcon,
-} from './VerzolIcons'
+import { SideRail } from './SideRail'
+import { VerzolSearchIcon } from './VerzolIcons'
+
+const RAIL_KEY = 'vk-rail-collapsed'
+
+function readRailPref(): boolean {
+  try {
+    return window.localStorage.getItem(RAIL_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const {
-    data,
-    notesByPath,
-    theme,
-    toggleTheme,
-    setSearchOpen,
-    progress,
-    exportProgressJson,
-    importProgressJson,
-  } = useApp()
+  const { setSearchOpen, exportProgressJson, importProgressJson } = useApp()
   const location = useLocation()
   const isCourseStudio = /^\/courses\/[^/]+\/[^/]+/.test(location.pathname)
 
@@ -39,27 +25,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [importText, setImportText] = useState('')
   const [importMsg, setImportMsg] = useState<string | null>(null)
 
-  const bookmarkedNotes = Object.keys(progress.bookmarks)
-    .filter((p) => progress.bookmarks[p] && notesByPath[p])
-    .map((p) => notesByPath[p])
+  // Expanded by default; the owner collapses it. Course Studio starts collapsed
+  // to leave room for the split pane, without touching the saved preference.
+  const [railCollapsed, setRailCollapsed] = useState<boolean>(readRailPref)
+  const [studioRailCollapsed, setStudioRailCollapsed] = useState(true)
+  const collapsed = isCourseStudio ? studioRailCollapsed : railCollapsed
 
-  const navItems = [
-    { to: '/', label: 'Tổng quan', icon: VerzolCompassIcon, end: true },
-    { to: '/courses', label: 'Khóa học', icon: VerzolGradCapIcon, badge: data?.courses.length },
-    { to: '/section/knowledge', label: 'Tri thức', icon: VerzolNotebookPawIcon },
-    { to: '/section/finding', label: 'Phát hiện (TIL)', icon: VerzolFlaskIcon },
-    { to: '/section/experience', label: 'Kinh nghiệm', icon: VerzolBriefcaseTieIcon },
-    { to: '/section/resource', label: 'Tài liệu', icon: VerzolResourceMouseIcon },
-    { to: '/section/glossary', label: 'Thuật ngữ', icon: VerzolGlossaryTagIcon },
-    { to: '/graph', label: 'Bản đồ', icon: VerzolGraphPawIcon },
-  ]
+  const toggleRail = useCallback(() => {
+    if (isCourseStudio) {
+      setStudioRailCollapsed((c) => !c)
+      return
+    }
+    setRailCollapsed((c) => {
+      const next = !c
+      try {
+        window.localStorage.setItem(RAIL_KEY, next ? '1' : '0')
+      } catch {
+        /* storage unavailable: keep the in-memory state */
+      }
+      return next
+    })
+  }, [isCourseStudio])
 
-  const domains = [
-    { id: 'data-engineering', label: 'Data Engineering', dot: 'bg-blue-500' },
-    { id: 'banking', label: 'Banking', dot: 'bg-emerald-500' },
-    { id: 'project-management', label: 'Project Mgmt', dot: 'bg-amber-500' },
-    { id: 'english-teaching', label: 'English Teaching', dot: 'bg-purple-500' },
-  ]
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        toggleRail()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [toggleRail])
 
   const handleDownloadBackup = () => {
     const blob = new Blob([exportProgressJson()], { type: 'application/json' })
@@ -71,176 +68,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     URL.revokeObjectURL(url)
   }
 
-  const sidebarContent = (
-    <div className="flex flex-col h-full">
-      {/* Bold Clean Brand */}
-      <div className="h-14 px-4 flex items-center justify-between border-b border-[var(--border-subtle)]">
-        <Link
-          to="/"
-          onClick={() => setMobileMenuOpen(false)}
-          className="flex items-center gap-2.5 font-extrabold text-base text-[var(--text-primary)] vk-heading"
-        >
-          <img
-            src={`${import.meta.env.BASE_URL}verzol/avatars/Verzol-avatar-cam-chuot.png`}
-            alt="Verzol"
-            className="w-8.5 h-8.5 rounded-xl border-2 border-[#0b2240] object-cover shadow-xs"
-          />
-          <span>Verzol Studio</span>
-        </Link>
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(false)}
-          className="lg:hidden p-1.5 text-slate-400 hover:text-slate-600"
-        >
-          <X className="w-5 h-5" />
-        </button>
-      </div>
-
-      {/* Alive Daily Streak & Bones Widget */}
-      <div className="px-3.5 pt-3 pb-1.5">
-        <div className="px-3 py-2 rounded-xl bg-[#eaf5ff] dark:bg-[#132544] border-2 border-[#cde3fa] dark:border-blue-900/70 flex items-center justify-between text-[13px] font-extrabold vk-heading">
-          <span className="inline-flex items-center gap-1.5 text-[#b83b24] dark:text-[#ffb2a0]">
-            <VerzolFlameIcon className="w-4.5 h-4.5" />
-            <span>{progress.streakDays} ngày</span>
-          </span>
-          <span
-            key={progress.bones}
-            className="inline-flex items-center gap-1.5 text-[#1e4db7] dark:text-blue-300"
-          >
-            <VerzolBoneIcon className="w-4.5 h-4.5" />
-            <span>{progress.bones} Xương</span>
-          </span>
-        </div>
-      </div>
-
-      {/* Quick Search Button */}
-      <div className="px-3.5 py-1.5">
-        <button
-          type="button"
-          onClick={() => {
-            setMobileMenuOpen(false)
-            setSearchOpen(true)
-          }}
-          className="w-full px-3 py-2 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-subtle)] hover:border-[var(--vk-cobalt)] text-sm font-medium text-[var(--text-muted)] flex items-center justify-between cursor-pointer transition-colors"
-        >
-          <span className="flex items-center gap-2">
-            <VerzolSearchIcon className="w-4.5 h-4.5" />
-            <span>Tìm kiếm...</span>
-          </span>
-          <kbd className="px-1.5 py-0.5 text-[11px] rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono">
-            Ctrl K
-          </kbd>
-        </button>
-      </div>
-
-      {/* Main Nav (15px bold, well-proportioned) */}
-      <nav className="flex-1 overflow-y-auto px-3 py-1.5 space-y-0.5">
-        {navItems.map((item) => {
-          const Icon = item.icon
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              onClick={() => setMobileMenuOpen(false)}
-              className={({ isActive }) =>
-                `px-3 py-2 rounded-xl text-[14.5px] flex items-center justify-between transition-colors ${
-                  isActive
-                    ? 'bg-[#eaf5ff] text-[#1e4db7] font-bold border border-[#cde3fa] dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/70'
-                    : 'font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
-                }`
-              }
-            >
-              <span className="flex items-center gap-2.5">
-                <Icon className="w-5.5 h-5.5 shrink-0" />
-                <span>{item.label}</span>
-              </span>
-              {item.badge !== undefined && (
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--bg-subtle)] text-[var(--text-muted)]">
-                  {item.badge}
-                </span>
-              )}
-            </NavLink>
-          )
-        })}
-
-        {/* Domains with Colored Visual Dots */}
-        <div className="pt-4 pb-1 px-3 text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-          Chuyên ngành
-        </div>
-        {domains.map((d) => (
-          <Link
-            key={d.id}
-            to={`/section/knowledge?domain=${d.id}`}
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[13.5px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors"
-          >
-            <span className={`w-2.5 h-2.5 rounded-full ${d.dot} shrink-0`} />
-            <span>{d.label}</span>
-          </Link>
-        ))}
-
-        {/* Bookmarks */}
-        {bookmarkedNotes.length > 0 && (
-          <>
-            <div className="pt-5 pb-1.5 px-3.5 text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-              <VerzolBookmarkIcon active className="w-4 h-4" /> Đã ghim
-            </div>
-            {bookmarkedNotes.map((bn) => (
-              <Link
-                key={bn.path}
-                to={bn.routePath}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3.5 py-2 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] truncate"
-              >
-                {bn.title}
-              </Link>
-            ))}
-          </>
-        )}
-      </nav>
-
-      {/* Bottom Controls */}
-      <div className="p-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => setBackupModalOpen(true)}
-          className="px-3 py-1.5 rounded-xl text-sm font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] flex items-center gap-2 cursor-pointer"
-        >
-          <VerzolBackupIcon className="w-5 h-5" />
-          <span>Sao lưu</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={toggleTheme}
-          title="Đổi giao diện Sáng / Tối"
-          className="p-1.5 rounded-xl border-2 border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
-        >
-          {theme === 'dark' ? <VerzolSunIcon className="w-5 h-5" /> : <VerzolMoonIcon className="w-5 h-5" />}
-        </button>
-      </div>
-    </div>
-  )
-
   return (
     <div className="h-full flex bg-[var(--bg-app)] text-[var(--text-primary)]">
-      {!isCourseStudio && (
-        <aside className="hidden lg:block w-60 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-          {sidebarContent}
-        </aside>
-      )}
+      <aside
+        aria-label="Thanh bên"
+        className={`hidden lg:block shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-[width] duration-200 ease-out motion-reduce:transition-none overflow-hidden ${
+          collapsed ? 'w-16' : 'w-60'
+        }`}
+      >
+        <SideRail
+          collapsed={collapsed}
+          onToggleCollapsed={toggleRail}
+          onOpenBackup={() => setBackupModalOpen(true)}
+        />
+      </aside>
 
       {mobileMenuOpen && (
         <div
           onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 z-70 bg-slate-950/60 backdrop-blur-xs flex"
+          className="lg:hidden fixed inset-0 z-70 bg-slate-950/60 backdrop-blur-xs flex"
         >
           <aside
             onClick={(e) => e.stopPropagation()}
             className="w-72 h-full bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] shadow-2xl"
           >
-            {sidebarContent}
+            <SideRail
+              collapsed={false}
+              onNavigate={() => setMobileMenuOpen(false)}
+              onClose={() => setMobileMenuOpen(false)}
+              onOpenBackup={() => {
+                setMobileMenuOpen(false)
+                setBackupModalOpen(true)
+              }}
+            />
           </aside>
         </div>
       )}

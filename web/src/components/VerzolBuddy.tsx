@@ -49,6 +49,14 @@ export function VerzolBuddy() {
   const [patrolWalkMood, setPatrolWalkMood] = useState<'running-left' | 'running-right' | null>(null)
   const [isSleepingIdle, setIsSleepingIdle] = useState(false)
 
+  // In Course Studio the lesson fills the left and the SQL results fill the bottom
+  // right, so on desktop Buddy shrinks and docks in the empty part of the sidebar
+  // rail, and stops patrolling. Speech bubbles open just right of the rail.
+  const isStudio = /^\/courses\/[^/]+\/[^/]+/.test(location.pathname)
+  const dockInRail = isStudio && typeof window !== 'undefined' && window.innerWidth >= 1024
+  const spriteDock = dockInRail ? { left: 4, bottom: 150 } : { left: 16 }
+  const popupDock = dockInRail ? { left: 76, bottom: 170 } : { left: 16 }
+
   // Pomodoro 25m state
   const [pomoSecondsLeft, setPomoSecondsLeft] = useState<number | null>(null)
   const [pomoRunning, setPomoRunning] = useState(false)
@@ -183,7 +191,7 @@ export function VerzolBuddy() {
 
   // Patrol Walk along the bottom edge every ~32 seconds
   useEffect(() => {
-    if (muted || lockPosition || panelOpen || isSleepingIdle) {
+    if (muted || lockPosition || panelOpen || isSleepingIdle || isStudio) {
       setPatrolRightPx(24)
       setPatrolWalkMood(null)
       return
@@ -202,7 +210,7 @@ export function VerzolBuddy() {
       })
     }, 32_000)
     return () => window.clearInterval(interval)
-  }, [muted, lockPosition, panelOpen, isSleepingIdle])
+  }, [muted, lockPosition, panelOpen, isSleepingIdle, isStudio])
 
   // Pomodoro countdown ticker
   useEffect(() => {
@@ -317,7 +325,7 @@ export function VerzolBuddy() {
       {/* Companion Hub Popover */}
       {panelOpen && (
         <div
-          style={{ right: Math.max(16, Math.min(patrolRightPx, window.innerWidth - 400)) }}
+          style={isStudio ? popupDock : { right: Math.max(16, Math.min(patrolRightPx, window.innerWidth - 400)) }}
           className="fixed bottom-28 z-70 w-[375px] max-w-[calc(100vw-2rem)] rounded-2xl border-2 border-[#0b2240] dark:border-blue-500/60 bg-[var(--bg-surface)] shadow-2xl overflow-hidden vk-speech-pop"
         >
           <div className="h-2.5 w-full vk-tie-stripe" />
@@ -573,7 +581,7 @@ export function VerzolBuddy() {
       {/* Punchy 14px Floating Speech Bubble */}
       {!panelOpen && buddyEvent?.text && (
         <div
-          style={{ right: Math.max(16, Math.min(patrolRightPx, window.innerWidth - 355)) }}
+          style={isStudio ? popupDock : { right: Math.max(16, Math.min(patrolRightPx, window.innerWidth - 355)) }}
           className="fixed bottom-27 z-60 w-[330px] max-w-[calc(100vw-2rem)] rounded-2xl border-2 border-[#0b2240] dark:border-blue-400/70 bg-[var(--bg-surface)] p-4 shadow-xl vk-speech-pop"
         >
           <button
@@ -608,11 +616,15 @@ export function VerzolBuddy() {
 
       {/* Living Animated Verzol Sprite */}
       <div
-        style={{
-          right: patrolRightPx,
-          transition: patrolWalkMood ? 'right 1.8s linear' : 'right 0.3s ease',
-        }}
-        className="fixed bottom-2 z-60 flex flex-col items-end select-none"
+        style={
+          isStudio
+            ? spriteDock
+            : {
+                right: patrolRightPx,
+                transition: patrolWalkMood ? 'right 1.8s linear' : 'right 0.3s ease',
+              }
+        }
+        className={`fixed bottom-2 z-60 flex flex-col select-none ${isStudio ? 'items-start' : 'items-end'}`}
       >
         {pomoRunning && pomoSecondsLeft !== null && (
           <button
@@ -647,7 +659,7 @@ export function VerzolBuddy() {
           <img
             src={`${baseUrl}verzol/animations/${activeMood}.webp`}
             alt="Verzol Buddy"
-            className="w-22 h-24 object-contain drop-shadow-[0_4px_8px_rgba(11,34,64,0.28)] group-hover:scale-108 transition-transform"
+            className={`${dockInRail ? 'w-14 h-16' : 'w-22 h-24'} object-contain drop-shadow-[0_4px_8px_rgba(11,34,64,0.28)] group-hover:scale-108 transition-transform`}
           />
         </button>
       </div>

@@ -18,6 +18,7 @@ import {
 import { useApp } from '../context/AppContext'
 import type { LessonLab } from '../types'
 import { VerzolSqlLabIcon } from './VerzolIcons'
+import { gradeQuery, type GradeVerdict } from '../lib/sqlGrader'
 
 interface TableSchema {
   name: string
@@ -47,6 +48,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
   const [queryResults, setQueryResults] = useState<QueryExecResult[] | null>(null)
   const [queryError, setQueryError] = useState<string | null>(null)
   const [execMs, setExecMs] = useState<number | null>(null)
+  const [grade, setGrade] = useState<GradeVerdict | null>(null)
 
   useEffect(() => {
     if (requestedTab) setActiveSubTab(requestedTab)
@@ -63,17 +65,26 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
 
   const [code, setCode] = useState<string>(() => progress.sqlDrafts[exKey] || '')
 
+  // Depend on the first table name, not the schemas array: every query run calls
+  // setSchemas with a new array, which used to re-run this effect and wipe the
+  // grade and the open solution right after they were shown.
+  const firstTableName = schemas[0]?.name ?? null
+
   useEffect(() => {
     const saved = progress.sqlDrafts[exKey]
     if (saved !== undefined) {
       setCode(saved)
-    } else if (schemas.length > 0) {
-      setCode(`-- Viết câu lệnh SQL cho Bài ${selectedTaskIdx + 1}\nSELECT * FROM ${schemas[0].name} LIMIT 5;`)
+    } else if (firstTableName) {
+      setCode(`-- Viết câu lệnh SQL cho Bài ${selectedTaskIdx + 1}\nSELECT * FROM ${firstTableName} LIMIT 5;`)
     } else {
       setCode(defaultStarterQuery)
     }
+  }, [exKey, firstTableName, defaultStarterQuery]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
     setShowSolution(false)
-  }, [exKey, schemas, defaultStarterQuery]) // eslint-disable-line react-hooks/exhaustive-deps
+    setGrade(null)
+  }, [exKey])
 
   const inspectSchemas = useCallback((db: Database) => {
     try {
@@ -149,7 +160,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
   }, [courseSlug, lessonId, resetDatabase])
 
   const sniffSqlPitfalls = useCallback(
-    (sqlText: string, rowCount: number) => {
+    (sqlText: string): boolean => {
       const stripped = sqlText.replace(/--.*$/gm, '').trim()
       // 1) = NULL or <> NULL or != NULL
       if (/(?:=|<>|!=)\s*null\b/i.test(stripped)) {
@@ -159,7 +170,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
           text: 'Bẫy 3VL! Đừng viết `= NULL` hay `<> NULL`, dùng `IS NULL` nha anh!',
           durationMs: 7500,
         })
-        return
+        return true
       }
       // 2) SELECT alias referenced in WHERE (SQLite allows, Postgres errors!)
       const aliasMatches = [...stripped.matchAll(/\bAS\s+([a-zA-Z_][a-zA-Z0-9_]*)/gi)].map((m) => m[1].toLowerCase())
@@ -172,7 +183,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
           text: `Coi chừng! Postgres cấm gọi alias \`${leakedAlias}\` ngay trong \`WHERE\` đó anh!`,
           durationMs: 8000,
         })
-        return
+        return true
       }
       // 3) CASE WHEN without ELSE
       if (/\bCASE\b/i.test(stripped) && !/\bELSE\b/i.test(stripped)) {
@@ -182,7 +193,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
           text: '`CASE WHEN` đang thiếu `ELSE` kìa anh — dòng lọt lưới sẽ thành `NULL` đó!',
           durationMs: 7000,
         })
-        return
+        return true
       }
       // 4) LIMIT without ORDER BY (excluding quick table peek SELECT * FROM x LIMIT n)
       if (/\bLIMIT\b/i.test(stripped) && !/\bORDER\s+BY\b/i.test(stripped) && /\bWHERE\b/i.test(stripped)) {
@@ -192,26 +203,19 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
           text: 'Dùng `LIMIT` mà quên `ORDER BY` là thứ tự dòng nhảy hên xui nha anh!',
           durationMs: 7000,
         })
-        return
+        return true
       }
 
-      triggerBuddy({
-        mood: rowCount > 0 ? 'review' : 'thinking',
-        pose: rowCount > 0 ? 'proud' : 'think',
-        text:
-          rowCount > 0
-            ? `Ra ${rowCount} dòng mượt mà! Đúng đề rồi thì bấm "Xong bài này" nhận Xương nhé!`
-            : 'Chạy êm nhưng ra 0 dòng — anh soát lại điều kiện `WHERE` và `NULL` xem!',
-        durationMs: 5500,
-      })
+      return false
     },
     [triggerBuddy]
   )
 
   const executeSql = useCallback(
-    (sqlToRun?: string) => {
+    (sqlToRun?: string, opts: { grade?: boolean } = {}) => {
       const target = (sqlToRun ?? code).trim()
       if (!target || !dbRef.current) return
+      const shouldGrade = opts.grade !== false
       const t0 = performance.now()
       try {
         const res = dbRef.current.exec(target)
@@ -220,13 +224,38 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
         setQueryError(null)
         setExecMs(elapsed)
         inspectSchemas(dbRef.current)
-        const rows = res.length ? res[0].values.length : 0
-        sniffSqlPitfalls(target, rows)
+
+        if (!shouldGrade || !sqlStaticRef.current) {
+          setGrade(null)
+          return
+        }
+        const verdict = gradeQuery({
+          SQL: sqlStaticRef.current,
+          setupSql: lab.setupSql,
+          cacheKey: exKey,
+          userSql: target,
+          solutionSql: lab.solutions[selectedTaskIdx]?.codeOnly,
+        })
+        setGrade(verdict)
+
+        if (verdict.status === 'pass') {
+          if (!isSolved) {
+            toggleExerciseSolved(exKey, true)
+          } else {
+            triggerBuddy({ mood: 'review', pose: 'proud', text: 'Vẫn khớp đáp án, chuẩn rồi anh!', durationMs: 4000 })
+          }
+          return
+        }
+        if (sniffSqlPitfalls(target)) return
+        if (verdict.status === 'fail') {
+          triggerBuddy({ mood: 'thinking', pose: 'think', text: verdict.reason, durationMs: 6000 })
+        }
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err)
         setQueryResults(null)
         setQueryError(msg)
         setExecMs(null)
+        setGrade(null)
         triggerBuddy({
           mood: 'failed',
           pose: 'oops',
@@ -235,7 +264,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
         })
       }
     },
-    [code, inspectSchemas, sniffSqlPitfalls, triggerBuddy]
+    [code, exKey, isSolved, lab.setupSql, lab.solutions, selectedTaskIdx, inspectSchemas, sniffSqlPitfalls, toggleExerciseSolved, triggerBuddy]
   )
 
   const handleCodeChange = (val: string) => {
@@ -355,7 +384,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
                     const q = `SELECT * FROM ${tbl.name} LIMIT 12;`
                     handleCodeChange(q)
                     setActiveSubTab('editor')
-                    setTimeout(() => executeSql(q), 30)
+                    setTimeout(() => executeSql(q, { grade: false }), 30)
                   }}
                   className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                 >
@@ -440,14 +469,19 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
                 <button
                   type="button"
                   onClick={() => toggleExerciseSolved(exKey)}
+                  title={
+                    isSolved
+                      ? 'Bấm để bỏ đánh dấu'
+                      : 'Chạy SQL khớp đáp án sẽ tự đánh dấu. Nút này để tự đánh dấu khi không chấm được.'
+                  }
                   className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer border transition-colors shrink-0 ${
                     isSolved
                       ? 'bg-emerald-600 text-white border-emerald-600'
-                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:border-emerald-500'
+                      : 'bg-transparent text-slate-500 dark:text-slate-400 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 hover:text-emerald-700'
                   }`}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{isSolved ? 'Đã giải' : 'Xong bài này'}</span>
+                  <span>{isSolved ? 'Đã giải' : 'Tự đánh dấu'}</span>
                 </button>
               </div>
 
@@ -496,6 +530,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
                   resetDatabase()
                   setQueryResults(null)
                   setQueryError(null)
+                  setGrade(null)
                 }}
                 className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1 cursor-pointer"
               >
@@ -519,7 +554,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
                     type="button"
                     onClick={() => {
                       handleCodeChange(currentSolution.codeOnly)
-                      executeSql(currentSolution.codeOnly)
+                      executeSql(currentSolution.codeOnly, { grade: false })
                     }}
                     className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 flex items-center gap-1 cursor-pointer"
                   >
@@ -543,6 +578,8 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
                 </pre>
               </div>
             )}
+
+            {grade && <GradePanel verdict={grade} />}
 
             {dbError && (
               <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300">
@@ -612,6 +649,37 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+function GradePanel({ verdict }: { verdict: GradeVerdict }) {
+  if (verdict.status === 'pass') {
+    return (
+      <div role="status" className="p-3 rounded-xl border-2 border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-xs text-emerald-800 dark:text-emerald-200 flex items-start gap-2">
+        <CheckCircle2 className="w-4 h-4 shrink-0 mt-px" />
+        <div className="space-y-0.5">
+          <div className="font-bold">
+            Khớp đáp án ({verdict.rows} dòng{verdict.ordered ? ', đúng thứ tự' : ''}). Đã tự đánh dấu bài này.
+          </div>
+          {verdict.columnNamesDiffer && (
+            <div className="opacity-80">Tên cột khác đáp án, dữ liệu vẫn đúng. Nên đặt alias theo đề.</div>
+          )}
+        </div>
+      </div>
+    )
+  }
+  if (verdict.status === 'fail') {
+    return (
+      <div role="status" className="p-3 rounded-xl border-2 border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-xs text-amber-900 dark:text-amber-200 space-y-0.5">
+        <div className="font-bold">Chưa khớp đề: {verdict.reason}</div>
+        {verdict.detail && <div className="opacity-85">{verdict.detail}</div>}
+      </div>
+    )
+  }
+  return (
+    <div role="status" className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs text-slate-500 dark:text-slate-400">
+      Không chấm tự động: {verdict.reason}
     </div>
   )
 }

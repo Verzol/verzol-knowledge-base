@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
@@ -124,6 +124,56 @@ function CodeBlockPre({ children }: { children: React.ReactNode }) {
   )
 }
 
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+/**
+ * Owner-written sections that are still empty (only a template comment) render as
+ * nothing, which looks like a rendering bug. Show a muted placeholder instead, using
+ * the template's own prompt when there is one. UI only: the note file is unchanged.
+ */
+function markEmptySections(body: string): string {
+  const lines = body.split('\n')
+  const out: string[] = []
+  let inFence = false
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (/^\s*(```|~~~)/.test(line)) inFence = !inFence
+    out.push(line)
+    if (inFence || !/^#{2,4}\s+\S/.test(line)) continue
+
+    let j = i + 1
+    const comments: string[] = []
+    let onlyComments = true
+    while (j < lines.length && !/^#{1,6}\s+\S/.test(lines[j])) {
+      const t = lines[j].trim()
+      if (t) {
+        const m = t.match(/^<!--\s*([\s\S]*?)\s*-->$/)
+        if (m) comments.push(m[1])
+        else {
+          onlyComments = false
+          break
+        }
+      }
+      j++
+    }
+    // A heading directly followed by a deeper heading is a parent section, not empty.
+    const next = lines[j] || ''
+    const level = (line.match(/^#+/) || [''])[0].length
+    const nextLevel = (next.match(/^#+/) || [''])[0].length
+    if (onlyComments && !(nextLevel > level)) {
+      const hint = comments.find((c) => !/^alt:/i.test(c))
+      out.push('')
+      out.push(
+        `<div class="kb-empty-section">Chưa viết.${hint ? ` Gợi ý: ${escapeHtml(hint)}` : ' Tự đúc kết vào đây.'}</div>`
+      )
+      out.push('')
+    }
+  }
+  return out.join('\n')
+}
+
 interface MarkdownViewProps {
   note: KBNote
   onOpenLabFile?: (kind: 'exercise' | 'solution') => void
@@ -132,6 +182,7 @@ interface MarkdownViewProps {
 export function MarkdownView({ note, onOpenLabFile }: MarkdownViewProps) {
   const { notesByPath, isChecklistChecked, toggleNoteChecklist } = useApp()
   const [zoomedImg, setZoomedImg] = useState<{ src: string; alt: string } | null>(null)
+  const bodyWithPlaceholders = useMemo(() => markEmptySections(note.body), [note.body])
 
   // Reset running counter on every render so task-list checkboxes map 1:1 to checklists indices
   let checkboxCounter = 0
@@ -144,6 +195,12 @@ export function MarkdownView({ note, onOpenLabFile }: MarkdownViewProps) {
           rehypePlugins={[rehypeRaw, rehypeSlug]}
           components={{
             pre: ({ children }) => <CodeBlockPre>{children}</CodeBlockPre>,
+            // Wide tables scroll inside their own box instead of widening the whole pane.
+            table: ({ children }) => (
+              <div className="kb-table-wrap" tabIndex={0} role="region" aria-label="Bảng">
+                <table>{children}</table>
+              </div>
+            ),
             img: ({ src, alt }) => {
               let resolvedSrc = src || ''
               if (resolvedSrc && !resolvedSrc.startsWith('http') && !resolvedSrc.startsWith('data:')) {
@@ -154,7 +211,7 @@ export function MarkdownView({ note, onOpenLabFile }: MarkdownViewProps) {
               }
               return (
                 <span className="block my-5">
-                  <span className="relative group block w-full">
+                  <span className="relative group block w-fit max-w-full mx-auto">
                     <img
                       src={resolvedSrc}
                       alt={alt || ''}
@@ -164,7 +221,8 @@ export function MarkdownView({ note, onOpenLabFile }: MarkdownViewProps) {
                     <button
                       type="button"
                       onClick={() => setZoomedImg({ src: resolvedSrc, alt: alt || '' })}
-                      className="opacity-0 group-hover:opacity-100 transition-opacity absolute top-3 right-3 p-1.5 rounded-lg bg-slate-900/75 text-white text-xs flex items-center gap-1 cursor-pointer"
+                      aria-label="Phóng to hình"
+                      className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity absolute top-3 right-3 p-1.5 rounded-lg bg-slate-900/75 text-white text-xs flex items-center gap-1 cursor-pointer"
                     >
                       <Maximize2 className="w-3.5 h-3.5" />
                     </button>
@@ -257,7 +315,7 @@ export function MarkdownView({ note, onOpenLabFile }: MarkdownViewProps) {
             },
           }}
         >
-          {note.body}
+          {bodyWithPlaceholders}
         </ReactMarkdown>
       </div>
 

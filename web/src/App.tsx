@@ -4,6 +4,7 @@ import { AppProvider, useApp } from './context/AppContext'
 import { AppShell } from './components/AppShell'
 import { CommandPalette } from './components/CommandPalette'
 import { VerzolBuddy } from './components/VerzolBuddy'
+import { TooltipProvider } from './components/ui/Tooltip'
 import { DashboardPage } from './pages/DashboardPage'
 import { SectionListPage } from './pages/SectionListPage'
 import { NoteReaderPage } from './pages/NoteReaderPage'
@@ -59,7 +60,9 @@ export default function App() {
       future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
     >
       <AppProvider>
-        <AppRoutes />
+        <TooltipProvider>
+          <AppRoutes />
+        </TooltipProvider>
       </AppProvider>
     </BrowserRouter>
   )

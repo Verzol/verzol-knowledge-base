@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   ChevronLeft,
@@ -12,6 +12,7 @@ import { useApp } from '../context/AppContext'
 import { MarkdownView } from '../components/MarkdownView'
 import { SqlLabPane } from '../components/SqlLabPane'
 import { QuizPanel } from '../components/QuizPanel'
+import { LessonPicker } from '../components/LessonPicker'
 import {
   VerzolCheckBadgeIcon,
   VerzolMoonIcon,
@@ -40,8 +41,24 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
   const [requestedLabTab, setRequestedLabTab] = useState<'editor' | 'schema' | 'full-files' | null>(null)
   const draggingRef = useRef(false)
   const containerRef = useRef<HTMLDivElement | null>(null)
+  // Each left tab keeps its own scroll position; the shared scroll box used to
+  // open the Quiz halfway down because it kept the lesson's offset.
+  const leftScrollRef = useRef<HTMLDivElement | null>(null)
+  const tabScrollRef = useRef<Record<'theory' | 'quiz', number>>({ theory: 0, quiz: 0 })
+
+  const switchLeftTab = (tab: 'theory' | 'quiz') => {
+    if (tab === leftTab) return
+    tabScrollRef.current[leftTab] = leftScrollRef.current?.scrollTop ?? 0
+    setLeftTab(tab)
+  }
+
+  useLayoutEffect(() => {
+    if (leftScrollRef.current) leftScrollRef.current.scrollTop = tabScrollRef.current[leftTab]
+  }, [leftTab])
 
   useEffect(() => {
+    tabScrollRef.current = { theory: 0, quiz: 0 }
+    if (leftScrollRef.current) leftScrollRef.current.scrollTop = 0
     setLeftTab('theory')
     setRequestedLabTab(null)
   }, [courseSlug, lessonId])
@@ -101,7 +118,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
             type="button"
             onClick={onOpenSidebar}
             title="Mở menu"
-            className="p-1.5 rounded-xl hover:bg-[var(--bg-subtle)] flex items-center gap-1.5 cursor-pointer"
+            className="lg:hidden p-1.5 rounded-xl hover:bg-[var(--bg-subtle)] flex items-center gap-1.5 cursor-pointer"
           >
             <img
               src={`${import.meta.env.BASE_URL}verzol/avatars/Verzol-avatar-cam-chuot.png`}
@@ -119,18 +136,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
           </Link>
           <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">/</span>
 
-          <select
-            value={lesson.id}
-            onChange={(e) => navigate(`/courses/${course.slug}/${e.target.value}`)}
-            aria-label="Chọn bài học"
-            className="px-3 py-1.5 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[13px] font-bold max-w-[260px] sm:max-w-xs truncate"
-          >
-            {course.lessons.map((l) => (
-              <option key={l.id} value={l.id}>
-                {String(l.number).padStart(2, '0')}. {l.shortTitle}
-              </option>
-            ))}
-          </select>
+          <LessonPicker course={course} lesson={lesson} />
 
           <div className="hidden md:flex items-center gap-1 ml-1">
             <button
@@ -207,7 +213,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
             type="button"
             onClick={() => setSearchOpen(true)}
             title="Tìm kiếm (Ctrl+K)"
-            className="p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+            className="lg:hidden p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
           >
             <VerzolSearchIcon className="w-5 h-5" />
           </button>
@@ -216,7 +222,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
             type="button"
             onClick={toggleTheme}
             title="Sáng / Tối"
-            className="p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+            className="lg:hidden p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
           >
             {theme === 'dark' ? <VerzolSunIcon className="w-5 h-5" /> : <VerzolMoonIcon className="w-5 h-5" />}
           </button>
@@ -239,7 +245,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
               <div className="flex items-center gap-5">
                 <button
                   type="button"
-                  onClick={() => setLeftTab('theory')}
+                  onClick={() => switchLeftTab('theory')}
                   className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-1.5 cursor-pointer transition-colors ${
                     leftTab === 'theory'
                       ? 'border-[#1e4db7] text-[#1e4db7] dark:text-blue-400 dark:border-blue-400'
@@ -253,7 +259,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
                 {lesson.quiz && (
                   <button
                     type="button"
-                    onClick={() => setLeftTab('quiz')}
+                    onClick={() => switchLeftTab('quiz')}
                     className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-1.5 cursor-pointer transition-colors ${
                       leftTab === 'quiz'
                         ? 'border-[#1e4db7] text-[#1e4db7] dark:text-blue-400 dark:border-blue-400'
@@ -278,7 +284,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
             </div>
 
             {/* Detailed Lesson Content (100% preserved!) */}
-            <div className="flex-1 overflow-y-auto px-6 md:px-8 py-7 pb-24">
+            <div ref={leftScrollRef} className="flex-1 overflow-y-auto px-6 md:px-8 py-7 pb-24">
               <div className={layoutMode === 'reading' ? 'max-w-3xl mx-auto' : 'max-w-none kb-prose-split'}>
                 {leftTab === 'theory' ? (
                   <div className="space-y-6">
@@ -306,7 +312,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
                         </div>
                         <button
                           type="button"
-                          onClick={() => setLeftTab('quiz')}
+                          onClick={() => switchLeftTab('quiz')}
                           className="px-4 py-2 rounded-xl text-sm vk-btn-primary shrink-0 cursor-pointer"
                         >
                           Mở Quiz →

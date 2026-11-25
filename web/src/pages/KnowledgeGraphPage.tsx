@@ -5,6 +5,8 @@ import { useApp } from '../context/AppContext'
 import type { Domain, GraphNode, NoteType } from '../types'
 import { DomainBadge, StatusBadge, TypeBadge } from '../components/Badges'
 import { VerzolGraphPawIcon, VerzolSearchIcon } from '../components/VerzolIcons'
+import { Select } from '../components/ui/Select'
+import { DOMAINS, NOTE_TYPES, countBy } from '../lib/taxonomy'
 
 interface SimNode extends GraphNode {
   x: number
@@ -13,13 +15,50 @@ interface SimNode extends GraphNode {
   vy: number
 }
 
-const TYPE_COLORS: Record<NoteType, string> = {
-  knowledge: '#1e4db7',
-  lesson: '#0d9488',
-  finding: '#d97706',
-  experience: '#9333ea',
-  resource: '#64748b',
-  glossary: '#059669',
+const TYPE_COLORS: Record<NoteType, string> = Object.fromEntries(
+  NOTE_TYPES.map((t) => [t.id, t.color])
+) as Record<NoteType, string>
+
+const LABEL_MAX = 24
+const shortLabel = (label: string) => (label.length > LABEL_MAX ? `${label.slice(0, LABEL_MAX - 1)}…` : label)
+const nodeRadius = (degree: number) => Math.min(20, 9 + degree * 1.5)
+
+/**
+ * After the force layout, push apart nodes whose circle + label boxes overlap,
+ * so labels such as "SQL for analytics" and "Ghi sổ kép" stop printing on top of each other.
+ */
+function resolveLabelOverlaps(nodes: SimNode[]) {
+  const box = (n: SimNode) => {
+    const r = nodeRadius(n.degree)
+    const half = Math.max(r, (shortLabel(n.label).length * 6.4) / 2) + 4
+    return { x1: n.x - half, x2: n.x + half, y1: n.y - r - 2, y2: n.y + r + 20 }
+  }
+  for (let iter = 0; iter < 120; iter++) {
+    let moved = false
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i]
+        const b = nodes[j]
+        const A = box(a)
+        const B = box(b)
+        const ox = Math.min(A.x2, B.x2) - Math.max(A.x1, B.x1)
+        const oy = Math.min(A.y2, B.y2) - Math.max(A.y1, B.y1)
+        if (ox <= 0 || oy <= 0) continue
+        moved = true
+        // Separate along the axis that needs the smaller push.
+        if (oy < ox) {
+          const d = (oy / 2 + 1) * (a.y <= b.y ? -1 : 1)
+          a.y += d
+          b.y -= d
+        } else {
+          const d = (ox / 2 + 1) * (a.x <= b.x ? -1 : 1)
+          a.x += d
+          b.x -= d
+        }
+      }
+    }
+    if (!moved) break
+  }
 }
 
 export function KnowledgeGraphPage() {
@@ -43,6 +82,9 @@ export function KnowledgeGraphPage() {
     origX: 0,
     origY: 0,
   })
+
+  const graphDomainCounts = useMemo(() => countBy(data?.graph.nodes ?? [], (n) => n.domain), [data])
+  const graphTypeCounts = useMemo(() => countBy(data?.graph.nodes ?? [], (n) => n.type), [data])
 
   const filteredGraph = useMemo(() => {
     if (!data) return { nodes: [], edges: [] }
@@ -85,7 +127,7 @@ export function KnowledgeGraphPage() {
           let dy = b.y - a.y
           const distSq = dx * dx + dy * dy + 1
           const dist = Math.sqrt(distSq)
-          const force = 16000 / distSq
+          const force = 26000 / distSq
           dx = (dx / dist) * force
           dy = (dy / dist) * force
           a.vx -= dx
@@ -102,7 +144,7 @@ export function KnowledgeGraphPage() {
         const dx = t.x - s.x
         const dy = t.y - s.y
         const dist = Math.sqrt(dx * dx + dy * dy) || 1
-        const targetLen = 180
+        const targetLen = 200
         const k = 0.04 * (dist - targetLen)
         const fx = (dx / dist) * k
         const fy = (dy / dist) * k
@@ -122,6 +164,7 @@ export function KnowledgeGraphPage() {
       }
     }
 
+    resolveLabelOverlaps(initial)
     setSimNodes(initial)
   }, [filteredGraph])
 
@@ -172,31 +215,39 @@ export function KnowledgeGraphPage() {
               />
             </div>
 
-            <select
+            <Select
+              size="sm"
+              ariaLabel="Lọc theo mảng"
               value={domainFilter}
-              onChange={(e) => setDomainFilter(e.target.value as Domain | 'all')}
-              className="px-3 py-1.5 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-sm font-medium"
-            >
-              <option value="all">Tất cả mảng</option>
-              <option value="data-engineering">Data Engineering</option>
-              <option value="banking">Banking</option>
-              <option value="project-management">Project Mgmt</option>
-              <option value="english-teaching">English Teaching</option>
-            </select>
+              onChange={(v) => setDomainFilter(v as Domain | 'all')}
+              className="min-w-[170px]"
+              options={[
+                { value: 'all', label: 'Tất cả mảng', count: data?.graph.nodes.length ?? 0 },
+                ...DOMAINS.filter((d) => graphDomainCounts[d.id]).map((d) => ({
+                  value: d.id as string,
+                  label: d.label,
+                  dot: d.color,
+                  count: graphDomainCounts[d.id],
+                })),
+              ]}
+            />
 
-            <select
+            <Select
+              size="sm"
+              ariaLabel="Lọc theo loại"
               value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value as NoteType | 'all')}
-              className="px-3 py-1.5 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-sm font-medium"
-            >
-              <option value="all">Mọi loại</option>
-              <option value="knowledge">Tri thức</option>
-              <option value="lesson">Bài học</option>
-              <option value="finding">Phát hiện</option>
-              <option value="resource">Tài liệu</option>
-              <option value="glossary">Thuật ngữ</option>
-              <option value="experience">Kinh nghiệm</option>
-            </select>
+              onChange={(v) => setTypeFilter(v as NoteType | 'all')}
+              className="min-w-[160px]"
+              options={[
+                { value: 'all', label: 'Mọi loại', count: data?.graph.nodes.length ?? 0 },
+                ...NOTE_TYPES.filter((t) => graphTypeCounts[t.id]).map((t) => ({
+                  value: t.id as string,
+                  label: t.label,
+                  dot: t.color,
+                  count: graphTypeCounts[t.id],
+                })),
+              ]}
+            />
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -292,7 +343,7 @@ export function KnowledgeGraphPage() {
             })}
 
             {simNodes.map((n) => {
-              const r = Math.min(20, 9 + n.degree * 1.5)
+              const r = nodeRadius(n.degree)
               const color = TYPE_COLORS[n.type] || '#1e4db7'
               const dimmed = activeSet && !activeSet.has(n.id)
               const isSelected = selectedId === n.id
@@ -314,12 +365,13 @@ export function KnowledgeGraphPage() {
                     <circle r={r + 5} fill="none" stroke="#3b82f6" strokeWidth={2.5} strokeOpacity={0.75} />
                   )}
                   <circle r={r} fill={color} stroke="#ffffff" strokeWidth={2} />
+                  <title>{n.label}</title>
                   <text
                     y={r + 15}
                     textAnchor="middle"
-                    className="fill-slate-700 dark:fill-slate-200 text-xs font-semibold pointer-events-none"
+                    className="vk-graph-label fill-slate-700 dark:fill-slate-200 text-xs font-semibold pointer-events-none"
                   >
-                    {n.label.length > 28 ? `${n.label.slice(0, 26)}…` : n.label}
+                    {shortLabel(n.label)}
                   </text>
                 </g>
               )
@@ -328,10 +380,10 @@ export function KnowledgeGraphPage() {
         </svg>
 
         <div className="absolute bottom-4 left-4 px-4 py-2 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xs flex items-center gap-3.5 flex-wrap text-xs font-semibold">
-          {Object.entries(TYPE_COLORS).map(([type, color]) => (
-            <span key={type} className="inline-flex items-center gap-1.5 text-[var(--text-secondary)] capitalize">
-              <span className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
-              {type}
+          {NOTE_TYPES.filter((t) => graphTypeCounts[t.id]).map((t) => (
+            <span key={t.id} className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+              <span className="w-3 h-3 rounded-full" style={{ backgroundColor: t.color }} />
+              {t.label}
             </span>
           ))}
         </div>
