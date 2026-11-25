@@ -53,11 +53,11 @@ export function CoursesPage() {
 
   return (
     <div className="w-full max-w-[1660px] mx-auto px-5 md:px-7 py-5 md:py-6 pb-20 space-y-6">
-      <div className="space-y-1 vk-stagger-1">
-        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight m-0">
+      <div className="space-y-2 vk-stagger-1">
+        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
           Khóa học thực hành
         </h1>
-        <p className="text-[15px] text-[var(--text-secondary)] m-0">
+        <p className="text-[15px] text-[var(--text-secondary)]">
           Lý thuyết chuẩn xác, thực hành SQL trực tiếp và Quiz bẫy thực tế.
         </p>
       </div>
@@ -101,10 +101,10 @@ export function CoursesPage() {
                       )}
                     </div>
 
-                    <h2 className="text-2xl font-extrabold m-0">
+                    <h2 className="text-2xl font-extrabold">
                       {course.title}
                     </h2>
-                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-2 m-0">
+                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-2">
                       {course.description}
                     </p>
                   </div>
@@ -170,12 +170,12 @@ export function CoursesPage() {
                         >
                           {String(lesson.number).padStart(2, '0')}
                         </div>
-                        <div className="min-w-0 space-y-1">
+                        <div className="min-w-0 space-y-1.5">
                           <div className="font-bold text-base text-[var(--text-primary)]">
                             {lesson.title}
                           </div>
                           {lesson.summary && (
-                            <p className="text-sm text-[var(--text-muted)] line-clamp-1 m-0">
+                            <p className="text-sm text-[var(--text-muted)] line-clamp-1">
                               {lesson.summary}
                             </p>
                           )}

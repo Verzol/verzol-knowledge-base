@@ -14,7 +14,7 @@ export function StatusBadge({ status }: { status: NoteStatus }) {
     evergreen: 'bg-emerald-500',
   }
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${styles[status] || styles.seed}`}>
+    <span className={`inline-flex items-center h-6 px-2.5 rounded-full text-xs border whitespace-nowrap gap-1.5 font-semibold ${styles[status] || styles.seed}`}>
       <span className={`w-2 h-2 rounded-full ${dots[status] || dots.seed}`} />
       {status}
     </span>
@@ -28,7 +28,7 @@ export function ConfidenceBadge({ confidence }: { confidence: Confidence }) {
     high: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800/70',
   }
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${styles[confidence] || styles.low}`}>
+    <span className={`inline-flex items-center h-6 px-2.5 rounded-full text-xs border whitespace-nowrap font-semibold ${styles[confidence] || styles.low}`}>
       độ chắc: {confidence}
     </span>
   )
@@ -36,7 +36,7 @@ export function ConfidenceBadge({ confidence }: { confidence: Confidence }) {
 
 export function DomainBadge({ domain }: { domain: Domain }) {
   return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+    <span className="inline-flex items-center h-6 px-2.5 rounded-full text-xs border whitespace-nowrap gap-1.5 font-semibold bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-[var(--border-subtle)]">
       <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: domainInfo(domain).color }} />
       {domainInfo(domain).label}
     </span>
@@ -45,7 +45,7 @@ export function DomainBadge({ domain }: { domain: Domain }) {
 
 export function TypeBadge({ type }: { type: NoteType }) {
   return (
-    <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+    <span className="inline-flex items-center h-6 px-2.5 rounded-full text-xs border whitespace-nowrap font-bold bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-transparent">
       {typeInfo(type).label}
     </span>
   )

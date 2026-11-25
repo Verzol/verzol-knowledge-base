@@ -382,7 +382,7 @@ export function VerzolBuddy() {
                   </button>
                 </div>
 
-                <p className="text-sm font-semibold leading-snug m-0">
+                <p className="text-sm font-semibold leading-snug">
                   {popQuiz.question.prompt}
                 </p>
 
@@ -463,7 +463,7 @@ export function VerzolBuddy() {
             ) : (
               <>
                 <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] space-y-3">
-                  <p className="text-sm font-medium leading-snug m-0">
+                  <p className="text-sm font-medium leading-snug">
                     "{smartNudge.text}"
                   </p>
                   {smartNudge.ctaRoute && (
@@ -596,7 +596,7 @@ export function VerzolBuddy() {
           <div className="text-xs font-extrabold uppercase tracking-wider text-[#1e4db7] dark:text-blue-400 mb-1">
             Verzol
           </div>
-          <p className="text-sm font-medium text-[var(--text-primary)] leading-snug m-0 pr-4">
+          <p className="text-sm font-medium text-[var(--text-primary)] leading-snug pr-4">
             {buddyEvent.text}
           </p>
           {buddyEvent.ctaRoute && (

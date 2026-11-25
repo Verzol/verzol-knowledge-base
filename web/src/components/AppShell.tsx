@@ -148,7 +148,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="w-full max-w-md vk-card p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-extrabold text-lg m-0">Sao lưu tiến độ</h3>
+              <h3 className="font-extrabold text-lg">Sao lưu tiến độ</h3>
               <button
                 type="button"
                 onClick={() => setBackupModalOpen(false)}
@@ -157,7 +157,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed m-0">
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
               Tiến độ được lưu tự động trên trình duyệt. Xuất hoặc nhập file JSON khi đổi máy.
             </p>
             <div>

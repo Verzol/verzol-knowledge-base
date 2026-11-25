@@ -199,7 +199,7 @@ export function KnowledgeGraphPage() {
         <div className="px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] z-10">
           <div className="flex items-center gap-3 flex-wrap">
             <VerzolGraphPawIcon className="w-6 h-6" />
-            <h1 className="text-base font-extrabold m-0">Bản đồ tri thức</h1>
+            <h1 className="text-base font-extrabold">Bản đồ tri thức</h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--bg-subtle)] text-[var(--text-muted)]">
               {simNodes.length} nút · {filteredGraph.edges.length} nối
             </span>
@@ -399,7 +399,7 @@ export function KnowledgeGraphPage() {
             </div>
 
             <div>
-              <h2 className="text-lg font-extrabold m-0 leading-snug">
+              <h2 className="text-lg font-extrabold leading-snug">
                 {selectedNote.title}
               </h2>
               <div className="mt-2">
@@ -408,7 +408,7 @@ export function KnowledgeGraphPage() {
             </div>
 
             {selectedNote.summary && (
-              <p className="text-sm text-[var(--text-secondary)] leading-relaxed m-0">
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                 {selectedNote.summary}
               </p>
             )}
@@ -445,7 +445,7 @@ export function KnowledgeGraphPage() {
         ) : (
           <div className="h-full flex flex-col items-center justify-center text-center py-8 space-y-3 text-[var(--text-muted)]">
             <VerzolGraphPawIcon className="w-11 h-11 opacity-80" />
-            <p className="text-sm font-medium leading-relaxed m-0">
+            <p className="text-sm font-medium leading-relaxed">
               Chọn một nút để xem tóm tắt và liên kết.
             </p>
           </div>

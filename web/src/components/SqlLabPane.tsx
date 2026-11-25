@@ -543,7 +543,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
               </div>
 
               {currentTask && (
-                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap max-h-32 overflow-y-auto leading-relaxed">
+                <div className="px-3.5 py-3 rounded-lg bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 text-[13px] text-slate-700 dark:text-slate-300 whitespace-pre-wrap max-h-40 overflow-y-auto leading-6">
                   {currentTask.prompt}
                 </div>
               )}
@@ -651,7 +651,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
                 <div className="text-xs font-semibold text-indigo-800 dark:text-indigo-300 mb-1.5">
                   Đáp án & Phân tích bẫy — Bài {selectedTaskIdx + 1}
                 </div>
-                <pre className="m-0 p-2.5 rounded-lg bg-slate-900 text-slate-100 text-xs overflow-x-auto whitespace-pre-wrap">
+                <pre className="p-2.5 rounded-lg bg-slate-900 text-slate-100 text-xs overflow-x-auto whitespace-pre-wrap">
                   {currentSolution.fullText}
                 </pre>
               </div>
@@ -736,7 +736,7 @@ function GradePanel({ verdict }: { verdict: GradeVerdict }) {
     return (
       <div role="status" className="p-3 rounded-xl border-2 border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-xs text-emerald-800 dark:text-emerald-200 flex items-start gap-2">
         <CheckCircle2 className="w-4 h-4 shrink-0 mt-px" />
-        <div className="space-y-0.5">
+        <div className="space-y-1">
           <div className="font-bold">
             Khớp đáp án ({verdict.rows} dòng{verdict.ordered ? ', đúng thứ tự' : ''}). Đã tự đánh dấu bài này.
           </div>
@@ -749,7 +749,7 @@ function GradePanel({ verdict }: { verdict: GradeVerdict }) {
   }
   if (verdict.status === 'fail') {
     return (
-      <div role="status" className="p-3 rounded-xl border-2 border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-xs text-amber-900 dark:text-amber-200 space-y-0.5">
+      <div role="status" className="p-3 rounded-xl border-2 border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-xs text-amber-900 dark:text-amber-200 space-y-1">
         <div className="font-bold">Chưa khớp đề: {verdict.reason}</div>
         {verdict.detail && <div className="opacity-85">{verdict.detail}</div>}
       </div>

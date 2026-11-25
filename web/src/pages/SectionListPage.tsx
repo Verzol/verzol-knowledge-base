@@ -109,14 +109,14 @@ export function SectionListPage() {
 
   return (
     <div className="w-full max-w-[1660px] mx-auto px-5 md:px-7 py-5 md:py-6 pb-20 space-y-5">
-      <div className="space-y-1 vk-stagger-1">
+      <div className="space-y-2 vk-stagger-1">
         <div className="flex items-center gap-3">
           <HeaderIcon className="w-8.5 h-8.5" />
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight m-0">
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
             {typeLabel(noteType)}
           </h1>
         </div>
-        <p className="text-[15px] text-[var(--text-secondary)] m-0">
+        <p className="text-[15px] text-[var(--text-secondary)]">
           {SECTION_DESCRIPTIONS[noteType] || ''}
         </p>
       </div>
@@ -243,7 +243,7 @@ export function SectionListPage() {
         )}
       </div>
 
-      <div className="text-sm font-semibold text-[var(--text-muted)] -mt-1">
+      <div className="text-sm font-semibold text-[var(--text-muted)]">
         {filtered.length} ghi chú
       </div>
 
@@ -260,7 +260,7 @@ export function SectionListPage() {
                 to={n.routePath}
                 className="px-5 py-3 flex flex-col md:flex-row md:items-center justify-between gap-2 hover:bg-[var(--bg-subtle)] transition-colors"
               >
-                <div className="min-w-0 space-y-0.5">
+                <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-[15px] text-[var(--text-primary)] truncate">{n.title}</span>
                     {n.lang === 'en' && (
@@ -269,7 +269,7 @@ export function SectionListPage() {
                       </span>
                     )}
                   </div>
-                  {n.summary && <p className="text-[13px] text-[var(--text-muted)] line-clamp-1 m-0">{n.summary}</p>}
+                  {n.summary && <p className="text-[13px] text-[var(--text-muted)] line-clamp-1">{n.summary}</p>}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <DomainBadge domain={n.domain as Domain} />
@@ -282,8 +282,8 @@ export function SectionListPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
             {filtered.map((n) => {
-              const visibleTags = n.tags.slice(0, 3)
-              const extraTagCount = Math.max(0, n.tags.length - 3)
+              const visibleTags = n.tags.slice(0, 2)
+              const extraTagCount = Math.max(0, n.tags.length - visibleTags.length)
               return (
                 <Link
                   key={n.path}
@@ -293,7 +293,7 @@ export function SectionListPage() {
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h2 className="text-[17px] font-extrabold text-[var(--text-primary)] m-0 leading-snug">
+                        <h2 className="text-[17px] font-extrabold text-[var(--text-primary)] leading-snug">
                           {n.title}
                         </h2>
                         {n.lang === 'en' && (
@@ -306,25 +306,25 @@ export function SectionListPage() {
                     </div>
 
                     {n.summary && (
-                      <p className="text-sm text-[var(--text-secondary)] leading-relaxed m-0 line-clamp-2">
+                      <p className="text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-2">
                         {n.summary}
                       </p>
                     )}
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
-                    <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                    <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
                       <DomainBadge domain={n.domain as Domain} />
-                      {visibleTags.slice(0, 2).map((t) => (
+                      {visibleTags.map((t) => (
                         <span
                           key={t}
-                          className="px-2 py-0.5 rounded-md bg-[var(--bg-subtle)] font-medium"
+                          className="px-2 py-0.5 rounded-md bg-[var(--bg-subtle)] font-medium truncate min-w-0 max-w-[8.5rem]"
                         >
                           #{t}
                         </span>
                       ))}
                       {extraTagCount > 0 && (
-                        <span className="font-semibold">+{extraTagCount}</span>
+                        <span className="font-semibold shrink-0">+{extraTagCount}</span>
                       )}
                     </div>
                     <span className="font-mono shrink-0">{n.updated.slice(5)}</span>

@@ -36,9 +36,22 @@ For the rules on notes, read [CONVENTIONS.md](CONVENTIONS.md). For the learning 
 - **Web SPA (`web/`):** `python scripts/build_site_data.py` reuses `kb_common.py` to compile all published notes, courses, quizzes, labs, backlinks and graph edges into `web/public/kb-data.json` (gitignored) and copies `assets/` into `web/public/assets/`. `web/vite.config.ts` copies `sql-wasm.wasm` from `node_modules/sql.js` for offline SQLite execution, watches the vault folders in `npm run dev` to auto-rebuild `kb-data.json`, and writes `dist/404.html` + `dist/.nojekyll` so deep SPA routes work on GitHub Pages (`/verzol-knowledge-base/`).
 - **Agent files:** edit `.agents/` (the skills, roles and `targets.yml`), then run `python scripts/sync_agents.py`. Never edit `.claude/skills`, `.claude/agents` or `.agents/agents` by hand, because `validate.py` fails on drift. If the coverage or dispute rules in `scripts/audit_tools.py` change, update the copies in `.claude/workflows/learn-audit-prep.js` and `learn-audit-grade.js` too.
 - **Antigravity CLI:** the owner uses a Google AI Pro plan, so Gemini CLI is not available (it stopped serving personal plans on 2026-06-18); Antigravity CLI (`agy`) is used instead. Its custom-agent `model` field accepts only `inherit`, `flash` or `pro`, and a model id makes the agent silently fail to register (agy issues #1150, #1242, #1551, open in 2026-11). `flash` and `pro` both run Gemini 4 Hydrogen, so the planning roles use `inherit`, and the owner picks Gemini 4 Carbon in `/model` (not Orchestrator, issue #1548). Gemini 4 Argon is reported to leave Antigravity around 2026-11-30. These facts come from search snippets, not full pages. Revisit when agy supports model pinning.
+- **Tailwind v4 spacing:** do not put margin utilities such as `m-0` on children of a `space-y-*` or `space-x-*` parent. Those parents use zero-specificity `:where()` selectors, so the child utility silently removes the gap. Preflight already sets margins to 0.
 - **Diagram sources are not in the repo.** To change a diagram in `assets/`, redraw it, re-render it to the same filename, and look at the PNG before committing.
 
 ## Entries
+
+### 2026-11-25: Spacing audit across web pages
+
+- **Changed:**
+  - Removed all 39 `m-0` utilities from `web/src`. In Tailwind v4, `space-y-*` puts its margin on children through `:where(...)`, which has zero specificity, so any `m-0` on a child cancelled the stack spacing. That is why titles sat directly on top of their badges or descriptions (for example the note title and its badge row in the reader). Preflight already resets margins, so `m-0` was redundant.
+  - Widened title-to-text spacing on page headers, course and lesson rows, dashboard cards, list rows, related-note lists and the grading panel; the reader header uses `space-y-4`.
+  - [Badges.tsx](web/src/components/Badges.tsx): every metadata badge now has the same height (`h-6`), border and pill shape, instead of mixed square and round badges of different heights.
+  - Note cards keep their footer on one line (tags truncate), and the hidden-tag count is correct (it said "+2" for 5 tags with 2 shown).
+  - Callouts (`blockquote`) have even inner padding; the lab task prompt uses 13px text with more line height.
+- **Why:** the owner pointed out that the spacing still felt cramped and asked for a full review.
+- **Verified:** `tsc -b`, `npm run build`, `validate.py` (0 errors, 0 warnings); an in-page script that lists vertically stacked text blocks closer than 6px on the dashboard and courses pages; screenshots of reader, dashboard, courses, notes, graph inspector and studio at 1440px. Learning progress in the browser was unchanged.
+- **Open:** none new.
 
 ### 2026-11-25: Page layouts (web plan phase 2)
 

@@ -414,3 +414,7 @@ button:hover .vk-icon {
   stroke-width: 4px;
   stroke-linejoin: round;
 }
+
+/* Even padding inside callouts: the inner paragraph margins were stacking on top of the padding. */
+.kb-prose blockquote > :first-child { margin-top: 0; }
+.kb-prose blockquote > :last-child { margin-bottom: 0; }

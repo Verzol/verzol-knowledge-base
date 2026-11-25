@@ -341,7 +341,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
                       <div className="text-xs font-extrabold uppercase tracking-wider text-[#1e4db7] dark:text-blue-400 mb-1.5">
                         Bài {String(lesson.number).padStart(2, '0')}
                       </div>
-                      <h1 className="text-2xl md:text-[28px] font-extrabold leading-tight m-0">
+                      <h1 className="text-2xl md:text-[28px] font-extrabold leading-tight">
                         {lesson.title}
                       </h1>
                     </div>

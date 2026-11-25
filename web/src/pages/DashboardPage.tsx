@@ -115,14 +115,14 @@ export function DashboardPage() {
 
               {next ? (
                 <>
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="text-sm font-bold text-[var(--vk-cobalt)]">
                       {next.fresh ? 'Bắt đầu với' : 'Học tiếp'} · {next.course.title} · Bài{' '}
                       {String(next.lesson.number).padStart(2, '0')}
                     </div>
                     <h1
                       id="continue-heading"
-                      className="text-2xl md:text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[#0b2240] dark:text-white m-0"
+                      className="text-2xl md:text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[#0b2240] dark:text-white"
                     >
                       {next.lesson.title}
                     </h1>
@@ -146,7 +146,7 @@ export function DashboardPage() {
                   </div>
                 </>
               ) : (
-                <h1 id="continue-heading" className="text-2xl font-extrabold m-0">
+                <h1 id="continue-heading" className="text-2xl font-extrabold">
                   Đã xong mọi bài hiện có. Giờ là lúc đúc kết vào sổ tay!
                 </h1>
               )}
@@ -167,7 +167,7 @@ export function DashboardPage() {
 
         <section aria-labelledby="progress-heading" className="xl:col-span-4 vk-card p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 id="progress-heading" className="text-base font-extrabold m-0">
+            <h2 id="progress-heading" className="text-base font-extrabold">
               Tiến độ chung
             </h2>
             <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#1e4db7] dark:text-blue-300">
@@ -191,7 +191,7 @@ export function DashboardPage() {
         <div className="xl:col-span-8 space-y-6">
           <section aria-labelledby="courses-heading" className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 id="courses-heading" className="text-lg font-extrabold tracking-tight m-0">
+              <h2 id="courses-heading" className="text-lg font-extrabold tracking-tight">
                 Khóa học
               </h2>
               <Link to="/courses" className="text-sm font-bold text-[var(--vk-cobalt)] hover:underline">
@@ -204,7 +204,7 @@ export function DashboardPage() {
                 const target = st.nextLesson ?? course.lessons[0]
                 return (
                   <div key={course.slug} className="vk-card p-5 flex flex-col justify-between gap-4">
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
                         <span>
                           {course.lessons.length} bài · {course.estimatedHours} giờ
@@ -213,8 +213,8 @@ export function DashboardPage() {
                           {st.done}/{st.total} xong
                         </span>
                       </div>
-                      <h3 className="font-extrabold text-lg m-0 leading-snug">{course.title}</h3>
-                      <p className="text-sm text-[var(--text-secondary)] line-clamp-2 m-0 leading-relaxed">
+                      <h3 className="font-extrabold text-lg leading-snug">{course.title}</h3>
+                      <p className="text-sm text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
                         {course.description}
                       </p>
                     </div>
@@ -243,7 +243,7 @@ export function DashboardPage() {
 
           <section aria-labelledby="recent-heading" className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 id="recent-heading" className="text-lg font-extrabold tracking-tight m-0">
+              <h2 id="recent-heading" className="text-lg font-extrabold tracking-tight">
                 Mới cập nhật
               </h2>
               <Link to="/section/knowledge" className="text-sm font-bold text-[var(--vk-cobalt)] hover:underline">
@@ -257,10 +257,10 @@ export function DashboardPage() {
                   to={note.routePath}
                   className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[var(--bg-subtle)] transition-colors"
                 >
-                  <div className="min-w-0 space-y-0.5">
+                  <div className="min-w-0 space-y-1">
                     <div className="font-bold text-[15px] text-[var(--text-primary)] truncate">{note.title}</div>
                     {note.summary && (
-                      <p className="text-[13px] text-[var(--text-muted)] line-clamp-1 m-0">{note.summary}</p>
+                      <p className="text-[13px] text-[var(--text-muted)] line-clamp-1">{note.summary}</p>
                     )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -280,12 +280,12 @@ export function DashboardPage() {
               aria-labelledby="next-question-heading"
               className="vk-card p-5 space-y-3 border-2 border-[#ffd2c7] dark:border-orange-900/60"
             >
-              <h2 id="next-question-heading" className="text-base font-extrabold m-0 flex items-center gap-2">
+              <h2 id="next-question-heading" className="text-base font-extrabold flex items-center gap-2">
                 <VerzolSparkleTipIcon className="w-5 h-5" />
                 Câu tiếp theo để đúc kết
               </h2>
               <div className="text-xs font-bold text-[var(--text-muted)]">{nextQuestion.item.group}</div>
-              <p className="text-sm text-[var(--text-primary)] leading-relaxed m-0 line-clamp-5">
+              <p className="text-sm text-[var(--text-primary)] leading-relaxed line-clamp-5">
                 {nextQuestion.item.text.replace(/`/g, '')}
               </p>
               <Link
@@ -298,14 +298,14 @@ export function DashboardPage() {
           )}
 
           <section aria-labelledby="plan-heading" className="vk-card p-5 space-y-4">
-            <h2 id="plan-heading" className="text-base font-extrabold m-0 flex items-center gap-2">
+            <h2 id="plan-heading" className="text-base font-extrabold flex items-center gap-2">
               <VerzolTargetIcon className="w-5 h-5" />
               Kế hoạch {currentQuarter?.quarter || ''}
             </h2>
             {currentQuarter ? (
               <>
                 {currentQuarter.goals.length ? (
-                  <ul className="space-y-1.5 m-0 pl-4 text-sm text-[var(--text-secondary)] list-disc">
+                  <ul className="space-y-1.5 pl-4 text-sm text-[var(--text-secondary)] list-disc">
                     {currentQuarter.goals.map((g, i) => (
                       <li key={i} className="leading-snug">
                         {g.text}
@@ -313,7 +313,7 @@ export function DashboardPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-[var(--text-muted)] m-0">Chưa có mục tiêu.</p>
+                  <p className="text-sm text-[var(--text-muted)]">Chưa có mục tiêu.</p>
                 )}
                 {currentQuarter.studying.map((s, i) => {
                   const hub = s.notePath ? notesByPath[s.notePath] : null
@@ -351,7 +351,7 @@ export function DashboardPage() {
                 })}
               </>
             ) : (
-              <p className="text-sm text-[var(--text-muted)] m-0">Chưa có kế hoạch quý.</p>
+              <p className="text-sm text-[var(--text-muted)]">Chưa có kế hoạch quý.</p>
             )}
           </section>
         </div>

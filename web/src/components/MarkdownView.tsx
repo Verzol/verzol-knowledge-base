@@ -83,7 +83,7 @@ function InternalNoteLink({
             {targetNote.title}
           </div>
           {targetNote.summary && (
-            <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-3 m-0 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
               {targetNote.summary}
             </p>
           )}

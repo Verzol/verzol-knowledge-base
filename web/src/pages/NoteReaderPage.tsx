@@ -94,8 +94,8 @@ export function NoteReaderPage() {
         </div>
 
         {/* Bold Editorial Title & Metadata */}
-        <header className="space-y-3.5 pb-6 border-b border-[var(--border-subtle)]">
-          <h1 className="text-3xl md:text-[34px] font-extrabold leading-tight tracking-tight m-0">
+        <header className="space-y-4 pb-6 border-b border-[var(--border-subtle)]">
+          <h1 className="text-3xl md:text-[34px] font-extrabold leading-tight tracking-tight">
             {note.title}
           </h1>
 
@@ -110,7 +110,7 @@ export function NoteReaderPage() {
           </div>
 
           {note.tags.length > 0 && (
-            <div className="flex items-center gap-2 flex-wrap pt-1">
+            <div className="flex items-center gap-2 flex-wrap">
               {note.tags.map((t) => (
                 <span
                   key={t}
@@ -168,10 +168,10 @@ export function NoteReaderPage() {
         {/* Sources */}
         {note.sources.length > 0 && (
           <section className="pt-6 border-t border-[var(--border-subtle)] space-y-2.5">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)] m-0">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
               Nguồn ({note.sources.length})
             </h3>
-            <ul className="space-y-1.5 m-0 pl-4 text-sm text-[var(--text-secondary)] list-disc">
+            <ul className="space-y-1.5 pl-4 text-sm text-[var(--text-secondary)] list-disc">
               {note.sources.map((src, i) => {
                 const urlMatch = src.match(/(https?:\/\/\S+)/)
                 return (
@@ -209,7 +209,7 @@ export function NoteReaderPage() {
                   <ArrowUpRight className="w-4 h-4 text-[#1e4db7]" />
                   <span>Liên kết tới ({relatedNotes.length})</span>
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   {relatedNotes.map((rn) => (
                     <Link
                       key={rn.path}
@@ -230,7 +230,7 @@ export function NoteReaderPage() {
                   <ArrowDownLeft className="w-4 h-4 text-emerald-500" />
                   <span>Được dẫn từ ({backlinkNotes.length})</span>
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   {backlinkNotes.map((bn) => (
                     <Link
                       key={bn.path}
