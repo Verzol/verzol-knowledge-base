@@ -156,6 +156,59 @@ def resolve_note_target(source_file: Path, raw_href: str, valid_note_paths: set[
     return None
 
 
+def parse_lab_docs(ex_text: str, comment_prefix: str) -> tuple[str, list[dict]]:
+    """Read the lab context and the table and column descriptions written as comments.
+
+    - Context: the comment paragraph that starts with "Bối cảnh:" in the file header.
+    - Table: a "-- Bảng <name>: <description>" line right before CREATE TABLE.
+    - Column: a trailing "-- <description>" comment on a column line inside CREATE TABLE.
+    """
+    cp = re.escape(comment_prefix)
+    lines = ex_text.splitlines()
+
+    intro_parts: list[str] = []
+    collecting = False
+    for line in lines:
+        body = re.sub(rf"^{cp}\s?", "", line) if line.startswith(comment_prefix) else None
+        if body is None:
+            if collecting:
+                break
+            continue
+        if not collecting:
+            m = re.match(r"^Bối cảnh:\s*(.*)$", body.strip(), flags=re.IGNORECASE)
+            if m:
+                collecting = True
+                intro_parts.append(m.group(1))
+            continue
+        if not body.strip():
+            break
+        intro_parts.append(body.strip())
+
+    tables: list[dict] = []
+    pending_desc = ""
+    current: dict | None = None
+    for line in lines:
+        m = re.match(rf"^{cp}\s*Bảng\s+(\w+)\s*:\s*(.+)$", line, flags=re.IGNORECASE)
+        if m:
+            pending_desc = m.group(2).strip()
+            continue
+        m = re.match(r"^\s*CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+)", line, flags=re.IGNORECASE)
+        if m:
+            current = {"name": m.group(1), "description": pending_desc, "columns": {}}
+            tables.append(current)
+            pending_desc = ""
+            continue
+        if current is not None:
+            if re.match(r"^\s*\)\s*;", line):
+                current = None
+                continue
+            cm = re.match(rf"^\s*(\w+)\s+\w.*?{cp}\s*(.+)$", line)
+            if cm:
+                current["columns"][cm.group(1)] = cm.group(2).strip()
+
+    return " ".join(p for p in intro_parts if p), tables
+
+
 def parse_sql_lab(lab_dir: Path) -> dict | None:
     if not lab_dir.is_dir():
         return None
@@ -227,8 +280,12 @@ def parse_sql_lab(lab_dir: Path) -> dict | None:
                         "codeOnly": sql_only,
                     })
 
+    intro, table_docs = parse_lab_docs(ex_text, comment_prefix)
+
     return {
         "ext": ext,
+        "intro": intro,
+        "tableDocs": table_docs,
         "exercisePath": rel(ex_file),
         "solutionPath": rel(sol_file) if sol_file else None,
         "exerciseCode": ex_text,

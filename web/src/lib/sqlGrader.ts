@@ -62,6 +62,32 @@ function runOnFresh(SQL: SqlJsStatic, setupSql: string, query: string): QueryExe
 
 const expectedCache = new Map<string, QueryExecResult | null>()
 
+function expectedFor(SQL: SqlJsStatic, setupSql: string, cacheKey: string, solutionSql: string) {
+  let expected = expectedCache.get(cacheKey)
+  if (expected === undefined) {
+    try {
+      expected = runOnFresh(SQL, setupSql, solutionSql)
+    } catch {
+      expected = null
+    }
+    expectedCache.set(cacheKey, expected)
+  }
+  return expected
+}
+
+/** Column names and row count of the reference result, shown to the learner as the target shape. */
+export function expectedShape(opts: {
+  SQL: SqlJsStatic
+  setupSql: string
+  cacheKey: string
+  solutionSql: string | undefined
+}): { columns: string[]; rows: number } | null {
+  const { SQL, setupSql, cacheKey, solutionSql } = opts
+  if (!solutionSql || !solutionSql.trim()) return null
+  const expected = expectedFor(SQL, setupSql, cacheKey, solutionSql)
+  return expected ? { columns: expected.columns, rows: expected.values.length } : null
+}
+
 export function gradeQuery(opts: {
   SQL: SqlJsStatic
   setupSql: string
@@ -72,15 +98,7 @@ export function gradeQuery(opts: {
   const { SQL, setupSql, cacheKey, userSql, solutionSql } = opts
   if (!solutionSql || !solutionSql.trim()) return { status: 'skip', reason: 'Bài này chưa có đáp án để chấm.' }
 
-  let expected = expectedCache.get(cacheKey)
-  if (expected === undefined) {
-    try {
-      expected = runOnFresh(SQL, setupSql, solutionSql)
-    } catch {
-      expected = null
-    }
-    expectedCache.set(cacheKey, expected)
-  }
+  const expected = expectedFor(SQL, setupSql, cacheKey, solutionSql)
   if (!expected) return { status: 'skip', reason: 'Đáp án không trả về bảng kết quả nên không chấm tự động.' }
 
   let actual: QueryExecResult | null

@@ -19,7 +19,8 @@ import {
 import { useApp } from '../context/AppContext'
 import type { LessonLab } from '../types'
 import { VerzolSqlLabIcon } from './VerzolIcons'
-import { gradeQuery, type GradeVerdict } from '../lib/sqlGrader'
+import { expectedShape, gradeQuery, type GradeVerdict } from '../lib/sqlGrader'
+import { LabDataPanel } from './LabDataPanel'
 import { LabTaskPrompt } from './LabTaskPrompt'
 
 interface TableSchema {
@@ -115,7 +116,8 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
     if (saved !== undefined) {
       setCode(saved)
     } else if (firstTableName) {
-      setCode(`-- Viết câu lệnh SQL cho Bài ${selectedTaskIdx + 1}\nSELECT * FROM ${firstTableName} LIMIT 5;`)
+      const taskTable = lab.tasks[selectedTaskIdx]?.prompt.match(/^Bảng:\s*(\w+)/m)?.[1] ?? firstTableName
+      setCode(`-- Bài ${selectedTaskIdx + 1}: viết câu lệnh SQL ở đây rồi bấm Chạy SQL\nSELECT *\nFROM ${taskTable};`)
     } else {
       setCode(defaultStarterQuery)
     }
@@ -346,6 +348,32 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
   }, [schemas])
 
   const currentTask = lab.tasks[selectedTaskIdx]
+  // Target shape (row count and column names) from the reference solution on a fresh DB.
+  const expected = useMemo(() => {
+    if (!dbReady || !sqlStaticRef.current) return null
+    try {
+      return expectedShape({
+        SQL: sqlStaticRef.current,
+        setupSql: lab.setupSql,
+        cacheKey: exKey,
+        solutionSql: lab.solutions[selectedTaskIdx]?.codeOnly,
+      })
+    } catch {
+      return null
+    }
+  }, [dbReady, exKey, lab.setupSql, lab.solutions, selectedTaskIdx])
+  const [dataFocus, setDataFocus] = useState<{ name: string; at: number } | null>(null)
+  const openTable = (name: string) => {
+    setDataFocus({ name, at: Date.now() })
+    setActiveSubTab('schema')
+  }
+  const previewQuery = (q: string) => {
+    try {
+      return dbRef.current?.exec(q)[0] ?? null
+    } catch {
+      return null
+    }
+  }
   // Table and column names, so the task brief can show them as code.
   const schemaIdentifiers = useMemo(
     () => new Set(schemas.flatMap((t) => [t.name.toLowerCase(), ...t.columns.map((c) => c.name.toLowerCase())])),
@@ -381,7 +409,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
             }`}
           >
             <Table2 className="w-3.5 h-3.5" />
-            <span>Schema ({schemas.length})</span>
+            <span>Dữ liệu ({schemas.length} bảng)</span>
           </button>
           <button
             type="button"
@@ -414,55 +442,14 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
       </div>
 
       {activeSubTab === 'schema' && (
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Dữ liệu mẫu đã sẵn sàng. Bấm <code>SELECT *</code> để xem nhanh:
-          </div>
-          {schemas.map((tbl) => (
-            <div
-              key={tbl.name}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 overflow-hidden"
-            >
-              <div className="px-3.5 py-2.5 bg-slate-100/80 dark:bg-slate-800/70 flex items-center justify-between">
-                <div className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
-                  {tbl.name}{' '}
-                  <span className="font-sans font-normal text-slate-500 dark:text-slate-400">
-                    ({tbl.rowCount} rows)
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const q = `SELECT * FROM ${tbl.name} LIMIT 12;`
-                    handleCodeChange(q)
-                    setActiveSubTab('editor')
-                    setTimeout(() => executeSql(q, { grade: false }), 30)
-                  }}
-                  className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-                >
-                  SELECT * →
-                </button>
-              </div>
-              <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70 text-xs">
-                {tbl.columns.map((c) => (
-                  <div key={c.name} className="px-3.5 py-1.5 flex items-center justify-between font-mono">
-                    <span className="text-slate-800 dark:text-slate-200">
-                      {c.name}
-                      {c.pk && (
-                        <span className="ml-1.5 px-1 py-0.2 rounded text-[10px] bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-sans">
-                          PK
-                        </span>
-                      )}
-                    </span>
-                    <span className="text-slate-500 dark:text-slate-400">
-                      {c.type} {c.notnull ? 'NOT NULL' : 'NULL'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+        <LabDataPanel
+          intro={lab.intro ?? ''}
+          schemas={schemas}
+          docs={lab.tableDocs ?? []}
+          focusTable={dataFocus?.name ?? null}
+          focusAt={dataFocus?.at ?? 0}
+          runQuery={previewQuery}
+        />
       )}
 
       {activeSubTab === 'full-files' && (
@@ -489,10 +476,10 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
       )}
 
       {activeSubTab === 'editor' && (
-        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+        <div className="flex-1 flex flex-col min-h-0 overflow-y-auto">
           {/* Exercise Selector Pills */}
           {lab.tasks.length > 0 && (
-            <div className="px-3.5 pt-3 pb-2 border-b border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="shrink-0 px-3.5 pt-3 pb-3 border-b border-slate-200 dark:border-slate-800 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {lab.tasks.map((t, idx) => {
@@ -549,13 +536,18 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
               </div>
 
               {currentTask && (
-                <LabTaskPrompt prompt={currentTask.prompt} identifiers={schemaIdentifiers} />
+                <LabTaskPrompt
+                  prompt={currentTask.prompt}
+                  identifiers={schemaIdentifiers}
+                  expected={expected}
+                  onOpenTable={openTable}
+                />
               )}
             </div>
           )}
 
           {/* CodeMirror SQL Editor */}
-          <div>
+          <div className="shrink-0">
             <CodeMirror
               value={code}
               height={`${editorH}px`}
@@ -594,7 +586,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
           </div>
 
           {/* Action Toolbar */}
-          <div className="px-3.5 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between gap-2 flex-wrap">
+          <div className="shrink-0 px-3.5 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -649,7 +641,7 @@ export function SqlLabPane({ courseSlug, lessonId, lab, requestedTab }: SqlLabPa
           </div>
 
           {/* Output & Solution Console */}
-          <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
+          <div className="flex-1 shrink-0 min-h-[220px] p-3.5 space-y-3">
             {showSolution && currentSolution && (
               <div className="rounded-xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/50 dark:bg-indigo-950/25 p-3">
                 <div className="text-xs font-semibold text-indigo-800 dark:text-indigo-300 mb-1.5">

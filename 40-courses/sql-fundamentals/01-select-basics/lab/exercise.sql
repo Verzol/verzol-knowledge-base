@@ -1,5 +1,10 @@
 -- Lab 01: SELECT basics
--- Dữ liệu ngân hàng giả lập (không phải dữ liệu thật).
+--
+-- Bối cảnh: Bạn làm báo cáo cho bộ phận bán lẻ của một ngân hàng. Có 6 khách hàng
+-- và 8 tài khoản. Một khách hàng có thể có nhiều tài khoản. Dữ liệu giả lập, không
+-- phải dữ liệu thật. Hãy xem dữ liệu trước khi làm:
+-- SELECT * FROM customers; và SELECT * FROM accounts;
+--
 -- Chạy được trên PostgreSQL và SQLite:
 --   PostgreSQL: psql -d <db> -f exercise.sql
 --   SQLite:     sqlite3 lab01.db < exercise.sql   rồi mở: sqlite3 lab01.db
@@ -8,20 +13,22 @@
 DROP TABLE IF EXISTS accounts;
 DROP TABLE IF EXISTS customers;
 
+-- Bảng customers: mỗi dòng là một khách hàng.
 CREATE TABLE customers (
-  customer_id INTEGER PRIMARY KEY,
-  full_name   VARCHAR(100) NOT NULL,
-  city        VARCHAR(50),
-  segment     VARCHAR(20) NOT NULL
+  customer_id INTEGER PRIMARY KEY,       -- mã khách hàng, 1 đến 6
+  full_name   VARCHAR(100) NOT NULL,     -- họ tên (không dấu)
+  city        VARCHAR(50),               -- thành phố; NULL nếu chưa có thông tin
+  segment     VARCHAR(20) NOT NULL       -- phân khúc: 'mass' (phổ thông), 'affluent' (khách giàu), 'sme' (doanh nghiệp nhỏ)
 );
 
+-- Bảng accounts: mỗi dòng là một tài khoản của một khách hàng.
 CREATE TABLE accounts (
-  account_id   INTEGER PRIMARY KEY,
-  customer_id  INTEGER NOT NULL REFERENCES customers (customer_id),
-  account_type VARCHAR(20) NOT NULL,
-  currency     CHAR(3) NOT NULL,
-  balance      NUMERIC(15, 2) NOT NULL,
-  opened_on    DATE NOT NULL
+  account_id   INTEGER PRIMARY KEY,      -- mã tài khoản, 101 đến 108
+  customer_id  INTEGER NOT NULL REFERENCES customers (customer_id), -- chủ tài khoản
+  account_type VARCHAR(20) NOT NULL,     -- loại: 'savings' (tiết kiệm) hoặc 'current' (thanh toán)
+  currency     CHAR(3) NOT NULL,         -- loại tiền: 'VND' hoặc 'USD'
+  balance      NUMERIC(15, 2) NOT NULL,  -- số dư hiện tại, tính theo currency của tài khoản
+  opened_on    DATE NOT NULL             -- ngày mở tài khoản
 );
 
 INSERT INTO customers (customer_id, full_name, city, segment) VALUES
@@ -42,21 +49,43 @@ INSERT INTO accounts (account_id, customer_id, account_type, currency, balance, 
   (107, 5, 'current', 'VND',         0.00, '2025-09-12'),
   (108, 6, 'current', 'VND',  95000000.00, '2024-12-01');
 
--- Bài 1. Lấy full_name và city của mọi khách hàng, sắp xếp theo full_name từ A đến Z.
+-- Bài 1 (Chọn cột và sắp xếp):
+-- Bảng: customers
+-- Cột kết quả (đúng thứ tự): full_name, city
+-- Điều kiện: lấy mọi khách hàng.
+-- Sắp xếp: full_name từ A đến Z.
 
 
--- Bài 2. Lấy customer_id, full_name của khách hàng ở 'Hanoi' thuộc segment 'affluent'.
+-- Bài 2 (Lọc với AND):
+-- Bảng: customers
+-- Cột kết quả (đúng thứ tự): customer_id, full_name
+-- Điều kiện: city là 'Hanoi' và segment là 'affluent'.
 
 
--- Bài 3. Lấy customer_id, full_name của khách hàng chưa có thông tin city.
+-- Bài 3 (Lọc giá trị NULL):
+-- Bảng: customers
+-- Cột kết quả (đúng thứ tự): customer_id, full_name
+-- Điều kiện: khách hàng chưa có thông tin city (city là NULL).
 
 
--- Bài 4. Lấy account_id, balance của 3 tài khoản VND có số dư cao nhất.
+-- Bài 4 (Top N với ORDER BY và LIMIT):
+-- Bảng: accounts
+-- Cột kết quả (đúng thứ tự): account_id, balance
+-- Điều kiện: chỉ tài khoản có currency là 'VND'.
+-- Sắp xếp: balance cao nhất trước.
+-- Giới hạn: 3 dòng.
 
 
--- Bài 5. Liệt kê các account_type khác nhau (mỗi giá trị một lần), sắp xếp A đến Z.
+-- Bài 5 (Giá trị không trùng với DISTINCT):
+-- Bảng: accounts
+-- Cột kết quả: account_type, mỗi giá trị chỉ xuất hiện một lần.
+-- Sắp xếp: account_type từ A đến Z.
 
 
--- Bài 6. Lấy các tài khoản mở từ ngày 2024-01-01 trở đi: account_id, opened_on
---        và cột balance_million = balance chia 1 triệu. Sắp xếp opened_on mới nhất trước.
-
+-- Bài 6 (Cột tính toán và alias):
+-- Bảng: accounts
+-- Cột kết quả (đúng thứ tự):
+--   - account_id, opened_on
+--   - balance_million = balance chia cho 1,000,000, giữ phần thập phân (ví dụ 2.5)
+-- Điều kiện: opened_on từ ngày 2024-01-01 trở đi.
+-- Sắp xếp: opened_on mới nhất trước.

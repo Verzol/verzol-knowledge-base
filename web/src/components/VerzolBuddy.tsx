@@ -626,7 +626,7 @@ export function VerzolBuddy() {
                 transition: patrolWalkMood ? 'right 1.8s linear' : 'right 0.3s ease',
               }
         }
-        className={`fixed bottom-2 z-60 flex flex-col select-none ${isStudio ? 'items-start' : 'items-end'}`}
+        className={`fixed bottom-2 z-60 flex flex-col select-none ${isStudio ? 'items-start' : 'items-end'} ${isStudio && !dockInRail ? 'hidden' : ''}`}
       >
         {pomoRunning && pomoSecondsLeft !== null && (
           <button

@@ -1,33 +1,41 @@
 -- Lab 01: SELECT, Filtering, Logical Order và NULL Logic
--- Bộ dữ liệu phân tích cổng thanh toán số giả lập (đã ẩn danh hoàn toàn).
--- Tương thích 100% với SQLite 3, PostgreSQL và DuckDB:
+--
+-- Bối cảnh: Bạn là data analyst của một cổng thanh toán số. Cổng xử lý đơn thanh
+-- toán cho 5 merchant (đơn vị bán hàng) qua ba kênh: app, web và qr_pos (quét QR
+-- tại quầy). Tiền tính bằng VND. Dữ liệu giả lập, đã ẩn danh hoàn toàn.
+-- Cả 6 bài chỉ dùng bảng payment_orders (12 đơn, mã 1001 đến 1012). Hãy xem toàn
+-- bộ dữ liệu trước khi làm: SELECT * FROM payment_orders;
+--
+-- Chạy được trên SQLite 3, PostgreSQL và DuckDB:
 --   SQLite:     sqlite3 lab01.db < exercise.sql
 --   PostgreSQL: psql -d <db> -f exercise.sql
 --   DuckDB:     duckdb lab01.duckdb < exercise.sql
--- Hãy tự viết câu lệnh SQL dưới mỗi đề bài trước khi đối chiếu với solution.sql.
+-- Tự viết câu lệnh SQL dưới mỗi đề bài trước khi đối chiếu với solution.sql.
 
 DROP TABLE IF EXISTS payment_orders;
 DROP TABLE IF EXISTS merchants;
 
+-- Bảng merchants: mỗi dòng là một merchant đang dùng cổng thanh toán.
 CREATE TABLE merchants (
-  merchant_id   INTEGER PRIMARY KEY,
-  merchant_code VARCHAR(20)  NOT NULL UNIQUE,
-  merchant_name VARCHAR(100) NOT NULL,
-  category      VARCHAR(30)  NOT NULL,
-  onboarded_on  DATE         NOT NULL
+  merchant_id   INTEGER PRIMARY KEY,           -- mã merchant: 10, 20, 30, 40, 50
+  merchant_code VARCHAR(20)  NOT NULL UNIQUE,  -- mã viết tắt, ví dụ 'MCH-EDU'
+  merchant_name VARCHAR(100) NOT NULL,         -- tên merchant
+  category      VARCHAR(30)  NOT NULL,         -- ngành: education, retail, travel, utilities, software
+  onboarded_on  DATE         NOT NULL          -- ngày bắt đầu dùng cổng thanh toán
 );
 
+-- Bảng payment_orders: mỗi dòng là một đơn thanh toán đi qua cổng.
 CREATE TABLE payment_orders (
-  order_id        INTEGER     PRIMARY KEY,
-  customer_id     INTEGER     NOT NULL,
-  merchant_id     INTEGER     NOT NULL REFERENCES merchants (merchant_id),
-  channel         VARCHAR(20) NOT NULL,
-  promo_code      VARCHAR(30),
-  status          VARCHAR(20),
-  gross_amount    INTEGER     NOT NULL,
-  discount_amount INTEGER,
-  fee_bps         INTEGER     NOT NULL,
-  created_at      TIMESTAMP   NOT NULL
+  order_id        INTEGER     PRIMARY KEY,     -- mã đơn, 1001 đến 1012
+  customer_id     INTEGER     NOT NULL,        -- mã khách hàng trả tiền
+  merchant_id     INTEGER     NOT NULL REFERENCES merchants (merchant_id), -- merchant nhận tiền
+  channel         VARCHAR(20) NOT NULL,        -- kênh: 'app', 'web' hoặc 'qr_pos'
+  promo_code      VARCHAR(30),                 -- mã khuyến mãi; NULL nếu đơn không dùng mã
+  status          VARCHAR(20),                 -- 'settled' đã thanh toán, 'pending' đang chờ, 'refunded' đã hoàn tiền, 'cancelled' đã huỷ; NULL nếu chưa ghi nhận trạng thái
+  gross_amount    INTEGER     NOT NULL,        -- giá trị đơn trước giảm giá (VND)
+  discount_amount INTEGER,                     -- số tiền được giảm (VND); NULL nếu không có thông tin giảm giá
+  fee_bps         INTEGER     NOT NULL,        -- phí cổng thanh toán theo basis points: 100 bps = 1%
+  created_at      TIMESTAMP   NOT NULL         -- thời điểm tạo đơn
 );
 
 INSERT INTO merchants (merchant_id, merchant_code, merchant_name, category, onboarded_on) VALUES
@@ -56,72 +64,99 @@ INSERT INTO payment_orders (
 
 -- ============================================================================
 -- Bài 1 (Chiếu cột tính toán & phân trang tất định có Tie-Breaker):
--- Lấy order_id, customer_id, channel, created_at và cột doanh thu ròng
--- net_amount = gross_amount - COALESCE(discount_amount, 0) của các đơn có
--- status thuộc ('settled', 'pending').
--- Sắp xếp theo created_at mới nhất trước; nếu trùng thời điểm created_at thì
--- ưu tiên order_id lớn hơn đứng trước. Cắt lấy đúng 4 dòng đầu tiên (trang 1).
+-- Tình huống: Màn hình "Đơn gần nhất" cần hiện 4 đơn mới nhất đã thanh toán
+-- hoặc đang chờ, kèm số tiền thực thu của mỗi đơn.
+-- Bảng: payment_orders
+-- Cột kết quả (đúng thứ tự): order_id, customer_id, channel, created_at, net_amount
+--   - net_amount = gross_amount - COALESCE(discount_amount, 0), tức là đơn có
+--     discount_amount NULL được coi như không giảm giá.
+-- Điều kiện: status là 'settled' hoặc 'pending'.
+-- Sắp xếp: created_at mới nhất trước; nếu trùng created_at thì order_id lớn hơn đứng trước.
+-- Giới hạn: chỉ lấy 4 dòng đầu tiên (trang 1).
 -- ============================================================================
 
 
 -- ============================================================================
 -- Bài 2 (Bẫy NULL khi lọc khác <> và độ ưu tiên AND / OR):
--- Đội vận hành cần đối soát các đơn hàng trên hai kênh 'web' và 'qr_pos' mà
--- KHÔNG ở trạng thái hoàn tiền (status khác 'refunded'), đồng thời PHẢI GIỮ LẠI
--- các đơn chưa có trạng thái (status IS NULL) trên hai kênh đó.
--- Lấy order_id, channel, status, gross_amount, sắp xếp theo order_id tăng dần.
+-- Tình huống: Đội vận hành đối soát các đơn trên hai kênh 'web' và 'qr_pos',
+-- trừ những đơn đã hoàn tiền.
+-- Bảng: payment_orders
+-- Cột kết quả (đúng thứ tự): order_id, channel, status, gross_amount
+-- Điều kiện:
+--   - channel là 'web' hoặc 'qr_pos'.
+--   - status khác 'refunded'. Đơn chưa có trạng thái (status IS NULL) trên hai
+--     kênh này PHẢI được giữ lại.
+-- Sắp xếp: order_id tăng dần.
 -- ============================================================================
 
 
 -- ============================================================================
 -- Bài 3 (Lan truyền NULL trong số học & Logical Order giữa WHERE và ORDER BY):
--- Với mọi đơn hàng có doanh thu trước phí từ 1,500,000 VND trở lên, hãy lấy:
+-- Tình huống: Báo cáo các đơn giá trị lớn và mỗi đơn được giảm giá bao nhiêu phần trăm.
+-- Bảng: payment_orders
+-- Cột kết quả (đúng thứ tự):
 --   - order_id
 --   - gross_amount
---   - discount_amount
+--   - discount_amount (giữ nguyên giá trị gốc, kể cả NULL)
 --   - net_before_fee = gross_amount - COALESCE(discount_amount, 0)
---   - discount_pct   = tỷ lệ phần trăm giảm giá trên gross_amount (ví dụ 12.5)
--- Yêu cầu viết chuẩn SQL khả chuyển (chạy được trên PostgreSQL, không gọi alias
--- trong WHERE). Sắp xếp theo net_before_fee giảm dần, rồi order_id tăng dần.
+--   - discount_pct = phần trăm giảm giá trên gross_amount, giữ phần thập phân
+--     (ví dụ 12.5 nghĩa là 12.5%; đơn không có giảm giá thì là 0)
+-- Điều kiện: net_before_fee từ 1,500,000 trở lên.
+-- Sắp xếp: net_before_fee giảm dần, rồi order_id tăng dần.
+-- Lưu ý: viết SQL chuẩn chạy được cả trên PostgreSQL, tức là không dùng alias của
+-- SELECT bên trong WHERE.
 -- ============================================================================
 
 
 -- ============================================================================
 -- Bài 4 (Bẫy Integer Division & thứ tự nhánh / ELSE trong CASE WHEN):
--- Với các đơn hàng thuộc merchant_id IN (10, 30, 50), hãy lấy:
+-- Tình huống: Tính phí cổng thanh toán và phân hạng đơn cho ba merchant 10, 30 và 50.
+-- Bảng: payment_orders
+-- Cột kết quả (đúng thứ tự):
 --   - order_id, merchant_id, gross_amount
---   - fee_pct     = tỷ lệ phần trăm phí cổng thanh toán (biết 100 bps = 1.0%)
---   - gateway_fee = số tiền phí thu được = (gross_amount * fee_bps) / 10000.0
---   - deal_tier   = phân bậc theo gross_amount:
---       + từ 3,000,000 trở lên:           'enterprise'
+--   - fee_pct = phí tính theo phần trăm, giữ phần thập phân (100 bps = 1.0%,
+--     ví dụ fee_bps 150 thành 1.5)
+--   - gateway_fee = số tiền phí = gross_amount * fee_bps / 10000, giữ phần thập phân
+--   - deal_tier = hạng đơn theo gross_amount:
+--       + từ 3,000,000 trở lên: 'enterprise'
 --       + từ 1,000,000 đến dưới 3,000,000: 'growth'
---       + dưới 1,000,000:                 'starter'
--- Sắp xếp theo order_id tăng dần.
+--       + dưới 1,000,000: 'starter'
+-- Điều kiện: merchant_id là 10, 30 hoặc 50.
+-- Sắp xếp: order_id tăng dần.
 -- ============================================================================
 
 
 -- ============================================================================
 -- Bài 5 (Bẫy biên thời gian TIMESTAMP và ký tự đại diện _ trong LIKE):
--- Lấy order_id, promo_code, gross_amount, created_at của các đơn hàng thoả
--- ĐỒNG THỜI hai điều kiện:
---   1) Phát sinh trong hai ngày 2026-10-01 và 2026-10-02 (từ 00:00:00 ngày
---      2026-10-01 đến hết ngày 2026-10-02, KHÔNG lấy sang 00:00:00 ngày 03/10).
---   2) Có promo_code bắt đầu bằng đúng tiền tố 'VIP_' (chữ VIP kèm dấu gạch
---      dưới thật '_', không lấy mã như 'VIPX2026').
--- Sắp xếp theo order_id tăng dần.
+-- Tình huống: Kiểm tra các đơn dùng mã khuyến mãi VIP trong hai ngày đầu chiến dịch.
+-- Bảng: payment_orders
+-- Cột kết quả (đúng thứ tự): order_id, promo_code, gross_amount, created_at
+-- Điều kiện (thoả ĐỒNG THỜI cả hai):
+--   1) created_at thuộc ngày 2026-10-01 hoặc 2026-10-02: từ 00:00:00 ngày 01/10
+--      đến hết ngày 02/10, KHÔNG lấy đơn lúc 00:00:00 ngày 03/10.
+--   2) promo_code bắt đầu bằng đúng tiền tố 'VIP_' (có dấu gạch dưới thật), không
+--      lấy mã như 'VIPX2026'.
+-- Sắp xếp: order_id tăng dần.
 -- ============================================================================
 
 
 -- ============================================================================
 -- Bài 6 (Debug câu query báo cáo KPI bị hỏng):
--- Ban kiểm soát nội bộ cần danh sách các đơn phát sinh trong hai ngày
--- 2026-10-02 và 2026-10-03, KHÔNG bị huỷ (status khác 'cancelled', giữ cả đơn
--- có status IS NULL), có doanh thu ròng net_amount > 0, kèm cột review_flag:
---   - 'manual_check' nếu status IS NULL hoặc net_amount >= 3,000,000
---   - 'normal' cho các trường hợp còn lại.
--- Sắp xếp theo net_amount giảm dần, nếu bằng nhau thì order_id tăng dần.
---
--- Một câu query nháp đang mắc nhiều lỗi logic và cú pháp chuẩn SQL như sau:
+-- Tình huống: Ban kiểm soát nội bộ cần danh sách đơn để rà soát. Một câu query
+-- nháp đã có sẵn nhưng cho kết quả sai. Hãy viết lại cho đúng yêu cầu dưới đây.
+-- Bảng: payment_orders
+-- Cột kết quả (đúng thứ tự):
+--   - order_id, status
+--   - net_amount = gross_amount - COALESCE(discount_amount, 0)
+--   - review_flag:
+--       + 'manual_check' nếu status IS NULL hoặc net_amount từ 3,000,000 trở lên
+--       + 'normal' cho các trường hợp còn lại
+-- Điều kiện:
+--   - created_at thuộc ngày 2026-10-02 hoặc 2026-10-03 (cả ngày).
+--   - Đơn không bị huỷ: status khác 'cancelled', giữ cả đơn có status IS NULL.
+--   - net_amount > 0.
+-- Sắp xếp: net_amount giảm dần; nếu bằng nhau thì order_id tăng dần.
+-- Câu query nháp: đang mắc nhiều lỗi logic và lỗi chuẩn SQL, xem bên dưới.
 --
 -- SELECT order_id,
 --        status,
@@ -135,5 +170,5 @@ INSERT INTO payment_orders (
 --   AND net_amount > 0
 -- ORDER BY net_amount DESC;
 --
--- Hãy viết lại câu query hoàn chỉnh đã sửa sạch toàn bộ các lỗi trên.
+-- Hãy viết lại câu query hoàn chỉnh, sửa hết các lỗi trên.
 -- ============================================================================

@@ -93,8 +93,19 @@ export interface LabSolution {
   codeOnly: string
 }
 
+export interface LabTableDoc {
+  name: string
+  /** What one row of the table represents. */
+  description: string
+  /** Column name to its meaning, from trailing comments in CREATE TABLE. */
+  columns: Record<string, string>
+}
+
 export interface LessonLab {
   ext: string
+  /** The lab's business context ("Bối cảnh"), empty when the exercise file has none. */
+  intro?: string
+  tableDocs?: LabTableDoc[]
   exercisePath: string
   solutionPath: string | null
   exerciseCode: string

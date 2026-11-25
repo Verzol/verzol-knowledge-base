@@ -41,6 +41,18 @@ For the rules on notes, read [CONVENTIONS.md](CONVENTIONS.md). For the learning 
 
 ## Entries
 
+### 2026-11-25: Lab tasks say what data, which table and what result
+
+- **Changed:**
+  - Rewrote the task briefs in the three SQL labs (`sql-for-analytics/01`, `sql-fundamentals/01` and `/02`). Each file now has a `Bối cảnh` paragraph, a `-- Bảng <name>:` line before every `CREATE TABLE` and a meaning comment on every column (units, allowed values, what `NULL` means). Each task uses labelled lines: `Tình huống`, `Bảng`, `Cột kết quả (đúng thứ tự)` with the formula of every computed column, `Điều kiện`, `Sắp xếp`, `Giới hạn`. Fundamentals tasks used to omit the output column names and the sort order that the grader checks. Data and solutions are unchanged.
+  - [build_site_data.py](scripts/build_site_data.py) `parse_lab_docs` reads the context and the table and column comments into `intro` and `tableDocs`.
+  - Web lab: the brief shows the labelled lines as rows, table names as buttons that open the new "Dữ liệu" tab ([LabDataPanel.tsx](web/src/components/LabDataPanel.tsx): context, every column with its meaning and type, and all rows on demand), and a "Kết quả đúng: N dòng, M cột (...)" line computed from the solution (`expectedShape` in `sqlGrader.ts`). The starter query opens on the task's table instead of the first table in the lab.
+  - The lab tab scrolls as one column, so a long brief no longer squeezes the results away on short screens. Buddy is hidden in the studio below `lg`, where it covered the Run button. Code font ligatures are off, so `>=` and `<>` show as typed.
+  - [kb-lesson-author](.agents/roles/kb-lesson-author.md) now requires this exercise format for SQL labs (synced).
+- **Why:** the owner said the exercises did not say what the data was or which table to use, so nobody could start them.
+- **Verified:** each lab executed in Python `sqlite3`: table data identical to HEAD, solutions return the same row counts as before (4, 5, 5, 7, 2, 5 / 6, 1, 1, 3, 2, 4 / 1, 4, 3, 3, 3, 1). `tsc -b`, `npm run build`, `validate.py` (0 errors, 0 warnings). Chrome at a 904px-wide window: tasks 1, 5, 6 of the analytics lab, task 3 of aggregation, the Dữ liệu tab and the table button.
+- **Open:** lesson pages still describe the lab only as file links; consider a short "Dữ liệu của Lab" section in each `lesson.md`.
+
 ### 2026-11-25: Readable SQL lab brief and editor
 
 - **Changed:**

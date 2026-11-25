@@ -436,3 +436,12 @@ button:hover .vk-icon {
 .dark .vk-task-code { color: #bfdbfe; background: rgba(147, 197, 253, 0.12); }
 .vk-task-kw { color: #9d174d; }
 .dark .vk-task-kw { color: #f9a8d4; }
+
+.vk-task-table {
+  font-weight: 700;
+  border: 1px solid rgba(30, 77, 183, 0.35);
+}
+.vk-task-table:hover { background: rgba(30, 77, 183, 0.16); }
+
+/* Show SQL operators as typed (>=, <>, !=). Font ligatures turned them into symbols learners do not type. */
+code, pre, .cm-editor, .vk-task-code { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
