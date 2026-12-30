@@ -1,0 +1,93 @@
+lesson: 02-elicitation-stakeholders
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Tại VZ Wallet, đội CSKH có hai nhân viên muốn chia sẻ việc một quy trình kiểm tra giao dịch gian lận hiện có lỗ hổng nội bộ, nhưng họ ngại nói thẳng trước trưởng phòng và Marketing. Kỹ thuật elicitation nào phù hợp nhất ở bước đầu?"
+    options:
+      a: "Workshop chung có mặt CSKH, trưởng phòng, Marketing và PO để minh bạch ngay từ đầu."
+      b: "Interview 1-1 riêng với từng nhân viên trong không gian bảo mật để khai thác thông tin thật."
+      c: "Gửi survey ẩn danh tới toàn bộ khách hàng sử dụng ví điện tử."
+      d: "Chờ tới buổi Sprint Review để stakeholder tự góp ý trên sản phẩm."
+    answer: b
+    explanation: "Interview 1-1 phù hợp nhất cho chủ đề nhạy cảm và khi cần tạo an toàn tâm lý để SME chia sẻ sự thật. Workshop đông người (a) dễ khiến người nắm sự thật né tránh hoặc bị cấp trên lấn át; survey khách hàng (c) không biết được lỗ hổng quy trình nội bộ; chờ tới Sprint Review (d) là quá muộn vì đã tốn công làm sản phẩm."
+    difficulty: easy
+    tags: [elicitation, interview, workshop]
+
+  - id: q2
+    type: single_choice
+    prompt: "Trong buổi lấy yêu cầu, hỏi thẳng 'Anh/chị muốn tính năng gì?' thường thu được solution (ví dụ 'thêm nút Quét QR màu cam') thay vì need. Cách hỏi tiếp nào giúp đào ra nhu cầu gốc hiệu quả nhất?"
+    options:
+      a: "Hỏi 'Vậy nút đó kích thước bao nhiêu pixel và đặt bên trái hay bên phải?'"
+      b: "Hỏi 'Anh/chị có đồng ý đổi nút đó sang tính năng chạm NFC không?'"
+      c: "Ghi nguyên câu stakeholder nói thành stakeholder requirement để khỏi hiểu sai ý họ."
+      d: "Hỏi mở về tình huống, tần suất và hệ quả hiện tại, ví dụ 'Khi thanh toán trước mặt người nhận, bước nào đang làm khách chậm hoặc hay nhầm nhất?'"
+    answer: d
+    explanation: "Stakeholder thường neo vào giải pháp quen thuộc và nhầm triệu chứng với nguyên nhân; câu hỏi mở gắn với tình huống và hậu quả thực tế giúp lột từ solution về need (thực hành open-ended questions / 5 Whys). Phương án a càng đào sâu vào chi tiết giải pháp; b là câu hỏi dẫn dắt (leading question); c giữ nguyên giải pháp đội lốt nhu cầu khiến team mất cơ hội tìm cách tốt hơn."
+    difficulty: medium
+    tags: [elicitation, open-ended-questions, requirements]
+
+  - id: q3
+    type: single_choice
+    prompt: "Risk yêu cầu thêm bước OTP và Marketing yêu cầu bỏ bước đó, cả hai đều muốn đổi Product Backlog ngay. Theo Scrum Guide 2020, phát biểu nào đúng?"
+    options:
+      a: "Bất kỳ ai muốn thay đổi Product Backlog đều phải cố gắng thuyết phục Product Owner, và PO là một người duy nhất (không phải ủy ban) có quyết định được cả tổ chức tôn trọng."
+      b: "Risk và Marketing lập một ủy ban hai người cùng làm đồng Product Owner để tự sắp xếp backlog."
+      c: "Scrum Master có quyền bỏ phiếu quyết định giữa Risk và Marketing khi hai bên bất đồng."
+      d: "Marketing và Risk có thể tự chèn yêu cầu trực tiếp vào Sprint đang chạy miễn là báo với Developers."
+    answer: a
+    explanation: "Scrum Guide 2020 nêu rõ Product Owner là một người (không phải ủy ban), ai muốn thay đổi Product Backlog đều phải thông qua việc đề xuất, cố gắng thuyết phục PO ('trying to convince'), và cả tổ chức phải tôn trọng quyết định của PO (thể hiện qua Product Backlog và Increment ở Sprint Review). Lưu ý: PO vẫn phải hoạt động trong ràng buộc pháp lý/Compliance của tổ chức khi chọn phương án. b sai vì PO không phải ủy ban; c sai vì Scrum Master không quyết định thay PO về giá trị/backlog; d sai vì không ai được chèn việc vòng qua PO vào Product Backlog."
+    difficulty: medium
+    tags: [scrum, product-owner, stakeholder-management]
+
+  - id: q4
+    type: single_choice
+    prompt: "Trong bảng RACI cho dòng 'Chọn phương án sản phẩm xác thực giao dịch trong khung tuân thủ', cả Risk và PO đều được ghi chữ A. Hậu quả chính là gì và sửa thế nào cho đúng?"
+    options:
+      a: "Không có vấn đề gì; hai chữ A giúp quyết định kỹ lưỡng hơn."
+      b: "Tốt hơn nên xóa hẳn chữ A và chuyển tất cả thành R cho nhanh."
+      c: "Hai chữ A làm mất trách nhiệm cuối khi bất đồng; cần tách thành hai dòng riêng để Risk giữ A cho ngưỡng tuân thủ tối thiểu và PO giữ A cho lựa chọn phương án sản phẩm trong ngưỡng đó."
+      d: "Chỉ nên giữ BA là A duy nhất vì BA là người viết Decision Brief."
+    answer: c
+    explanation: "Quy tắc cốt lõi của RACI matrix là mỗi dòng có đúng một A (Accountable). Hai A nghĩa là không ai thật sự chịu trách nhiệm cuối và dễ bế tắc khi xung đột. Tách dòng theo đúng thẩm quyền giải quyết triệt để: Risk là A cho ràng buộc rủi ro/tuân thủ, PO là A cho quyết định sản phẩm trong vùng hợp lệ. a sai vì vi phạm quy tắc 1 A; b sai vì không có A sẽ mất người phê duyệt; d sai vì BA là người phân tích/soạn đề xuất (R), không giữ quyền A thay Risk hay PO."
+    difficulty: medium
+    tags: [raci, stakeholder-management, accountability]
+
+  - id: q5
+    type: multi_choice
+    prompt: "Những dấu hiệu nào sau đây cho thấy elicitation CHƯA đủ để bắt đầu viết đặc tả chi tiết (No-Go) cho tính năng chuyển tiền bằng QR? (chọn tất cả đáp án đúng)"
+    options:
+      a: "CSKH cần tra log giao dịch lỗi 24 giờ gần nhất nhưng Operations ghi log chi tiết chỉ giữ 1 giờ, và mâu thuẫn chưa được giải quyết."
+      b: "Có một câu hỏi nhỏ về màu sắc icon thông báo chưa chốt, gắn tên Designer trả lời vào thứ Sáu và không ảnh hưởng luồng xử lý tiền."
+      c: "Hạn mức chuyển QR/ngày vẫn ghi 'TBD - chắc giống P2P, sẽ hỏi Risk sau' và chưa có xác nhận API từ vendor."
+      d: "Sponsor, PO, Risk, Marketing và CSKH đều đã xác nhận xong phạm vi bản đầu và quy tắc đối soát cuối ngày."
+    answer: [a, c]
+    explanation: "Phương án a là mâu thuẫn trực tiếp ảnh hưởng năng lực tra soát và lưu vết; phương án c chứa câu hỏi mở (TBD) ngay ở ràng buộc lõi (hạn mức) và tích hợp vendor chưa được kiểm chứng (thiếu Confirm Elicitation Results). Phương án b là ẩn số nhỏ đã cô lập, có người phụ trách và không chặn thiết kế lõi; phương án d là dấu hiệu sẵn sàng (Go)."
+    difficulty: hard
+    tags: [elicitation-readiness, exit-criteria, requirements]
+
+  - id: q6
+    type: true_false
+    prompt: "Trong một workshop về QR transfer, đại diện Risk và Marketing đồng thuận bằng lời là 'sẽ bỏ OTP cho giao dịch nhỏ'. BA có thể đưa yêu cầu này vào sprint làm luôn mà không cần kiểm tra lại văn bản chính sách hay ghi nhận xác nhận từ đúng người có thẩm quyền."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Theo BABOK Guide (task Confirm Elicitation Results) và thực hành ngành, thông tin thu thập từ họp cần được kiểm tra độ chính xác, tính nhất quán với chính sách/quy định hiện hành và ghi nhận sự hiểu chung trước khi dùng làm đầu vào thiết kế hoặc triển khai. Hơn nữa, thay đổi vào Product Backlog cần quyết định rõ từ PO (trong khung tuân thủ của Risk/Sponsor), không chỉ là đồng thuận miệng giữa hai phòng ban."
+    difficulty: easy
+    tags: [babok, confirm-results, compliance]
+
+  - id: q7
+    type: short_answer
+    prompt: "Trong bảng RACI matrix, mỗi việc hoặc quyết định chỉ được có đúng bao nhiêu vai trò A (Accountable)? (chỉ ghi con số hoặc một từ)"
+    answer: ["1", "một", "mot"]
+    explanation: "Theo nguyên tắc kiểm tra RACI matrix, mỗi dòng có đúng một A (Accountable). Hai A nghĩa là không ai thật sự chịu trách nhiệm cuối khi xảy ra bất đồng hoặc sự cố; không có A nghĩa là thiếu người có thẩm quyền phê duyệt."
+    difficulty: easy
+    tags: [raci, accountability]
+
+  - id: q8
+    type: short_answer
+    prompt: "Trong vùng kiến thức Elicitation and Collaboration của IIBA BABOK Guide, tên tiếng Anh của task dùng để kiểm tra độ chính xác, tính nhất quán của thông tin vừa thu thập và đảm bảo các stakeholder có hiểu biết chung là gì?"
+    answer: ["Confirm Elicitation Results", "confirm elicitation results"]
+    explanation: "Năm task công khai của vùng kiến thức Elicitation and Collaboration trong BABOK Guide là: Prepare for Elicitation, Conduct Elicitation, Confirm Elicitation Results, Communicate Business Analysis Information, và Manage Stakeholder Collaboration. Confirm Elicitation Results là bước hay bị bỏ sót nhất khi BA vội viết đặc tả ngay sau cuộc họp."
+    difficulty: medium
+    tags: [babok, elicitation, confirm-results]

@@ -1,0 +1,93 @@
+lesson: 05-backlog-prioritization
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Vì sao chia story theo tầng kỹ thuật (horizontal slicing: Sprint 1 làm DB, Sprint 2 làm API, Sprint 3 làm UI) thường làm chậm việc ra giá trị?"
+    options:
+      a: "Vì SQL và API khó ước lượng hơn màn hình giao diện"
+      b: "Vì người dùng không nhận được luồng nào dùng được cho tới khi xong tầng cuối, và lỗi tích hợp chỉ lộ ra rất muộn"
+      c: "Vì Scrum Guide 2020 cấm team tạo các task kỹ thuật về cơ sở dữ liệu"
+      d: "Vì vertical slicing không cần thiết kế cơ sở dữ liệu hay kiểm thử"
+    answer: b
+    explanation: "Horizontal slicing tạo ra từng mảnh kỹ thuật rời rạc không chạy được end-to-end, nên chỉ có giá trị và phản hồi thật sau khi tích hợp ở sprint cuối. a sai vì vấn đề cốt lõi không phải độ khó ước lượng từng tầng; c sai vì Scrum Guide không cấm task kỹ thuật; d sai vì vertical slicing vẫn đi xuyên qua DB, API và UI trong mỗi lát mỏng."
+    difficulty: easy
+    tags: [vertical-slicing, horizontal-slicing, backlog]
+
+  - id: q2
+    type: single_choice
+    prompt: "Theo hướng dẫn MoSCoW (DSDM) của Agile Business Consortium, nhóm Must Have nên chiếm tối đa khoảng bao nhiêu phần trăm tổng effort của một release?"
+    options:
+      a: "100%, vì mọi yêu cầu đã đưa vào kế hoạch đều cần cam kết chắc chắn"
+      b: "80%, để chừa 20% cho lỗi phát sinh sau khi ra mắt"
+      c: "60%, để giữ khoảng 20% effort ở nhóm Could Have làm vùng đệm dự phòng (contingency)"
+      d: "30%, vì phần lớn ngân sách nên dành cho các ý tưởng sáng tạo"
+    answer: c
+    explanation: "DSDM khuyến nghị tổng effort của Must Have không vượt khoảng 60% và dành khoảng 20% cho Could Have làm contingency buffer (phần còn lại khoảng 20% cho Should Have). b (80%) dễ dẫn tới lạm phát Must khi gặp rủi ro; a (100%) làm mất hoàn toàn tính linh hoạt trước deadline; d (30%) không dựa trên hướng dẫn DSDM."
+    difficulty: medium
+    tags: [moscow, prioritization, dsdm]
+
+  - id: q3
+    type: single_choice
+    prompt: "Một ý tưởng có Reach = 20,000, Impact = 1, Confidence = 100%, Effort = 1 (từ phỏng đoán lạc quan). Sau khi kiểm tra log thật, Reach = 5,000 và Confidence = 50% (giữ nguyên Impact và Effort). Điểm RICE ban đầu đã bị thổi phồng gấp bao nhiêu lần?"
+    options:
+      a: "2 lần"
+      b: "4 lần"
+      c: "6 lần"
+      d: "8 lần"
+    answer: d
+    explanation: "Điểm ban đầu = (20,000 * 1 * 1.0) / 1 = 20,000. Điểm thật = (5,000 * 1 * 0.5) / 1 = 2,500. Tỷ lệ = 20,000 / 2,500 = 8 lần (gấp 4 lần từ Reach nhân với gấp 2 lần từ Confidence). b (4 lần) là bẫy phổ biến khi chỉ tính sai lệch của Reach mà quên mất Confidence cũng nằm trên tử số theo phép nhân."
+    difficulty: hard
+    tags: [rice, prioritization, estimation]
+
+  - id: q4
+    type: single_choice
+    prompt: "Giữa sprint, thị trường thay đổi hoàn toàn khiến Sprint Goal không còn giá trị nữa. Theo Scrum Guide 2020, ai có quyền hủy sprint?"
+    options:
+      a: "Chỉ Product Owner"
+      b: "Scrum Master hoặc Product Owner"
+      c: "Ban điều hành (stakeholders) thông qua biểu quyết"
+      d: "Developers khi nhận thấy phạm vi bị thay đổi"
+    answer: a
+    explanation: "Scrum Guide 2020 quy định rõ: sprint chỉ bị hủy nếu Sprint Goal trở nên lỗi thời (obsolete), và chỉ duy nhất Product Owner có thẩm quyền hủy sprint. b, c và d đều sai vì không giao quyền hủy sprint cho Scrum Master, stakeholder hay Developers."
+    difficulty: medium
+    tags: [scrum, change-request, product-owner]
+
+  - id: q5
+    type: multi_choice
+    prompt: "Theo bài viết của Intercom về RICE, những lý do nào hợp lệ để team ưu tiên làm một hạng mục có điểm RICE thấp trước hạng mục có điểm cao? (Chọn tất cả đáp án đúng)"
+    options:
+      a: "Hạng mục đó là dependency bắt buộc cho một dự án quan trọng khác"
+      b: "Người đề xuất hạng mục đó là cấp trên và yêu cầu đẩy lên đầu danh sách"
+      c: "Hạng mục đó là 'table stakes' (điều kiện tối thiểu để bán hoặc đáp ứng khách hàng/tuân thủ)"
+      d: "Effort của hạng mục đó chưa được team ước lượng xong"
+    answer: [a, c]
+    explanation: "Intercom nêu rõ điểm RICE không phải luật cứng: làm ngoài thứ tự điểm số là hợp lý khi một dự án là dependency cho dự án khác (a) hoặc là table stakes (c). b sai vì RICE được tạo ra để giảm quyết định theo cảm tính hoặc quyền lực; d sai vì thiếu Effort thì phải ước lượng lại chứ không phải lý do tự động đẩy lên trước."
+    difficulty: medium
+    tags: [rice, prioritization, dependencies]
+
+  - id: q6
+    type: true_false
+    prompt: "Đúng hay sai: Trong User Story Mapping, trục ngang (backbone) được sắp xếp theo thứ tự ưu tiên từ trái sang phải (mục quan trọng nhất ở ngoài cùng bên trái)."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Theo Jeff Patton, trục ngang (backbone) sắp xếp theo trình tự kể chuyện về hành trình người dùng (narrative flow), không phải theo độ ưu tiên. Chính trục dọc (các story chi tiết/ribs nằm dưới mỗi task) mới là nơi xếp ưu tiên từ trên xuống dưới."
+    difficulty: easy
+    tags: [user-story-mapping, backlog]
+
+  - id: q7
+    type: short_answer
+    prompt: "Tính điểm RICE (chỉ ghi con số nguyên) cho hạng mục có: Reach = 1000 user/quý, Impact = 2 (High), Confidence = 80%, Effort = 2 person-months."
+    answer: ["800", "800.0"]
+    explanation: "Áp dụng công thức (Reach * Impact * Confidence) / Effort = (1000 * 2 * 0.8) / 2 = 1600 / 2 = 800. Lưu ý đổi Confidence từ 80% sang 0.8 trước khi nhân; nếu quên chia Effort (2) sẽ ra nhầm 1600."
+    difficulty: medium
+    tags: [rice, calculation]
+
+  - id: q8
+    type: short_answer
+    prompt: "Theo Scrum Guide 2020, rào chắn bắt buộc nào KHÔNG được phép bị làm nguy hại khi thương lượng lại scope của Sprint Backlog giữa sprint? (Ghi thuật ngữ tiếng Anh hoặc tiếng Việt)"
+    answer: ["Sprint Goal", "sprint goal", "mục tiêu sprint", "Mục tiêu Sprint"]
+    explanation: "Scrum Guide 2020 ghi rõ: phạm vi có thể được làm rõ và thương lượng lại với Product Owner khi học thêm thông tin mới, nhưng không thay đổi nào được làm nguy hại đến Sprint Goal (mục tiêu sprint). Nhiều người nhầm là Product Backlog hay velocity, nhưng rào chắn cứng bảo vệ sự tập trung của sprint là Sprint Goal."
+    difficulty: easy
+    tags: [scrum, change-request, sprint-goal]

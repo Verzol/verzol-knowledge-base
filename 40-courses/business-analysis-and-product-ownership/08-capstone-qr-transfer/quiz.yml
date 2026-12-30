@@ -1,0 +1,102 @@
+lesson: 08-capstone-qr-transfer
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Khi nhận đúng một câu yêu cầu 'Cho phép chuyển tiền bằng QR', nhóm artifact nào tạo thành Minimum Viable Ready Gate bắt buộc phải xong trước khi dev bắt đầu code luồng chính?"
+    options:
+      a: "Framing/Scope + Phân loại requirement & Decision Owners + Flow/State model (gồm PENDING_UNKNOWN) + Vertical-sliced story/Gherkin + OpenAPI & quy tắc đối soát"
+      b: "Chỉ cần Figma giao diện các màn hình và một Jira epic ghi tên tính năng"
+      c: "Phải viết xong kế hoạch marketing sau launch 30 ngày và tài liệu khung QR lễ hội trước"
+      d: "Chỉ cần bảng điểm RICE của các tính năng mong muốn, còn state lỗi để dev tự xử lý khi gặp bug"
+    answer: a
+    explanation: "Đáp án a gom đủ chuỗi phụ thuộc tối thiểu giúp dev không đoán sai phạm vi, không tranh cãi quyền quyết định, xử lý đúng timeout/PENDING_UNKNOWN và khớp API contract. b thiếu luồng lỗi, dữ liệu và owner; c đặt hạng mục không chặn build lên trước; d khiến mỗi dev tự quyết trạng thái lỗi, rất dễ gây trừ tiền đôi."
+    difficulty: medium
+    tags: [capstone, discovery, requirements, dev-ready-gate]
+
+  - id: q2
+    type: single_choice
+    prompt: "Trong VZ Wallet, Marketing muốn giảm bước để tăng conversion còn Risk yêu cầu giữ xác thực OTP step-up cho giao dịch QR vượt ngưỡng. Cách xử lý đúng vai trò của BA/PO là gì?"
+    options:
+      a: "PO tự quyết định bỏ OTP luôn trong sprint để kịp mục tiêu conversion của quý"
+      b: "Tách rõ quyền A thuộc Risk/Compliance, tổng hợp dữ liệu rơi funnel, mức rủi ro gian lận và phương án bảo mật tương đương để đúng người có thẩm quyền chốt"
+      c: "Chuyển câu hỏi sang Tech Lead tự chọn giữa bỏ OTP hay giữ OTP"
+      d: "Giữ cả hai yêu cầu bằng cách code ngẫu nhiên 50% user có OTP, 50% không có OTP mà không hỏi Risk"
+    answer: b
+    explanation: "OTP step-up là ràng buộc Compliance/Risk, không phải lựa chọn UX đơn thuần nên PO không được tự bỏ (a sai). BA làm rõ dữ liệu hai phía và đưa phương án thay thế tương đương lên đúng người giữ quyền A (b đúng). Tech Lead không phải owner khẩu vị rủi ro (c sai); tự chạy A/B test bỏ bảo mật không xin phép vi phạm kiểm soát nội bộ (d sai)."
+    difficulty: medium
+    tags: [stakeholder, raci, compliance, otp]
+
+  - id: q3
+    type: single_choice
+    prompt: "Theo tài liệu Stripe Idempotent Requests (API v1), điều gì xảy ra nếu client gửi lại cùng một Idempotency-Key trong vòng 24 giờ nhưng với tham số số tiền khác với lần gửi gốc?"
+    options:
+      a: "Hệ thống tự động ghi đè số tiền mới và trừ thêm phần chênh lệch"
+      b: "Hệ thống trả về thành công giả mà không kiểm tra tham số"
+      c: "Hệ thống trả lỗi từ chối để phát hiện bug tái sử dụng nhầm khóa, không thực thi lệnh mới bị sửa"
+      d: "Hệ thống tự động xóa khóa cũ ngay lập tức và tạo một giao dịch hoàn toàn mới"
+    answer: c
+    explanation: "Stripe so sánh tham số của request retry với request gốc; nếu trùng khóa nhưng khác tham số, hệ thống trả lỗi để chặn bug client dùng lại khóa cho thao tác khác (c đúng). a và b dẫn tới sai lệch tiền nghiêm trọng; còn việc tự xóa khóa (d) chỉ xảy ra sau ít nhất 24 giờ (pruning), không phải khi lệch tham số."
+    difficulty: hard
+    tags: [idempotency, api, payments, edge-cases]
+
+  - id: q4
+    type: single_choice
+    prompt: "Deadline ra mắt cố định là 6.0 tuần, nhưng backlog ước tính 8.0 tuần. Hạng mục X (QR liên ngân hàng, 1.5 tuần) có điểm RICE 60,000 với Confidence 50% do phụ thuộc hợp đồng đối tác; hạng mục Y (Lưu/chia sẻ ảnh QR nội bộ, 0.5 tuần) có RICE 48,000 với Confidence 80%. Quyết định hợp lý nhất cho Release 1 là gì?"
+    options:
+      a: "Luôn chọn X trước Y vì quy tắc duy nhất là điểm RICE cao hơn thì phải làm trước"
+      b: "Cắt Idempotency (0.9 tuần) và đối soát EOD (0.6 tuần) để nhét vừa X vào 6.0 tuần"
+      c: "Đẩy cả X và Y sang năm sau rồi dồn toàn bộ 6.0 tuần cho tính năng khung QR lễ hội"
+      d: "Giữ lõi an toàn (Must <= 60%), giữ Y ở Should/Could nội bộ ít rủi ro và dời X sang Release 2 chờ chốt hợp đồng đối tác"
+    answer: d
+    explanation: "RICE là công cụ hỗ trợ xếp hạng, không thay thế phân tích rủi ro phụ thuộc dưới deadline cứng (a sai). Bỏ idempotency/đối soát để đổi 1.5 tuần khiến sản phẩm không đủ an toàn để ra mắt (b sai). d giữ đúng nguyên tắc cổng rủi ro + MoSCoW (60/20/20) của Agile Business Consortium. c đi ngược lại giá trị sản phẩm."
+    difficulty: hard
+    tags: [moscow, rice, scope-cut, prioritization]
+
+  - id: q5
+    type: multi_choice
+    prompt: "Khi phải cắt scope cho kịp ngày release ví điện tử, những hạng mục nào dưới đây TUYỆT ĐỐI KHÔNG được cắt (chọn tất cả đáp án đúng)?"
+    options:
+      a: "Idempotency-Key và xử lý trạng thái giao dịch treo PENDING_UNKNOWN"
+      b: "Tùy biến màu và khung lễ hội cho mã QR cá nhân"
+      c: "Audit log bất biến và quy trình đối soát cuối ngày (EOD reconciliation)"
+      d: "Runbook xử lý khiếu nại và đào tạo CSKH hiện tại trước go-live"
+    answer: [a, c, d]
+    explanation: "a bảo vệ khỏi trừ tiền đôi khi timeout; c đảm bảo toàn vẹn sổ cái và bằng chứng kiểm toán; d là transition requirement bắt buộc để ngày ra mắt không tê liệt vận hành. Tùy biến khung QR lễ hội (b) là hạng mục giá trị thấp, nên cắt hoặc loại bỏ đầu tiên."
+    difficulty: easy
+    tags: [scope-cut, compliance, transition-requirement, ledger-safety]
+
+  - id: q6
+    type: true_false
+    prompt: "Theo Scrum Guide 2020, 'Definition of Ready' là một cam kết chính thức bắt buộc của Product Backlog trước khi đội được phép đưa item vào Sprint Planning."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Scrum Guide 2020 chỉ quy định ba cam kết: Product Goal (cho Product Backlog), Sprint Goal (cho Sprint Backlog) và Definition of Done (cho Increment). Minimum Viable Ready Gate là working agreement do team tự thỏa thuận, không phải yêu cầu bắt buộc của Scrum Guide 2020."
+    difficulty: medium
+    tags: [scrum, definition-of-done, backlog]
+
+  - id: q7
+    type: short_answer
+    prompt: "Tên chuẩn của HTTP header (theo tài liệu Stripe) dùng để đảm bảo khi client retry sau lỗi mạng/timeout thì lệnh chuyển tiền không bị trừ tiền hai lần là gì?"
+    answer:
+      - "Idempotency-Key"
+      - "idempotency key"
+      - "idempotency_key"
+    explanation: "HTTP header chuẩn trong tài liệu Stripe là Idempotency-Key (khuyến nghị UUID v4, tối đa 255 ký tự, không chứa dữ liệu nhạy cảm). Trong khoảng thời gian giữ khóa (ít nhất 24 giờ ở Stripe API v1), gửi lại cùng khóa và cùng tham số sẽ trả về kết quả gốc thay vì thực hiện ghi nợ lần hai."
+    difficulty: easy
+    tags: [idempotency, api, openapi]
+
+  - id: q8
+    type: short_answer
+    prompt: "Trong state model của giao dịch ví điện tử, khi gọi hệ thống lõi hạch toán bị timeout và chưa rõ lệnh đã ghi sổ hay chưa, giao dịch phải được đặt ở trạng thái trung gian nào (thay vì gộp vào FAILED)?"
+    answer:
+      - "PENDING_UNKNOWN"
+      - "pending_unknown"
+      - "pending unknown"
+      - "unknown"
+      - "unknown/timeout"
+      - "timeout/unknown"
+    explanation: "Phải tách riêng trạng thái trung gian PENDING_UNKNOWN (hoặc unknown/timeout). Nếu gộp timeout vào FAILED và cho khách bấm chuyển lại bằng khóa mới, khách hàng có nguy cơ bị trừ tiền hai lần và làm lệch đối soát cuối ngày."
+    difficulty: medium
+    tags: [state-modeling, timeout, payments, reconciliation]

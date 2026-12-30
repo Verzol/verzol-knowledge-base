@@ -1,0 +1,103 @@
+lesson: 07-product-metrics-roadmap
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Vì sao 'tổng lượt tải app cộng dồn' được xem là vanity metric thay vì North Star Metric cho một ví điện tử?"
+    options:
+      a: "Vì con số này quá khó đo lường bằng công cụ analytics"
+      b: "Vì nó tăng theo quảng cáo hoặc thời gian nhưng không chứng minh người dùng thực sự nhận được giá trị hay quay lại giao dịch"
+      c: "Vì Amplitude quy định mọi chỉ số liên quan đến người dùng mới đều là vanity metric"
+      d: "Vì lượt tải app chỉ nên dùng làm guardrail metric"
+    answer: b
+    explanation: "Theo Amplitude North Star Playbook, North Star Metric phải thể hiện giá trị khách hàng nhận được và là leading indicator của tăng trưởng bền vững. Tổng lượt tải dễ đo (a sai) nhưng người dùng có thể tải rồi bỏ hoặc gỡ app. Amplitude không cấm chỉ số user mới: tỷ lệ user mới hoàn tất giao dịch đầu tiên vẫn là Input Metric nhóm Breadth tốt (c sai); lượt tải không phải hàng rào bảo vệ rủi ro nên d sai."
+    difficulty: easy
+    tags: [north-star-metric, vanity-metric]
+
+  - id: q2
+    type: single_choice
+    prompt: "Theo phân loại 'the game you're playing' của Amplitude, ví điện tử VZ Wallet thuộc nhóm nào và North Star Metric nào phù hợp nhất?"
+    options:
+      a: "Attention Game: tổng thời gian mở app trung bình mỗi ngày"
+      b: "Productivity Game: tổng số màn hình người dùng đã xem trong một phiên"
+      c: "Transaction Game: số người dùng hoàn tất ít nhất 1 giao dịch hợp lệ mỗi tuần (WTU)"
+      d: "Attention Game: số lượt click vào banner khuyến mãi trên trang chủ"
+    answer: c
+    explanation: "Ví điện tử thuộc Transaction Game, nơi người dùng muốn hoàn tất giao dịch nhanh, mượt và chính xác. WTU gắn với giao dịch hoàn tất thật phản ánh đúng giá trị cốt lõi. Ngược lại, ở lâu trong app (a) hay xem nhiều màn hình (b) có thể là dấu hiệu luồng rắc rối hoặc kẹt OTP, còn click banner (d) là vanity/engagement bề mặt."
+    difficulty: medium
+    tags: [north-star-metric, fintech]
+
+  - id: q3
+    type: multi_choice
+    prompt: "Theo Amplitude North Star Playbook, những yếu tố nào sau đây nằm trong 4 chiều (dimensions) thường dùng để phân rã Input Metrics?"
+    options:
+      a: "Breadth (độ rộng người dùng nhận giá trị)"
+      b: "Depth (độ sâu tương tác)"
+      c: "Total App Downloads (tổng lượt tải app)"
+      d: "Efficiency (hiệu quả hoàn tất mục tiêu)"
+    answer: [a, b, d]
+    explanation: "4 chiều phổ biến của Input Metrics trong Amplitude North Star Playbook là Breadth, Depth, Frequency và Efficiency. Total App Downloads (c) là một vanity metric thường gặp, không phải chiều phân rã Input Metrics."
+    difficulty: medium
+    tags: [north-star-metric, input-metrics]
+
+  - id: q4
+    type: single_choice
+    prompt: "Một tính năng chuyển tiền được giao đúng hạn và pass 100% acceptance criteria nhưng sau 4 tuần gần như không ai dùng. Roadmap theo outcome xử lý tình huống này khác roadmap theo output như thế nào?"
+    options:
+      a: "Coi đó là giả thuyết chưa được xác nhận, điều tra dữ liệu/người dùng để quyết định lặp lại, đổi hướng hoặc dừng đầu tư"
+      b: "Đóng hoàn toàn hạng mục và không nhắc lại vì team đã hoàn thành đủ AC"
+      c: "Bỏ qua việc kiểm tra dữ liệu và lập tức thêm thật nhiều tính năng phụ xung quanh để tăng độ hấp dẫn"
+      d: "Thay đổi acceptance criteria cũ để báo cáo tỷ lệ thành công cao hơn"
+    answer: a
+    explanation: "Roadmap theo outcome đo thành công bằng thay đổi hành vi người dùng, không chỉ bằng việc giao feature (output). Khi không ai dùng, team dùng dữ liệu để kiểm chứng nguyên nhân và quyết định iterate, pivot hoặc stop. Đóng luôn vì đủ AC (b) là tư duy output; chất thêm tính năng không kiểm chứng (c) dẫn tới success theater; sửa AC cho đẹp báo cáo (d) là gian lận số liệu."
+    difficulty: medium
+    tags: [roadmap, outcome, product-owner]
+
+  - id: q5
+    type: true_false
+    prompt: "Theo Scrum Guide 2020, mục đích của Sprint Review chỉ là kiểm tra xem Developers đã hoàn thành đủ story point và acceptance criteria của từng item hay chưa."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Scrum Guide 2020 nêu rõ mục đích của Sprint Review là kiểm tra outcome của Sprint, thảo luận tiến độ hướng tới Product Goal và xác định các thích nghi tiếp theo (kể cả điều chỉnh Product Backlog khi có cơ hội mới). Vì vậy phương án a sai."
+    difficulty: easy
+    tags: [scrum, sprint-review, outcome]
+
+  - id: q6
+    type: single_choice
+    prompt: "Một funnel chuyển tiền có 1.000 phiên gửi số tiền, 950 phiên vào màn OTP và 570 phiên thành công. Tách theo nhà mạng tại bước OTP: Nhà mạng A có 350 phiên vào OTP (105 thành công); Nhà mạng B có 600 phiên vào OTP (465 thành công). Kết luận nào đúng nhất?"
+    options:
+      a: "Bước nhập số tiền sang OTP là điểm rơi lớn nhất của đoạn này"
+      b: "Hai nhà mạng đang có tỷ lệ chuyển đổi tương đương nhau nên cần tắt OTP toàn bộ"
+      c: "Nhà mạng B gây ra phần lớn số phiên rơi ở bước OTP"
+      d: "Bước OTP rơi 40,0% (380 phiên), trong đó riêng Nhà mạng A (CVR 30,0%) gây ra 245 phiên rơi (64,5% tổng lượng rơi bước OTP)"
+    answer: d
+    explanation: "Kiểm tra số liệu: bước nhập tiền sang OTP rơi 50 phiên (5,0%); bước OTP sang thành công rơi 950 - 570 = 380 phiên (380/950 = 40,0%). Nhà mạng A đạt 105/350 = 30,0% và rơi 245 phiên (245/380 = 64,47%); Nhà mạng B đạt 465/600 = 77,5% và rơi 135 phiên. Do đó a, b, c đều sai."
+    difficulty: hard
+    tags: [funnel-analysis, segmentation, otp]
+
+  - id: q7
+    type: short_answer
+    prompt: "Thuật ngữ tiếng Anh chỉ loại chỉ số được đặt bên cạnh North Star Metric để bảo vệ sản phẩm khỏi tác dụng phụ ngoài ý muốn (như tăng gian lận hoặc tăng lỗi giao dịch khi team ép tăng tốc độ) là gì?"
+    answer:
+      - "guardrail metric"
+      - "guardrail metrics"
+      - "guardrail"
+      - "counter metric"
+      - "counter-metric"
+    explanation: "Guardrail metric (chỉ số hàng rào bảo vệ) giữ cho việc tối ưu chỉ số chính không làm suy giảm chất lượng, độ tin cậy hoặc an toàn (chống Goodhart's Law). Counter metric là thuật ngữ liên quan dùng để theo dõi sự đánh đổi giữa các luồng hoặc phân khúc."
+    difficulty: easy
+    tags: [product-metrics, guardrail-metric]
+
+  - id: q8
+    type: multi_choice
+    prompt: "Khi Marketing đề xuất tắt OTP cho mọi giao dịch dưới 2 triệu đồng vì funnel rơi mạnh ở bước OTP, những hành động nào sau đây là an toàn và cần làm trước?"
+    options:
+      a: "Kiểm tra tính đúng đắn của tracking event và log độ trễ gửi SMS theo từng nhà mạng"
+      b: "Tắt OTP trên production cho 100% giao dịch dưới 2 triệu trong 1 tuần để xem CVR có tăng không"
+      c: "Rà soát yêu cầu compliance, rủi ro chiếm đoạt tài khoản và xin ý kiến Legal/Risk"
+      d: "Tách dữ liệu drop-off theo OS, phiên bản app, người dùng mới/cũ và kiểm tra ma sát UX/timeout"
+    answer: [a, c, d]
+    explanation: "Nguyên tắc an toàn là kiểm tra dữ liệu tracking/log nhà mạng (a), phân tách segment và UX/timeout (d), đồng thời làm rõ compliance và khẩu vị rủi ro với Legal/Risk (c) trước khi động tới cơ chế bảo mật. Phương án b tắt OTP diện rộng trên production khi chưa rõ nguyên nhân gốc và chưa được duyệt có thể gây gian lận và vi phạm quy định."
+    difficulty: medium
+    tags: [compliance, otp, risk-management]

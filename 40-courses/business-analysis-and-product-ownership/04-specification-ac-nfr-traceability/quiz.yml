@@ -1,0 +1,98 @@
+lesson: 04-specification-ac-nfr-traceability
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Trong buổi refinement của VZ Wallet, một backlog item ghi: 'Tạo bảng transactions trong PostgreSQL và đánh index theo sender_id'. Theo bộ tiêu chí INVEST của Bill Wake, vấn đề lớn nhất của item này là gì?"
+    options:
+      a: "Không thể ước lượng (Estimable) vì chưa chọn được phiên bản PostgreSQL"
+      b: "Quá lớn (Small) nên chắc chắn không hoàn thành được trong một sprint"
+      c: "Thiếu giá trị rõ ràng cho người dùng hoặc stakeholder (Valuable) vì đây là công việc kỹ thuật, chưa thể hiện lát cắt giá trị"
+      d: "Không thể kiểm thử (Testable) vì bảng cơ sở dữ liệu không có giao diện"
+    answer: c
+    explanation: "Theo INVEST của Bill Wake, một user story cần mang lại giá trị rõ ràng (Valuable). Tạo bảng và đánh index là task kỹ thuật nên nằm bên dưới một story có giá trị thay vì đứng riêng như một story. b sai vì việc này thường khá nhỏ; a và d không phải lỗi chính (task kỹ thuật vẫn có thể ước lượng và kiểm thử được ở tầng DB)."
+    difficulty: easy
+    tags: [user-story, invest]
+
+  - id: q2
+    type: single_choice
+    prompt: "Một user story đạt đủ INVEST nhưng acceptance criteria chỉ ghi 'chuyển tiền nhanh, báo lỗi rõ ràng'. Điều gì nhiều khả năng xảy ra nhất ở Sprint Review và UAT?"
+    options:
+      a: "Dev, tester và PO hiểu khác nhau về 'nhanh' và 'rõ ràng', dẫn đến tranh cãi khi nghiệm thu và phải làm lại (rework)"
+      b: "Scrum Master phải hủy sprint ngay lập tức vì story vi phạm INVEST"
+      c: "Tester vẫn viết được đầy đủ kịch bản biên và timeout mà không cần trao đổi thêm"
+      d: "Hệ thống tự động đạt chuẩn UAT miễn là phần happy path chạy không lỗi"
+    answer: a
+    explanation: "AC mơ hồ làm mất tác dụng của phần Confirmation trong 3 Cs: dev tự đoán ngưỡng và thông báo lỗi, tester thiếu chuẩn để kiểm biên và timeout, nên khi lên Sprint Review hoặc UAT sẽ lộ ra lệch kỳ vọng và phải làm lại. b sai vì Scrum không bắt buộc hủy sprint vì lý do đó; c và d đi ngược lại thực tế kiểm thử."
+    difficulty: medium
+    tags: [acceptance-criteria, uat, sprint-review]
+
+  - id: q3
+    type: true_false
+    prompt: "Đúng hay sai: Chỉ cần viết toàn bộ acceptance criteria bằng cú pháp Given/When/Then (Gherkin) là team đã bảo đảm chọn đúng mục tiêu kinh doanh, giao diện thân thiện (UX) và hệ thống chịu tải tốt."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Gherkin rất tốt để mô tả hành vi, trường hợp biên và ngoại lệ dưới dạng ví dụ rõ ràng, nhưng không thể thay thế việc chọn đúng nhu cầu kinh doanh, đánh giá UX/bố cục giao diện hay thực hiện kiểm thử tải cấp hệ thống (load test). Chọn a sẽ khiến team kỳ vọng sai về công cụ."
+    difficulty: easy
+    tags: [gherkin, acceptance-criteria, non-functional-requirement]
+
+  - id: q4
+    type: single_choice
+    prompt: "Theo Scrum Guide 2020, nếu một Product Backlog item ở cuối sprint chưa đáp ứng Definition of Done thì team phải xử lý thế nào?"
+    options:
+      a: "Vẫn trình bày ở Sprint Review nhưng gắn nhãn 'đang hoàn thiện'"
+      b: "Phát hành trước cho nhóm nhỏ người dùng rồi sửa tiếp ở sprint kế tiếp"
+      c: "Chuyển phần chưa xong thành tài liệu NFR riêng để đội vận hành theo dõi"
+      d: "Không được phát hành và cũng không được trình bày ở Sprint Review; item quay lại Product Backlog để xem xét sau"
+    answer: d
+    explanation: "Scrum Guide 2020 quy định rõ: item không đạt Definition of Done thì không được phát hành và cũng không được trình bày ở Sprint Review, mà phải quay lại Product Backlog. a, b và c đều làm mờ sự minh bạch về trạng thái hoàn thành của Increment."
+    difficulty: medium
+    tags: [scrum, definition-of-done]
+
+  - id: q5
+    type: multi_choice
+    prompt: "Trong các cách làm dưới đây, đâu là những cách DỄ LÀM RƠI non-functional requirement (NFR) nhất trước khi go-live?"
+    options:
+      a: "Ghi toàn bộ NFR vào một file tài liệu riêng nhưng không gắn mã liên kết vào story, Definition of Done hay kế hoạch kiểm thử"
+      b: "Đưa chuẩn phân quyền và ghi log an toàn thành tiêu chí bắt buộc trong Definition of Done mà mọi Increment đều phải đạt"
+      c: "Viết NFR bằng tính từ mơ hồ như 'hệ thống phải nhanh và bảo mật' mà không có ngưỡng đo hay cách kiểm chứng"
+      d: "Đưa quy tắc khóa OTP sau 5 lần nhập sai thành acceptance criteria ngay trong story OTP và viết test kiểm chứng"
+    answer: [a, c]
+    explanation: "Tài liệu NFR bị tách rời không liên kết (a) sẽ không ai nhớ mở ra kiểm khi chạy sprint, còn câu NFR mơ hồ không có ngưỡng đo (c) khiến không thể viết bài test fail/pass. Ngược lại, b và d là các cơ chế bảo vệ hiệu quả giúp NFR được kiểm tra đều đặn."
+    difficulty: medium
+    tags: [non-functional-requirement, definition-of-done]
+
+  - id: q6
+    type: single_choice
+    prompt: "Trong VZ Wallet, yêu cầu 'Mọi API mới xử lý dữ liệu khách hàng phải kiểm tra token phân quyền, không ghi mật khẩu/OTP vào log kỹ thuật và pass bộ kiểm thử tự động' nên đặt ở đâu là hợp lý nhất?"
+    options:
+      a: "Chỉ ghi trong acceptance criteria của một story chuyển tiền P2P đầu tiên"
+      b: "Trong Definition of Done của sản phẩm để áp dụng cho mọi Increment"
+      c: "Trong tin nhắn chat gửi riêng cho Tech Lead đầu dự án"
+      d: "Trong bảng Examples của một Scenario Outline về tra cứu số điện thoại"
+    answer: b
+    explanation: "Đây là chuẩn chất lượng lặp lại trên mọi Increment có API mới, nên đặt ở Definition of Done là phù hợp nhất để tránh lặp lại và tránh sót ở các story sau. a chỉ bảo vệ được một story duy nhất; c dễ bị trôi và không minh bạch; d dùng sai mục đích bảng Examples trong Gherkin."
+    difficulty: medium
+    tags: [definition-of-done, non-functional-requirement]
+
+  - id: q7
+    type: multi_choice
+    prompt: "Khi bộ phận Risk gửi một change request đến muộn (giảm hạn mức chuyển nhanh không OTP từ 5 triệu xuống 2 triệu VND), một Requirements Traceability Matrix (RTM) được cập nhật đầy đủ trả lời ĐƯỢC những câu hỏi nào?"
+    options:
+      a: "Những story, acceptance criteria, API/màn hình và test case nào bị ảnh hưởng bởi quy tắc hạn mức này"
+      b: "Thay đổi này có tác động ngược tới business requirement hoặc stakeholder need nào không"
+      c: "Đội dev cần chính xác bao nhiêu giờ làm việc và ai trực đêm ngày go-live"
+      d: "Những tài liệu vận hành CSKH và kịch bản UAT nào cần cập nhật và chạy lại trước khi release"
+    answer: [a, b, d]
+    explanation: "RTM giúp truy vết xuôi (a, d) để tìm toàn bộ tài liệu, code, test và SOP bị ảnh hưởng, đồng thời truy vết ngược (b) để kiểm tác động lên mục tiêu ban đầu. c sai vì RTM chỉ thể hiện mối liên kết phụ thuộc, không tự ước lượng effort hay lập lịch trực."
+    difficulty: hard
+    tags: [traceability, change-request, impact-analysis]
+
+  - id: q8
+    type: short_answer
+    prompt: "Trong cú pháp Gherkin của Cucumber, từ khóa nào dùng để viết kịch bản mẫu có chứa biến <placeholder> và chạy lặp lại với nhiều bộ dữ liệu nằm trong bảng Examples?"
+    answer: ["Scenario Outline", "Scenario Template"]
+    explanation: "Theo tài liệu Gherkin Reference chính thức của Cucumber, Scenario Outline (tên đồng nghĩa: Scenario Template) cho phép chạy cùng một cấu trúc kịch bản nhiều lần với từng dòng dữ liệu trong bảng Examples."
+    difficulty: easy
+    tags: [gherkin, acceptance-criteria]

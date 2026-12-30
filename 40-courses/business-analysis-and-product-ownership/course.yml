@@ -17,3 +17,17 @@ estimated_hours: 36
 lessons:
   - id: 01-roles-requirement-types
     title: "Vai trò BA, PO, PM và các loại requirement"
+  - id: 02-elicitation-stakeholders
+    title: "Elicitation và quản lý stakeholder"
+  - id: 03-process-data-modeling
+    title: "Mô hình hóa quy trình và dữ liệu: BPMN, use case, sequence, state"
+  - id: 04-specification-ac-nfr-traceability
+    title: "Đặc tả: user story, acceptance criteria, NFR và traceability"
+  - id: 05-backlog-prioritization
+    title: "Backlog và ưu tiên: story map, slicing, MoSCoW, RICE và change request"
+  - id: 06-api-data-for-ba
+    title: "API và dữ liệu cho BA: OpenAPI, Postman, field mapping và kiểm tra bằng SQL"
+  - id: 07-product-metrics-roadmap
+    title: "Product metrics và roadmap: North Star, funnel, outcome"
+  - id: 08-capstone-qr-transfer
+    title: "Capstone: chuyển tiền bằng QR từ discovery đến backlog sẵn sàng release"

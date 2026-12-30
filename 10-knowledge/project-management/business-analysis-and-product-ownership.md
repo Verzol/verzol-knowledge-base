@@ -39,6 +39,13 @@ related:
   - raci-matrix.md
   - ../../50-resources/iiba-requirement-types-infographic.md
   - ../../40-courses/business-analysis-and-product-ownership/01-roles-requirement-types/lesson.md
+  - ../../40-courses/business-analysis-and-product-ownership/02-elicitation-stakeholders/lesson.md
+  - ../../40-courses/business-analysis-and-product-ownership/03-process-data-modeling/lesson.md
+  - ../../40-courses/business-analysis-and-product-ownership/04-specification-ac-nfr-traceability/lesson.md
+  - ../../40-courses/business-analysis-and-product-ownership/05-backlog-prioritization/lesson.md
+  - ../../40-courses/business-analysis-and-product-ownership/06-api-data-for-ba/lesson.md
+  - ../../40-courses/business-analysis-and-product-ownership/07-product-metrics-roadmap/lesson.md
+  - ../../40-courses/business-analysis-and-product-ownership/08-capstone-qr-transfer/lesson.md
 ---
 
 ## Tóm tắt 1 câu
@@ -148,3 +155,10 @@ Kiến thức cần có trước: SQL cơ bản cho chủ đề 6, xem [SQL fund
 - [RACI matrix](raci-matrix.md)
 - [IIBA requirement types infographic](../../50-resources/iiba-requirement-types-infographic.md)
 - [Lesson 01: Vai trò BA, PO, PM và các loại requirement](../../40-courses/business-analysis-and-product-ownership/01-roles-requirement-types/lesson.md)
+- [Lesson 02: Elicitation và quản lý stakeholder](../../40-courses/business-analysis-and-product-ownership/02-elicitation-stakeholders/lesson.md)
+- [Lesson 03: Mô hình hóa quy trình và dữ liệu: BPMN, use case, sequence, state](../../40-courses/business-analysis-and-product-ownership/03-process-data-modeling/lesson.md)
+- [Lesson 04: Đặc tả: user story, acceptance criteria, NFR và traceability](../../40-courses/business-analysis-and-product-ownership/04-specification-ac-nfr-traceability/lesson.md)
+- [Lesson 05: Backlog và ưu tiên: story map, slicing, MoSCoW, RICE và change request](../../40-courses/business-analysis-and-product-ownership/05-backlog-prioritization/lesson.md)
+- [Lesson 06: API và dữ liệu cho BA: OpenAPI, Postman, field mapping và kiểm tra bằng SQL](../../40-courses/business-analysis-and-product-ownership/06-api-data-for-ba/lesson.md)
+- [Lesson 07: Product metrics và roadmap: North Star, funnel, outcome](../../40-courses/business-analysis-and-product-ownership/07-product-metrics-roadmap/lesson.md)
+- [Lesson 08: Capstone: chuyển tiền bằng QR từ discovery đến backlog sẵn sàng release](../../40-courses/business-analysis-and-product-ownership/08-capstone-qr-transfer/lesson.md)

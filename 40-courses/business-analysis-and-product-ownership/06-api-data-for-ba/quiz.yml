@@ -1,0 +1,101 @@
+lesson: 06-api-data-for-ba
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Trong OpenAPI Specification 3.1 và 3.2 (đồng bộ với JSON Schema Draft 2020-12), cách khai báo chuẩn để field `error_code` nhận chuỗi hoặc giá trị `null` là gì?"
+    options:
+      a: "`type: [string, \"null\"]`"
+      b: "`type: string` kèm `nullable: true`"
+      c: "`type: string` kèm `allowNull: true`"
+      d: "`required: false` là đủ, không cần khai báo `null`"
+    answer: a
+    explanation: "Từ OpenAPI 3.1.x và 3.2.x, từ khóa `nullable: true` của bản 3.0 đã bị loại bỏ; `null` là một kiểu gốc nên khai báo bằng mảng `type: [string, \"null\"]`. Đáp án b là cú pháp cũ của OAS 3.0.x; c không tồn tại trong chuẩn OpenAPI; d nhầm giữa việc bỏ hẳn key khỏi JSON (`required`) với việc gửi key có giá trị `null`."
+    difficulty: medium
+    tags: [openapi, null-handling, schema]
+
+  - id: q2
+    type: multi_choice
+    prompt: "Khi review OpenAPI spec cho API chuyển tiền `POST /v1/transfers`, những nhóm field nào hay bị bỏ sót vì không hiển thị trực tiếp trên mockup màn hình nhưng lại rất quan trọng cho báo cáo và đối soát?"
+    options:
+      a: "Số tiền khách hàng thấy trên nút xác nhận"
+      b: "`currency`, `fee_amount` và `channel_code`"
+      c: "Màu nền và kích thước font của thẻ giao dịch"
+      d: "`idempotency_key`, `error_code` chuẩn và `created_at`/`updated_at` kèm quy ước múi giờ"
+    answer: [b, d]
+    explanation: "Các field audit và phân nhóm báo cáo (`currency`, `fee_amount`, `channel_code`, `idempotency_key`, `error_code`, `created_at`/`updated_at` kèm timezone) thường bị đội API bỏ quên khi chỉ nhìn giao diện. a là field bắt buộc hiện rõ trên UI nên hiếm khi sót; c thuộc tầng thiết kế UI, không thuộc payload API."
+    difficulty: easy
+    tags: [openapi, field-mapping, reporting]
+
+  - id: q3
+    type: single_choice
+    prompt: "Theo tài liệu Stripe Idempotent Requests (API v1), chuyện gì xảy ra nếu client gửi lại cùng một `Idempotency-Key` đã dùng trước đó nhưng thay đổi tham số `amount_vnd` từ 200,000 lên 500,000?"
+    options:
+      a: "Server ghi đè giao dịch cũ thành 500,000 VND"
+      b: "Server từ chối và trả lỗi do sai lệch tham số (parameter mismatch)"
+      c: "Server bỏ qua tham số mới và tự tạo thêm một giao dịch 500,000 VND"
+      d: "Server trả về kết quả 200,000 VND của request đầu mà không báo lỗi"
+    answer: b
+    explanation: "Tầng idempotency của Stripe API v1 so khớp tham số gửi lên với request gốc. Nếu cùng key nhưng khác tham số, server trả lỗi để chặn dùng nhầm key. Đáp án a làm hỏng tính toàn vẹn giao dịch; c gây trừ tiền hai lần; d nguy hiểm vì client tưởng đã chuyển 500,000 nhưng thực tế chỉ đi 200,000."
+    difficulty: medium
+    tags: [idempotency, stripe, payments]
+
+  - id: q4
+    type: true_false
+    prompt: "Nếu báo cáo `dashboard_daily_kpi` khớp 100% với `wallet_ledger` (chênh lệch = 0 VND), BA có thể khẳng định không có khách hàng nào bị trừ tiền hai lần do client retry thiếu `Idempotency-Key`."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Khi client retry sau timeout mà không có `Idempotency-Key`, backend tạo hai `transfer_ref` khác nhau và ghi cả hai bút toán `posted` vào `wallet_ledger`. Do đó cả sổ cái lẫn dashboard đều mang cùng con số bị phình lên. Để bắt lỗi trừ tiền hai lần, BA bắt buộc phải kiểm tra riêng `api_transfer_events` đối chiếu với `wallet_ledger`."
+    difficulty: medium
+    tags: [reconciliation, idempotency, debugging]
+
+  - id: q5
+    type: single_choice
+    prompt: "Bảng `channel_mapping` có 2 dòng cho `channel_code = 'p2p_app'`: dòng cũ (`legacy_p2p`, `is_active = 0`) và dòng mới (`in_app_p2p`, `is_active = 1`). Khi ETL nối `wallet_ledger l LEFT JOIN channel_mapping cm ON l.channel_code = cm.channel_code` mà quên `AND cm.is_active = 1`, hậu quả trực tiếp là gì?"
+    options:
+      a: "Báo lỗi cú pháp SQL vì duplicate key"
+      b: "Toàn bộ giao dịch `p2p_app` bị loại bỏ khỏi báo cáo"
+      c: "Mỗi giao dịch `p2p_app` bị nhân đôi dòng (fan-out) khiến doanh số cộng hai lần"
+      d: "Chỉ dòng `in_app_p2p` được lấy vì SQL tự chọn `mapping_id` lớn nhất"
+    answer: c
+    explanation: "JOIN không có điều kiện `is_active = 1` ghép mỗi dòng `p2p_app` với cả 2 dòng mapping, tạo fan-out nhân đôi số lượng và tổng tiền `p2p_app` mà không báo bất kỳ lỗi nào. a và d sai vì SQL không tự báo lỗi hay tự chọn dòng mới nhất; b là hậu quả của `INNER JOIN` với mã kênh chưa được khai báo (như `qr_v2`)."
+    difficulty: easy
+    tags: [join-fanout, field-mapping, reconciliation]
+
+  - id: q6
+    type: multi_choice
+    prompt: "Theo tài liệu Stripe Idempotent Requests (API v1), những phát biểu nào sau đây ĐÚNG?"
+    options:
+      a: "`GET` và `DELETE` vốn idempotent theo chuẩn HTTP nên không cần gửi `Idempotency-Key`"
+      b: "Nếu hai request cùng key chạy đồng thời và bị xung đột, Stripe lưu vĩnh viễn lỗi xung đột đó và không cho retry"
+      c: "Stripe API v1 tự động xóa `Idempotency-Key` sau ít nhất 24 giờ; dùng lại key sau khi bị xóa sẽ tạo thao tác mới"
+      d: "Mỗi key được khuyến nghị có độ dài tối thiểu 255 ký tự"
+    answer: [a, c]
+    explanation: "Theo tài liệu Stripe API v1, `GET` và `DELETE` đã idempotent nên gửi key không có tác dụng (a đúng), và key được tự động dọn sau ít nhất 24 giờ (c đúng). b sai vì Stripe chỉ lưu kết quả sau khi endpoint bắt đầu thực thi, nên xung đột đồng thời hoặc fail validation không được lưu và có thể retry an toàn. d sai vì 255 là độ dài tối đa, không phải tối thiểu (Stripe gợi ý v4 UUID)."
+    difficulty: hard
+    tags: [idempotency, stripe, http-methods]
+
+  - id: q7
+    type: short_answer
+    prompt: "Tên HTTP header chuẩn mà Stripe API v1 yêu cầu client gửi kèm request `POST` để bảo đảm retry an toàn không tạo giao dịch trùng là gì?"
+    answer:
+      - "Idempotency-Key"
+      - "idempotency-key"
+      - "idempotency key"
+    explanation: "Header chuẩn trong tài liệu Stripe là `Idempotency-Key` (tối đa 255 ký tự, khuyến nghị v4 UUID)."
+    difficulty: easy
+    tags: [idempotency, http-header, api]
+
+  - id: q8
+    type: single_choice
+    prompt: "Trong báo cáo đối soát theo kênh, `interbank` có `dash_total_vnd = 1300000` và `ledger_posted_vnd = 0`. Công thức tính `diff_pct` nào cho kết quả chính xác với các kênh có gốc dương và KHÔNG làm PostgreSQL báo lỗi `division by zero` ở kênh `interbank`?"
+    options:
+      a: "`ROUND(100 * (dash_total_vnd - ledger_posted_vnd) / ledger_posted_vnd, 2)`"
+      b: "`ROUND((dash_total_vnd - ledger_posted_vnd) / ledger_posted_vnd * 100.0, 2)`"
+      c: "`ROUND(100.0 * (dash_total_vnd - ledger_posted_vnd) / COALESCE(ledger_posted_vnd, 0), 2)`"
+      d: "`ROUND(100.0 * (dash_total_vnd - ledger_posted_vnd) / NULLIF(ledger_posted_vnd, 0), 2)`"
+    answer: d
+    explanation: "d ép sang số thực trước khi chia (`100.0 * ...`) và dùng `NULLIF(ledger_posted_vnd, 0)` để biến mẫu số 0 thành `NULL`, tránh lỗi `division by zero` trên PostgreSQL (SQLite cũng trả `NULL` nhất quán). a và b mắc lỗi chia số nguyên trước và lỗi chia cho 0; c dùng ngược `COALESCE(..., 0)` làm mẫu số chắc chắn bằng 0 khi gặp `NULL`."
+    difficulty: medium
+    tags: [nullif, null-handling, percentage, postgresql, sqlite]

@@ -1,0 +1,98 @@
+lesson: 03-process-data-modeling
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Dev backend hỏi: 'Khi App gọi API tạo chuyển tiền, Wallet Core có chờ Partner Bank trả kết quả xong mới phản hồi, hay trả về trước rồi mới bắn notification bất đồng bộ?' Mô hình nào trả lời câu hỏi này rõ nhất?"
+    options:
+      a: "BPMN Process diagram"
+      b: "Sequence diagram"
+      c: "State diagram"
+      d: "Use case specification"
+    answer: b
+    explanation: "Sequence diagram (UML 2.5.1, ch. 17) thể hiện chính xác thứ tự thời gian gọi giữa các thành phần (lifelines) và phân biệt rõ thông điệp đồng bộ (synchronous) với bất đồng bộ (asynchronous). BPMN (a) hợp hơn cho quy trình nghiệp vụ và trách nhiệm phòng ban; State diagram (c) tập trung vào vòng đời trạng thái của một thực thể; Use case (d) mô tả tương tác ở mức mục tiêu người dùng."
+    difficulty: easy
+    tags: [modeling, sequence-diagram]
+
+  - id: q2
+    type: single_choice
+    prompt: "Trong BPMN, khi hai nhánh đi VÀO cùng một gateway để hợp nhánh (converging), sự khác nhau cốt lõi giữa Exclusive Gateway (XOR) và Parallel Gateway (AND) là gì?"
+    options:
+      a: "XOR chờ cả hai nhánh tới đủ; AND chỉ cho nhánh nhanh hơn đi qua"
+      b: "Cả hai đều chờ tất cả nhánh tới đủ trước khi chạy tiếp"
+      c: "XOR đánh giá lại điều kiện trên hai nhánh vào; AND bỏ qua điều kiện"
+      d: "XOR cho từng nhánh đi thẳng qua (pass-through) không chờ; AND chờ tất cả nhánh vào tới nơi rồi mới đồng bộ đi tiếp"
+    answer: d
+    explanation: "Theo tài liệu Camunda BPMN 2.0, converging XOR đóng vai trò pass-through (không đồng bộ chờ nhánh khác), còn converging AND đồng bộ hóa bằng cách chờ mọi nhánh vào đều đến nơi. Đáp án a đảo ngược hai hành vi; b sai vì XOR không chờ; c sai vì converging XOR không đánh giá lại điều kiện."
+    difficulty: medium
+    tags: [bpmn, gateways]
+
+  - id: q3
+    type: single_choice
+    prompt: "Một Exclusive Gateway (XOR) có 2 nhánh ra: nhánh 1 điều kiện amount > 1.000.000, nhánh 2 điều kiện amount < 1.000.000, và không đánh dấu default flow. Theo tài liệu Camunda 8, chuyện gì xảy ra khi giao dịch đúng 1.000.000 VND đi vào gateway này?"
+    options:
+      a: "Engine báo lỗi / tạo incident vì không có điều kiện nào khớp và không có default flow"
+      b: "Engine tự chọn nhánh đầu tiên trong sơ đồ"
+      c: "Engine chạy song song cả hai nhánh như Parallel Gateway"
+      d: "Engine bỏ qua gateway và nhảy thẳng tới sự kiện kết thúc"
+    answer: a
+    explanation: "Ở XOR split, nếu không có conditionExpression nào trả về true và cũng không có default flow được khai báo, engine như Camunda 8 sẽ phát sinh lỗi (incident) thay vì đoán nhánh. Do đó cần dùng <= 1.000.000 hoặc đặt một nhánh làm default flow. Các phương án b, c, d không đúng với ngữ nghĩa thực thi của XOR."
+    difficulty: medium
+    tags: [bpmn, exclusive-gateway]
+
+  - id: q4
+    type: single_choice
+    prompt: "Khi gọi Partner Bank bị timeout sau 5 giây, vì sao việc lập tức gán giao dịch thành failed và nhả tiền tạm giữ (hold) là rất nguy hiểm?"
+    options:
+      a: "Vì Partner Bank luôn chặn không cho gọi API status inquiry sau khi timeout"
+      b: "Vì trạng thái failed tốn nhiều dung lượng cơ sở dữ liệu hơn unknown"
+      c: "Vì Partner Bank có thể đã chuyển tiền thành công nhưng phản hồi bị mất; user bấm chuyển lại sẽ gây trừ tiền hai lần (double charge) hoặc mất tiền"
+      d: "Vì luật kế toán cấm mọi giao dịch chuyển tiền được phép thất bại"
+    answer: c
+    explanation: "Timeout chỉ có nghĩa không nhận được câu trả lời kịp lúc, không chứng minh giao dịch thất bại. Nếu nhả hold và cho user retry bằng mã mới trong khi lệnh cũ đã settled ở đối tác, hậu quả là double charge hoặc hụt tiền đối soát. Các phương án a, b, d đều sai về bản chất."
+    difficulty: medium
+    tags: [state-machine, timeout-handling, fintech]
+
+  - id: q5
+    type: multi_choice
+    prompt: "Chọn TẤT CẢ các phát biểu ĐÚNG về Pool, Lane, Sequence flow và Message flow trong BPMN 2.0.2:"
+    options:
+      a: "Sequence flow (nét liền) không được cắt qua ranh giới giữa hai Pool khác nhau"
+      b: "Message flow (nét đứt) chỉ dùng để nối hai bước nội bộ trong cùng một Lane"
+      c: "Lane được dùng để chia các bộ phận hoặc vai trò nội bộ bên trong một Pool"
+      d: "Sequence flow được dùng tự do để nối trực tiếp từ quy trình của VZ Wallet sang quy trình nội bộ của Partner Bank"
+    answer: [a, c]
+    explanation: "Trong BPMN 2.0.2, Pool đại diện cho các bên tham gia độc lập; Lane chia nhỏ vai trò bên trong một Pool (c đúng); Sequence flow nét liền chỉ đi trong phạm vi một Pool và không cắt ranh giới Pool (a đúng). Giao tiếp giữa hai Pool phải dùng Message flow nét đứt, nên b và d đều sai."
+    difficulty: medium
+    tags: [bpmn, pools-and-lanes]
+
+  - id: q6
+    type: multi_choice
+    prompt: "Trong state machine chuẩn của giao dịch chuyển tiền P2P tại VZ Wallet (initiated, pending, unknown, success, failed, reversed), những chuyển trạng thái nào sau đây bị CẤM (illegal transitions)?"
+    options:
+      a: "unknown -> success (khi reconciliation xác nhận Partner Bank đã quyết toán)"
+      b: "failed -> success"
+      c: "success -> reversed (khi phát sinh hoàn tiền hợp lệ kèm bút toán đối ứng)"
+      d: "success -> pending"
+    answer: [b, d]
+    explanation: "failed là trạng thái kết thúc (terminal), nên tự động lật failed -> success (b) khi nhận webhook muộn là bị cấm vì tiền hold có thể đã bị nhả. success -> pending (d) quay ngược vòng đời giao dịch đã quyết toán, gây rủi ro trừ tiền lặp. Trong khi đó unknown -> success (a) qua đối soát và success -> reversed (c) qua hoàn tiền là các chuyển hợp lệ."
+    difficulty: hard
+    tags: [state-machine, illegal-transition]
+
+  - id: q7
+    type: true_false
+    prompt: "Với ví điện tử, chỉ cần một bảng Wallet có cột balance và chạy lệnh UPDATE ghi đè số dư mỗi lần chuyển tiền là đủ cho kiểm toán (audit trail) và đối soát hoàn tiền."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Ghi đè trực tiếp cột balance làm mất toàn bộ lịch sử các biến động (hold, release, debit, credit, reversal), khiến không thể đối soát hay chứng minh nguyên nhân khi lệch số dư. Hệ thống tài chính cần tách bảng LedgerEntry bất biến (append-only) và sửa sai bằng bút toán đối ứng."
+    difficulty: easy
+    tags: [data-modeling, audit-trail]
+
+  - id: q8
+    type: short_answer
+    prompt: "Khi lời gọi chuyển tiền sang Partner Bank bị timeout hoặc nhận lỗi 5xx mà chưa rõ kết quả, giao dịch nên được chuyển sang trạng thái nào thay vì failed? (Trả lời bằng 1 từ khóa tiếng Anh)"
+    answer: ["unknown", "UNKNOWN", "unknown (timeout)", "unknown/timeout", "pending_unknown", "PENDING_UNKNOWN"]
+    explanation: "Trạng thái chuẩn là unknown (hoặc pending_unknown). Ở trạng thái này, hệ thống giữ nguyên tiền hold, không cho retry tạo giao dịch mới với key khác, và chờ webhook hoặc job đối soát (reconciliation) xác định kết quả cuối cùng là success hay failed."
+    difficulty: easy
+    tags: [state-machine, timeout-handling]
