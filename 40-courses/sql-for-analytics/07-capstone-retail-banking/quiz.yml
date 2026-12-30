@@ -1,0 +1,105 @@
+lesson: 07-capstone-retail-banking
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Bảng `transactions` có 9976 bản ghi nhưng chỉ có 9927 `txn_ref` khác nhau, vì job nạp dữ liệu chạy lại. Grain đúng của bảng thô này là gì?"
+    options:
+      a: "Một giao dịch thật, nên COUNT(*) là số giao dịch."
+      b: "Một lần nạp bản ghi giao dịch; một giao dịch thật (txn_ref) có thể có nhiều dòng."
+      c: "Một tài khoản mỗi ngày."
+      d: "Một khách hàng mỗi tháng."
+    answer: b
+    explanation: "Khi cùng một `txn_ref` xuất hiện nhiều lần với `ingested_at` khác nhau, mỗi dòng là một lần nạp, không phải một giao dịch. Mọi phép đếm và cộng tiền phải đi qua lớp giao dịch sạch (mỗi `txn_ref` một dòng); nếu không, số liệu bị đếm dư (phương án a)."
+    difficulty: easy
+    tags: [grain, deduplication, data-quality]
+
+  - id: q2
+    type: single_choice
+    prompt: "Giao dịch `TX9` có hai bản ghi: bản nạp lúc 09:00 với `status = 'posted'`, bản nạp lại lúc 11:00 với `status = 'reversed'`. Câu nào khử trùng đúng theo quy ước của dự án?"
+    options:
+      a: "Lấy `ROW_NUMBER() OVER (PARTITION BY txn_ref ORDER BY ingested_at DESC) = 1` trước, rồi mới lọc `status = 'posted'`."
+      b: "Lọc `WHERE status = 'posted'` trước, rồi lấy `ROW_NUMBER() ... ORDER BY ingested_at DESC = 1`."
+      c: "Dùng `SELECT DISTINCT txn_ref, status` là đủ."
+      d: "Lấy `MIN(ingested_at)` cho mỗi `txn_ref` vì bản đầu tiên là bản gốc."
+    answer: a
+    explanation: "Bản nạp sau cùng là trạng thái mới nhất của giao dịch. Chọn bản mới nhất trước thì `TX9` ra `'reversed'` và bị loại, đúng. Nếu lọc `'posted'` trước (phương án b), bản `'reversed'` biến mất khỏi tập xét và `TX9` quay về bản `'posted'` cũ, bị tính nhầm. `DISTINCT` (c) vẫn giữ hai dòng vì `status` khác nhau; `MIN` (d) chọn bản cũ."
+    difficulty: medium
+    tags: [deduplication, row-number, window-functions]
+
+  - id: q3
+    type: single_choice
+    prompt: "Bảng `loans` có 135 khoản vay với tổng `principal` là 59,850,000,000. Câu `SELECT SUM(l.principal) FROM loans l JOIN loan_installments i ON i.loan_id = l.loan_id;` trả về 719,210,000,000. Vì sao?"
+    options:
+      a: "`JOIN` loại bỏ các khoản vay chưa có kỳ trả nợ nên tổng phải nhỏ hơn, đây là lỗi dữ liệu."
+      b: "`SUM` tự cộng cả `paid_amount`."
+      c: "SQLite cộng tràn số nguyên."
+      d: "Quan hệ `loans` với `loan_installments` là 1:N, nên `principal` của mỗi khoản bị lặp lại một lần cho mỗi kỳ trả nợ (fan-out)."
+    answer: d
+    explanation: "Sau `JOIN`, mỗi khoản vay xuất hiện bằng số kỳ trả nợ của nó (tổng 1621 dòng), nên `SUM(principal)` bị nhân lên khoảng 12 lần. Cách đúng: tổng hợp `loan_installments` theo `loan_id` trong một CTE trước (pre-aggregation), rồi mới nối về `loans`."
+    difficulty: medium
+    tags: [fan-out, join, aggregation]
+
+  - id: q4
+    type: single_choice
+    prompt: "Cần tính tổng tiền nộp quý 3/2026 trên cột `txn_ts` dạng `'YYYY-MM-DD HH:MM:SS'`. Điều kiện nào lấy đủ mọi giao dịch của quý?"
+    options:
+      a: "`txn_ts BETWEEN '2026-07-01' AND '2026-09-30'`"
+      b: "`substr(txn_ts, 1, 7) BETWEEN '2026-07' AND '2026-09'` là cách duy nhất đúng."
+      c: "`txn_ts >= '2026-07-01' AND txn_ts < '2026-10-01'`"
+      d: "`txn_ts > '2026-06-30' AND txn_ts <= '2026-09-30'`"
+    answer: c
+    explanation: "Khoảng nửa mở `>= đầu kỳ AND < đầu kỳ sau` lấy đủ mọi thời điểm. Với phương án a và d, chuỗi `'2026-09-30 14:00:00'` lớn hơn `'2026-09-30'` nên mọi giao dịch trong ngày 30/09 sau nửa đêm bị mất (phương án d còn kéo nhầm giao dịch `'2026-06-30 10:00:00'` vào). Phương án b cho kết quả đúng nhưng không phải cách duy nhất, và bọc hàm quanh cột làm mất khả năng dùng index."
+    difficulty: medium
+    tags: [date-range, timestamp, filtering]
+
+  - id: q5
+    type: multi_choice
+    prompt: "Bài đối soát số dư so sổ giao dịch (`accounts` + giao dịch sạch) với `core_balances`. Những nhận định nào đúng?"
+    options:
+      a: "Chỉ cần `LEFT JOIN core_balances` từ `accounts`; như vậy bắt được mọi loại chênh lệch."
+      b: "Cần thêm chiều ngược lại (`core_balances` không có trong `accounts`), ví dụ bằng `NOT EXISTS`, rồi ghép bằng `UNION ALL`."
+      c: "Nên so bằng ngưỡng `ABS(core_balance - ledger_balance) >= 0.01` thay vì `<>` khi số dư có phần thập phân."
+      d: "Tài khoản không có giao dịch nào sẽ có `ledger_balance` là `NULL` sau `LEFT JOIN`, nên cần `COALESCE(..., 0)` nếu muốn coi số dư là 0."
+    answer: [b, c, d]
+    explanation: "`LEFT JOIN` từ `accounts` chỉ bắt được tài khoản thiếu trong core (`missing_in_core`); tài khoản chỉ có trong core (`missing_in_ledger`) cần một truy vấn chiều ngược lại, nên a sai. So số thực bằng `<>` dễ báo lệch giả do sai số rất nhỏ. Sau `LEFT JOIN`, tài khoản không có giao dịch vẫn có một dòng nhưng các cột giao dịch toàn `NULL`; `SUM` của toàn giá trị `NULL` ra `NULL`, không phải 0."
+    difficulty: hard
+    tags: [reconciliation, left-join, not-exists, null-handling]
+
+  - id: q6
+    type: single_choice
+    prompt: "Bài tăng trưởng huy động cần hiện 12 tháng 2025-10 đến 2026-09, và tháng 2025-10 phải có `prev_month_amount`. Cách viết nào đúng?"
+    options:
+      a: "Tính `LAG` trên toàn chuỗi tháng trong một CTE, rồi lọc `month >= '2025-10'` ở tầng ngoài."
+      b: "Lọc `WHERE month >= '2025-10'` trong cùng câu `SELECT` có `LAG(deposit_amount) OVER (ORDER BY month)`."
+      c: "Dùng `LEAD` thay cho `LAG`."
+      d: "Thêm `PARTITION BY month` vào `LAG`."
+    answer: a
+    explanation: "`WHERE` chạy trước window function, nên phương án b cắt mất tháng 2025-09 trước khi `LAG` nhìn lại và tháng 2025-10 ra `NULL`. `LEAD` nhìn tháng sau, không phải tháng trước. `PARTITION BY month` làm mỗi partition chỉ có một dòng nên `LAG` luôn `NULL`."
+    difficulty: medium
+    tags: [window-functions, lag, query-order]
+
+  - id: q7
+    type: single_choice
+    prompt: "Bài phát hiện rút tiền bất thường so mỗi lần rút với trung bình 5 lần rút liền trước trên cùng tài khoản. Frame nào đúng cho `AVG(amount) OVER (PARTITION BY account_id ORDER BY txn_ts, txn_ref ...)`?"
+    options:
+      a: "Không ghi frame (dùng mặc định)."
+      b: "`ROWS BETWEEN 5 PRECEDING AND CURRENT ROW`"
+      c: "`ROWS BETWEEN 5 PRECEDING AND 1 PRECEDING`"
+      d: "`RANGE BETWEEN 5 PRECEDING AND 1 PRECEDING`"
+    answer: c
+    explanation: "Phải loại dòng hiện tại khỏi trung bình, nếu không khoản rút lớn tự kéo trung bình của chính nó lên và khó vượt ngưỡng. Frame mặc định khi có `ORDER BY` là `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, gồm cả dòng hiện tại (a). Phương án b cũng gồm dòng hiện tại và lấy 6 dòng. `RANGE` với offset (d) đo theo giá trị chứ không theo số dòng, và yêu cầu `ORDER BY` có đúng một biểu thức; ở đây có hai (`txn_ts, txn_ref`) nên câu lệnh báo lỗi trên cả SQLite và PostgreSQL."
+    difficulty: hard
+    tags: [window-functions, window-frame, anomaly-detection]
+
+  - id: q8
+    type: single_choice
+    prompt: "Một khoản vay có 9 kỳ đến hạn trước ngày chốt 2026-09-30: kỳ 1 đến 5 đã trả, kỳ 6 (hạn 2026-06-15) chưa trả, kỳ 7 và 8 đã trả, kỳ 9 (hạn 2026-09-15) chưa trả. Theo quy ước của bài, DPD là bao nhiêu và nhóm nào?"
+    options:
+      a: "15 ngày, nhóm '1-30' (tính từ kỳ chưa trả gần nhất)."
+      b: "0 ngày cho đến khi khách bỏ trả hai kỳ liên tiếp."
+      c: "0 ngày, vì khách vẫn đang trả các kỳ sau."
+      d: "107 ngày, nhóm '90+' (tính từ kỳ chưa trả cũ nhất)."
+    answer: d
+    explanation: "DPD tính từ kỳ chưa trả cũ nhất đã đến hạn: từ 2026-06-15 đến 2026-09-30 là 107 ngày, thuộc nhóm '90+'. Dùng `MIN(due_date)` trên các kỳ `paid_on IS NULL AND due_date <= ngày chốt`. Việc trả các kỳ sau không xoá khoản quá hạn cũ (b và c sai); lấy kỳ gần nhất (a) làm nhẹ đi mức rủi ro."
+    difficulty: medium
+    tags: [credit-risk, dpd, aggregation]

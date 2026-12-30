@@ -1,0 +1,98 @@
+lesson: 02-query-review
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Bảng `accounts` có 5 dòng. Cột `customer_id` lần lượt là 1, 1, 2, 3, 3; cột `closed_on` lần lượt là NULL, '2025-04-01', NULL, NULL, '2026-02-01'. Câu `SELECT COUNT(*), COUNT(closed_on), COUNT(DISTINCT customer_id) FROM accounts;` trả về gì?"
+    options:
+      a: "5, 2, 3"
+      b: "5, 5, 3"
+      c: "5, 3, 5"
+      d: "2, 2, 3"
+    answer: a
+    explanation: "`COUNT(*)` đếm mọi dòng (5). `COUNT(closed_on)` bỏ qua NULL nên chỉ đếm 2 dòng có ngày đóng. `COUNT(DISTINCT customer_id)` đếm các giá trị khác nhau 1, 2, 3, ra 3. Phương án b là lỗi hay gặp nhất: nghĩ rằng `COUNT(col)` đếm mọi dòng như `COUNT(*)`; thực ra nó chỉ đếm dòng mà cột có giá trị. Phương án d nhầm `COUNT(*)` với `COUNT(closed_on)`."
+    difficulty: easy
+    tags: [count, null-handling, aggregate-functions]
+
+  - id: q2
+    type: single_choice
+    prompt: "Một junior viết `SELECT customer_id, branch_id, SUM(balance) FROM accounts GROUP BY customer_id`, trong khi một khách có tài khoản ở hai chi nhánh. Nhận định nào đúng?"
+    options:
+      a: "Cả SQLite và PostgreSQL đều trả `branch_id` của tài khoản được chèn đầu tiên trong nhóm."
+      b: "SQLite báo lỗi, còn PostgreSQL trả `branch_id` của một dòng tuỳ ý trong nhóm."
+      c: "SQLite chạy và lấy `branch_id` từ một dòng tuỳ ý trong nhóm; PostgreSQL báo lỗi vì `branch_id` không nằm trong GROUP BY hay aggregate."
+      d: "Cả hai engine đều chạy đúng, vì có `SUM` là đủ để mọi cột khác trong SELECT hợp lệ."
+    answer: c
+    explanation: "SQLite Quirks mục 6 nói SQLite không áp (does not enforce) quy tắc 'cột phải nằm trong GROUP BY hoặc aggregate'; SQLite SELECT (Simple Select Processing) quy định biểu thức không phải aggregate được tính trên một dòng được chọn tuỳ ý trong nhóm (Quirks mục 6 thêm trường hợp đặc biệt: có đúng một min() hoặc max() thì lấy từ dòng đạt giá trị đó). PostgreSQL báo lỗi `must appear in the GROUP BY clause or be used in an aggregate function`, vì `customer_id` không phải khoá chính của `accounts` nên không có functional dependency. Phương án b đảo ngược hành vi của hai engine; phương án a sai vì không engine nào bảo đảm 'dòng đầu tiên'; phương án d sai vì có aggregate không làm cột trần hết mơ hồ. Khi review, người review phải chốt grain: thêm `branch_id` vào GROUP BY (một dòng mỗi khách tại mỗi chi nhánh) hoặc bọc nó trong aggregate như `COUNT(DISTINCT branch_id)` (một dòng mỗi khách)."
+    difficulty: medium
+    tags: [group-by, bare-column, dialect-differences, code-review]
+
+  - id: q3
+    type: multi_choice
+    prompt: "Cần liệt kê MỌI khách hàng (kể cả khách chưa có tài khoản và khách chỉ có tài khoản đã đóng) cùng số tài khoản đang mở, khách không có thì ra 0. Những câu nào cho kết quả đúng?"
+    options:
+      a: "SELECT c.customer_id, COUNT(a.account_id) FROM customers c INNER JOIN accounts a ON a.customer_id = c.customer_id AND a.closed_on IS NULL GROUP BY c.customer_id"
+      b: "SELECT c.customer_id, COUNT(a.account_id) FROM customers c LEFT JOIN accounts a ON a.customer_id = c.customer_id AND a.closed_on IS NULL GROUP BY c.customer_id"
+      c: "SELECT c.customer_id, COUNT(a.account_id) FROM customers c LEFT JOIN accounts a ON a.customer_id = c.customer_id WHERE a.closed_on IS NULL GROUP BY c.customer_id"
+      d: "SELECT c.customer_id, (SELECT COUNT(*) FROM accounts a WHERE a.customer_id = c.customer_id AND a.closed_on IS NULL) FROM customers c"
+    answer: [b, d]
+    explanation: "Phương án b giữ mọi khách nhờ LEFT JOIN, lọc tài khoản đang mở ngay trong ON (trước khi ghép) và đếm bằng `COUNT(a.account_id)` nên khách không khớp ra 0. Phương án d dùng scalar subquery cho từng khách; `COUNT(*)` trên tập rỗng ra 0, nên cũng đúng. Phương án a dùng INNER JOIN nên mất cả khách không có tài khoản lẫn khách chỉ có tài khoản đã đóng. Phương án c là bẫy chính: điều kiện ở WHERE chạy sau khi ghép, nên khách chỉ có tài khoản đã đóng bị loại (dòng của họ có closed_on khác NULL), dù khách chưa có tài khoản vẫn còn."
+    difficulty: medium
+    tags: [left-join, inner-join, on-vs-where, scalar-subquery]
+
+  - id: q4
+    type: true_false
+    prompt: "Sau `customers c LEFT JOIN accounts a ON a.customer_id = c.customer_id`, thêm `WHERE a.closed_on IS NULL` sẽ loại khách 108 (chỉ có một tài khoản đã đóng) nhưng vẫn giữ khách 107 (chưa có tài khoản nào)."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: a
+    explanation: "Đúng. Khách 107 không khớp tài khoản nào nên LEFT JOIN tạo một dòng với mọi cột của `accounts` là NULL; `a.closed_on IS NULL` cho TRUE trên dòng đó nên khách 107 được giữ. Khách 108 có đúng một dòng ghép với tài khoản đã đóng, `closed_on` có giá trị, nên bị loại. Nhiều người nghĩ điều kiện này loại mọi khách 'không có tài khoản mở' hoặc giữ mọi khách; thực ra nó tạo kết quả lưng chừng, và đó là lý do điều kiện trên bảng bên phải nên đặt ở ON."
+    difficulty: hard
+    tags: [left-join, on-vs-where, null-handling]
+
+  - id: q5
+    type: single_choice
+    prompt: "Cần danh sách khách hàng (mỗi khách một dòng) có tài khoản đang mở ở chi nhánh 'HN01'. Một đồng nghiệp viết `SELECT c.customer_id, c.full_name FROM customers c JOIN accounts a ON a.customer_id = c.customer_id JOIN branches b ON b.branch_id = a.branch_id WHERE b.branch_code = 'HN01' AND a.closed_on IS NULL;` và thấy khách 101 xuất hiện hai lần. Cách sửa nào đúng nhất?"
+    options:
+      a: "Thêm `LIMIT 1` để mỗi khách chỉ còn một dòng."
+      b: "Đổi các JOIN thành LEFT JOIN."
+      c: "Thêm điều kiện `a.product = 'current'` để mỗi khách chỉ còn một tài khoản."
+      d: "Dùng `WHERE c.customer_id IN (SELECT customer_id FROM accounts WHERE closed_on IS NULL AND branch_id = (SELECT branch_id FROM branches WHERE branch_code = 'HN01'))`, vì IN chỉ kiểm tra tồn tại và không nhân dòng."
+    answer: d
+    explanation: "Khách 101 có hai tài khoản mở ở HN01 nên JOIN nhân khách này thành hai dòng. IN (hoặc EXISTS) chỉ hỏi 'có tồn tại hay không', nên mỗi khách xuất hiện tối đa một lần. Phương án a cắt cả kết quả xuống một dòng, mất khách khác. Phương án b không giảm trùng mà còn kéo thêm dòng không khớp. Phương án c đổi ý nghĩa câu hỏi: khách chỉ có tài khoản savings ở HN01 (như khách 104) sẽ bị loại."
+    difficulty: medium
+    tags: [in-subquery, join-fan-out, debugging]
+
+  - id: q6
+    type: short_answer
+    prompt: "Trên SQLite, không có giao dịch nào có `status = 'cancelled'`. Câu `SELECT SUM(amount) FROM transactions WHERE status = 'cancelled';` trả về một dòng với giá trị gì? (ghi một từ khoá)"
+    answer: ["NULL", "null"]
+    explanation: "Query có aggregate, không có GROUP BY và không có HAVING nên vẫn trả đúng một dòng, nhưng `SUM` trên tập không có input non-NULL trả NULL (SQLite Built-in Aggregate Functions). Nhiều người đoán 0: đó là kết quả của `COUNT(*)` hoặc của hàm `total(amount)` riêng của SQLite (trả 0.0), không phải của `SUM`. Muốn ra 0 với `SUM`, bọc bằng COALESCE (bài 08)."
+    difficulty: easy
+    tags: [sum, empty-set, null-handling]
+
+  - id: q7
+    type: single_choice
+    prompt: "Dự đoán điều gì xảy ra khi chạy `SELECT channel, COUNT(*) FROM transactions WHERE COUNT(*) >= 3 GROUP BY channel;` trên SQLite."
+    options:
+      a: "Chạy được và chỉ trả các kênh có từ 3 giao dịch trở lên."
+      b: "Báo lỗi `misuse of aggregate: COUNT()`, vì WHERE chạy trước GROUP BY nên chưa có nhóm để đếm; điều kiện phải chuyển sang `HAVING COUNT(*) >= 3`."
+      c: "Chạy được nhưng trả 0 dòng, vì COUNT(*) trong WHERE luôn ra NULL."
+      d: "Báo lỗi cú pháp vì thiếu ORDER BY sau GROUP BY."
+    answer: b
+    explanation: "Theo logical order, WHERE lọc từng dòng trước khi GROUP BY tạo nhóm, nên aggregate không có nghĩa ở đó; SQLite báo `misuse of aggregate: COUNT()` (PostgreSQL cũng báo lỗi tương tự). HAVING chạy sau GROUP BY nên dùng được aggregate. Phương án a mô tả đúng ý định nhưng không phải điều engine làm; phương án c sai vì engine không âm thầm bỏ qua mà báo lỗi; ORDER BY không bắt buộc (d sai)."
+    difficulty: easy
+    tags: [where-vs-having, logical-query-order, debugging]
+
+  - id: q8
+    type: single_choice
+    prompt: "Khách 104 có 3 tài khoản. Câu `SELECT (SELECT account_id FROM accounts WHERE customer_id = 104) AS acc;` cho kết quả gì trên SQLite và PostgreSQL?"
+    options:
+      a: "Cả hai engine đều báo lỗi vì scalar subquery trả nhiều dòng."
+      b: "Cả hai engine đều trả 3 dòng, mỗi dòng một tài khoản."
+      c: "SQLite trả giá trị của dòng đầu tiên trong kết quả subquery mà không báo lỗi; PostgreSQL báo lỗi `more than one row returned by a subquery used as an expression`."
+      d: "SQLite trả NULL, còn PostgreSQL trả dòng đầu tiên."
+    answer: c
+    explanation: "SQLite Expressions mục 11: giá trị của subquery expression là dòng đầu tiên của kết quả (NULL nếu không có dòng nào), nên SQLite không báo lỗi; dòng nào là 'đầu tiên' phụ thuộc thứ tự quét và không được bảo đảm. PostgreSQL 4.2.11 quy định scalar subquery trả nhiều hơn một dòng là lỗi. Phương án a đúng với PostgreSQL nhưng sai với SQLite; scalar subquery không bao giờ biến thành nhiều dòng (b sai); d đảo ngược hành vi. Bài học: viết scalar subquery sao cho chắc chắn chỉ một dòng, ví dụ lọc theo khoá hoặc dùng MIN(account_id)."
+    difficulty: medium
+    tags: [scalar-subquery, dialect-differences]

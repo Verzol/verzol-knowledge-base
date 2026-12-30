@@ -1,0 +1,98 @@
+lesson: 06-analytics-lab-debugging
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Thanh toán `PAY-09` có 3 bản giao: ingest 12 (`authorized`, updated_at `08:30:05`, ingested_at `08:31`), ingest 13 (`settled`, updated_at `08:40:00`, ingested_at `08:41`) và ingest 14 (`authorized`, updated_at `08:30:05`, ingested_at `09:30`, là bản retry). Khử trùng bằng `ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY ingested_at DESC) = 1` sẽ cho kết quả gì?"
+    options:
+      a: "Chọn ingest 14 `authorized`, nên một thanh toán đã settled biến mất khỏi báo cáo doanh thu."
+      b: "Chọn ingest 13 `settled`, vì ROW_NUMBER tự ưu tiên trạng thái cuối cùng của giao dịch."
+      c: "Báo lỗi vì ingest 12 và ingest 14 trùng updated_at."
+      d: "Trả về cả ingest 13 và ingest 14 vì cả hai đều có rn = 1."
+    answer: a
+    explanation: "`ORDER BY ingested_at DESC` xếp theo thứ tự đến, nên bản retry ingest 14 (đến lúc 09:30) đứng đầu dù nó là version cũ. Muốn lấy version mới nhất phải sắp theo `updated_at DESC` (kèm `ingest_id DESC` làm tie-breaker), khi đó ingest 13 `settled` mới thắng. Phương án b sai vì ROW_NUMBER không hiểu nghiệp vụ, nó chỉ đánh số theo `ORDER BY` bạn viết. Phương án d sai vì ROW_NUMBER luôn cấp số duy nhất trong mỗi partition."
+    difficulty: medium
+    tags: [deduplication, row-number, late-arriving-data]
+
+  - id: q2
+    type: multi_choice
+    prompt: "Bảng thô có cột `event_id`, `status`, `updated_at`, `ingest_id` (duy nhất) và `event_time` (không đổi giữa các version). Những cách viết nào làm phép khử trùng `rn = 1` cho kết quả sai hoặc không tất định (mất tính idempotent)?"
+    options:
+      a: "`ORDER BY updated_at DESC` khi có các bản giao trùng đúng updated_at lớn nhất nhưng khác amount."
+      b: "Đặt `WHERE status = 'settled'` trong CTE trước khi tính ROW_NUMBER."
+      c: "`ORDER BY updated_at DESC, ingest_id DESC`."
+      d: "Lọc `WHERE event_time >= '2026-10-01 00:00:00'` trước khi tính ROW_NUMBER."
+    answer: [a, b]
+    explanation: "Phương án a: tài liệu chỉ định nghĩa thứ tự theo các khoá `ORDER BY`; các dòng hoà nhau trên `updated_at` không có thứ tự được cam kết, nên lần chạy khác có thể chọn amount khác. Phương án b: lọc status trước khi xếp hạng loại version mới nhất (ví dụ `refunded`) khỏi tập xếp hạng, làm version `settled` cũ hồi sinh thành rn = 1. Phương án c là mẫu đúng vì `ingest_id` duy nhất phá mọi thế hoà. Phương án d an toàn vì `event_time` giống nhau ở mọi version, nên lọc trước không loại version nào của một thanh toán được giữ lại; đây là distractor dễ nhầm với b."
+    difficulty: hard
+    tags: [deduplication, idempotency, row-number]
+
+  - id: q3
+    type: single_choice
+    prompt: "Khách 201 có hai version SCD Type 2: `mass` với valid_from `2026-08-05 10:00:00`, valid_to `2026-10-15 00:00:00` và `affluent` với valid_from `2026-10-15 00:00:00`, valid_to `9999-12-31 00:00:00`. Một thanh toán 700000 VND có event_time `2026-10-15 00:00:00` được join bằng `event_time BETWEEN valid_from AND valid_to`, rồi `GROUP BY segment`. Kết quả cho khách này là gì?"
+    options:
+      a: "Chỉ `affluent` = 700000."
+      b: "`mass` = 700000 và `affluent` = 700000, tổng bị thổi phồng thành 1400000."
+      c: "Chỉ `mass` = 700000."
+      d: "Không dòng nào, vì thanh toán rơi vào khe hở giữa hai version."
+    answer: b
+    explanation: "`BETWEEN` bao gồm cả hai đầu mút: `2026-10-15 00:00:00 <= valid_to` của version mass là TRUE, và `>= valid_from` của version affluent cũng TRUE, nên thanh toán khớp hai dòng lịch sử (fan-out 1:N). Phương án a là kết quả đúng nghiệp vụ, nhưng chỉ đạt được với khoảng nửa mở `valid_from <= t < valid_to`. Phương án d sai vì hai version nối liền (valid_to cũ bằng valid_from mới), không có khe hở."
+    difficulty: medium
+    tags: [scd-type-2, point-in-time-join, join-fan-out]
+
+  - id: q4
+    type: true_false
+    prompt: "Trên một bảng tổng hợp theo ngày chỉ chứa những ngày có giao dịch, `SUM(daily_amount) OVER (ORDER BY activity_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)` luôn bằng tổng của 7 ngày lịch gần nhất."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Frame `ROWS` đếm dòng vật lý, không đếm ngày. Khi bảng thiếu những ngày không có giao dịch, 6 dòng liền trước có thể trải dài hơn 6 ngày, nên cửa sổ cộng cả dữ liệu cũ hơn 7 ngày. Cách sửa là dựng date spine đủ mọi ngày (LEFT JOIN và COALESCE về 0) trước khi áp `ROWS`, hoặc trên PostgreSQL dùng `RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW`."
+    difficulty: medium
+    tags: [rolling-window, window-frame, date-spine]
+
+  - id: q5
+    type: single_choice
+    prompt: "Cohort `2026-09` có 3 khách đăng ký: 204, 205, 206. Ở tháng 0 chỉ khách 204 có thanh toán settled (2 giao dịch); ở tháng 1 khách 204 và 205 có thanh toán settled; khách 206 chưa từng thanh toán. `retention_pct` đúng của cohort này ở `month_offset = 1` là bao nhiêu?"
+    options:
+      a: "200.0, vì mẫu số là số khách hoạt động ở tháng 0 (chỉ khách 204)."
+      b: "33.3, vì tử số chỉ đếm khách đã hoạt động ở cả tháng 0 lẫn tháng 1 (chỉ khách 204) trên mẫu số 3."
+      c: "66.7, vì mẫu số là toàn bộ 3 khách đăng ký và tử số là 2 khách khác nhau."
+      d: "100.0, vì mẫu số là số khách từng hoạt động trong cohort (204 và 205)."
+    answer: c
+    explanation: "Mẫu số cohort phải là toàn bộ khách đăng ký (3, gồm cả khách 206 chưa từng thanh toán), tử số là `COUNT(DISTINCT customer_id)` có hoạt động trong tháng đó (204 và 205, tức 2), nên 100.0 * 2 / 3 làm tròn 1 chữ số là 66.7. Phương án a là bẫy phổ biến nhất: lấy mẫu số từ tập khách hoạt động ở tháng 0 (1 khách) cho 100.0 * 2 / 1 = 200.0, vượt 100%. Phương án d bỏ khách 206 khỏi mẫu số vì chỉ đếm khách từng hoạt động (2 khách), cho 100.0 * 2 / 2 = 100.0. Phương án b dùng đúng mẫu số nhưng đổi định nghĩa tử số thành giữ chân liên tục từ tháng 0, nên khách 205 (lần đầu hoạt động ở tháng 1) bị loại, cho 100.0 * 1 / 3 = 33.3."
+    difficulty: medium
+    tags: [cohort-retention, table-grain, invariant-checks]
+
+  - id: q6
+    type: single_choice
+    prompt: "Trong plan mẫu của PostgreSQL Documentation, node bên trong của một Nested Loop là: `Index Scan using tenk2_unique2 on tenk2 t2  (cost=0.29..7.90 rows=1 width=244) (actual time=0.003..0.003 rows=1.00 loops=10)`. Cách đọc nào đúng?"
+    options:
+      a: "Node trả ra tổng cộng 1 dòng và tốn 7.90 mili-giây."
+      b: "loops=10 nghĩa là PostgreSQL chạy song song 10 worker, mỗi worker đọc 1 dòng."
+      c: "Node trả ra tổng cộng 10 dòng và tổng thời gian thực là 7.90 mili-giây."
+      d: "Node chạy 10 lần, mỗi lần trung bình 1 dòng, nên tổng cộng 10 dòng; 7.90 là chi phí ước lượng của một lần chạy theo đơn vị tùy ý, không phải mili-giây."
+    answer: d
+    explanation: "Theo tài liệu, khi node chạy nhiều lần thì `actual time` và `rows` là trung bình mỗi lần, phải nhân với `loops` để ra tổng (1 x 10 = 10 dòng). `cost` là đơn vị tùy ý, còn `actual time` mới là mili-giây; tài liệu tính chi phí của Nested Loop bằng chi phí node ngoài cộng `10 * 7.90` cho node trong. Phương án c nhầm cost với thời gian thật; phương án b nhầm `loops` (số lần node được chạy lại cho mỗi dòng của node ngoài) với số worker song song."
+    difficulty: hard
+    tags: [explain-analyze, query-plan, nested-loop]
+
+  - id: q7
+    type: multi_choice
+    prompt: "Một query báo cáo tháng trên PostgreSQL chạy chậm bất thường. Những dấu hiệu nào trong `EXPLAIN ANALYZE` hoặc trong câu SQL đáng điều tra trước tiên?"
+    options:
+      a: "`rows` ước lượng của node ngoài một Nested Loop là 10 nhưng `rows` thực tế là hàng trăm nghìn, và node bên trong có `loops` rất lớn."
+      b: "Điều kiện `WHERE date_trunc('month', created_at) = DATE '2026-10-01'` trên bảng partition theo cột trần `created_at`, và plan quét mọi partition."
+      c: "Một `Seq Scan` với điều kiện rất chọn lọc (chỉ giữ vài dòng) nhưng `Rows Removed by Filter` lên tới hàng triệu."
+      d: "Plan có `cost=0.00..445.00`, nghĩa là query chắc chắn mất 445 mili-giây và cần tối ưu."
+    answer: [a, b, c]
+    explanation: "Phương án a: ước lượng lệch xa thực tế khiến planner chọn Nested Loop và chạy lại node trong theo số dòng thật. Phương án b: hàm là hộp đen với optimizer, và tài liệu chỉ cam kết prune với điều kiện tương thích với ràng buộc biên partition; khi khoá partition là cột trần, nên so trực tiếp cột đó với hằng số bằng khoảng nửa mở `created_at >= '2026-10-01' AND created_at < '2026-11-01'`, rồi xác nhận lại bằng EXPLAIN. Phương án c: điều kiện chọn lọc mà vẫn phải đọc hàng triệu dòng rồi loại bỏ là dấu hiệu thiếu index hoặc predicate không dùng được index. Phương án d sai vì `cost` là đơn vị tùy ý, không phải mili-giây; thời gian thật nằm ở `actual time` và `Execution Time`."
+    difficulty: hard
+    tags: [explain-analyze, sargability, partition-pruning]
+
+  - id: q8
+    type: short_answer
+    prompt: "`EXPLAIN ANALYZE` chạy thật câu lệnh. Để đo plan của một câu `UPDATE` trên PostgreSQL mà không thay đổi dữ liệu, bạn mở giao dịch bằng `BEGIN;`, chạy `EXPLAIN ANALYZE UPDATE ...;`, rồi kết thúc bằng lệnh nào (chỉ điền 1 từ khoá)?"
+    answer: ROLLBACK
+    explanation: "PostgreSQL Documentation (14.1.2) nhắc rằng `EXPLAIN ANALYZE` thực thi câu lệnh nên mọi tác dụng phụ đều xảy ra; muốn phân tích câu lệnh ghi dữ liệu mà không đổi bảng thì bọc trong `BEGIN; ... ROLLBACK;`. Dùng `COMMIT` sẽ ghi nhận thay đổi vĩnh viễn."
+    difficulty: easy
+    tags: [explain-analyze, transactions]

@@ -1,0 +1,105 @@
+lesson: 01-roles-requirement-types
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Theo Scrum Guide 2020, Scrum Team gồm những accountability nào?"
+    options:
+      a: "Product Owner, Scrum Master, Developers"
+      b: "Product Owner, Scrum Master, Business Analyst, Tester"
+      c: "Product Owner, Project Manager, Developers"
+      d: "Product Manager, Scrum Master, Developers"
+    answer: a
+    explanation: "Scrum Guide 2020 chỉ có ba accountability: Developers, Product Owner và Scrum Master. Guide không có vai trò Business Analyst, Tester hay Project Manager, nên b, c, d sai."
+    difficulty: easy
+    tags: [scrum, product-owner]
+
+  - id: q2
+    type: single_choice
+    prompt: "Product Owner giao cho BA viết và làm rõ các Product Backlog item. Theo Scrum Guide 2020, điều nào đúng?"
+    options:
+      a: "BA trở thành người chịu trách nhiệm cuối cho các item đó"
+      b: "Không được phép: chỉ PO mới được viết Product Backlog item"
+      c: "Được phép, nhưng PO vẫn là người chịu trách nhiệm cuối"
+      d: "PO và BA cùng chịu trách nhiệm cuối như một ủy ban"
+    answer: c
+    explanation: "Scrum Guide cho phép PO tự làm hoặc giao việc Product Backlog management cho người khác, nhưng PO vẫn accountable. PO là một người, không phải một ủy ban, nên d sai; a sai vì giao việc không chuyển trách nhiệm cuối; b sai vì Guide cho phép ủy quyền."
+    difficulty: medium
+    tags: [product-owner, accountability]
+
+  - id: q3
+    type: single_choice
+    prompt: "Trong tính năng chuyển tiền của một ví điện tử, câu nào là transition requirement?"
+    options:
+      a: "95% giao dịch trả kết quả trong vòng 3 giây ở giờ cao điểm"
+      b: "Hệ thống tra cứu tên người nhận theo số điện thoại"
+      c: "Tăng 30% số người dùng có giao dịch chuyển tiền hằng tháng"
+      d: "Chuyển số dư ví từ hệ thống cũ sang hệ thống mới trước ngày ra mắt và đối chiếu khớp 100%"
+    answer: d
+    explanation: "Transition requirement chỉ cần trong lúc chuyển từ trạng thái hiện tại sang trạng thái tương lai, như chuyển đổi dữ liệu. a là non-functional, b là functional, c là business requirement."
+    difficulty: easy
+    tags: [requirement-types, transition-requirement]
+
+  - id: q4
+    type: single_choice
+    prompt: "Một người dùng nói: 'Tôi muốn có nút Quét QR màu xanh ở màn hình chính'. Vấn đề chính của câu này khi ghi làm stakeholder requirement là gì?"
+    options:
+      a: "Đây là non-functional requirement nên phải chuyển sang tài liệu riêng"
+      b: "Câu này chứa yếu tố giải pháp thay vì mô tả nhu cầu"
+      c: "Đây là business requirement vì nói về giao diện chính"
+      d: "Không có vấn đề gì, stakeholder requirement nên càng cụ thể càng tốt"
+    answer: b
+    explanation: "Theo IIBA, stakeholder requirement không nên chứa yếu tố giải pháp. Nút, màu và vị trí là giải pháp; nhu cầu thật có thể là bắt đầu chuyển tiền nhanh khi đứng trước người nhận. Câu này không phải non-functional (a) hay business requirement (c)."
+    difficulty: medium
+    tags: [requirement-types, stakeholder-requirement]
+
+  - id: q5
+    type: single_choice
+    prompt: "Theo IIBA, solution requirement chia thành hai nhóm nào?"
+    options:
+      a: "Functional và non-functional"
+      b: "Business và stakeholder"
+      c: "Must have và could have"
+      d: "Transition và business continuity"
+    answer: a
+    explanation: "Solution requirement gồm functional (hành vi và thông tin giải pháp quản lý) và non-functional (điều kiện giải pháp phải giữ được hiệu quả, hoặc chất lượng phải có). b là hai loại requirement khác, c là mức ưu tiên MoSCoW, d thuộc transition requirement."
+    difficulty: easy
+    tags: [requirement-types, non-functional-requirement]
+
+  - id: q6
+    type: single_choice
+    prompt: "Dấu hiệu nào nghiêng mạnh nhất về việc cần BRD/SRS đầy đủ bên cạnh Product Backlog?"
+    options:
+      a: "Team 6 người ngồi chung phòng, đang thử một giả thuyết trong 4 tuần"
+      b: "Team đã làm Scrum được hơn một năm"
+      c: "Product Owner muốn backlog ngắn gọn hơn"
+      d: "Vendor bên ngoài làm theo hợp đồng giá cố định, nghiệm thu theo tài liệu đã ký và phải qua kiểm toán"
+    answer: d
+    explanation: "Khi tài liệu là căn cứ hợp đồng và kiểm toán cần bằng chứng yêu cầu đã duyệt, BRD/SRS đầy đủ là cần thiết. a nghiêng về chỉ dùng backlog; b và c không phải lý do quyết định mức tài liệu."
+    difficulty: medium
+    tags: [brd, srs, product-backlog]
+
+  - id: q7
+    type: single_choice
+    prompt: "Khi truy vết, bạn thấy một solution requirement không liên kết với stakeholder hay business requirement nào. Cách xử lý đúng nhất là gì?"
+    options:
+      a: "Làm luôn vì đã có trong danh sách"
+      b: "Xóa ngay mà không cần hỏi ai"
+      c: "Hỏi người đề xuất nó phục vụ nhu cầu nào; nếu không tìm được lý do thì đưa về PO quyết định có giữ hay không"
+      d: "Đổi nó thành transition requirement"
+    answer: c
+    explanation: "Theo thực hành phổ biến, requirement không truy ngược được có thể là gold plating: tốn công mà không đóng góp vào mục tiêu. Cần tìm lý do; nếu không có, PO quyết định. Làm ngay (a) hoặc xóa không hỏi (b) đều bỏ qua bước kiểm tra; d không liên quan."
+    difficulty: medium
+    tags: [traceability, requirements]
+
+  - id: q8
+    type: single_choice
+    prompt: "Theo IIBA Requirements Infograph, business requirement thường do ai viết?"
+    options:
+      a: "Business analyst"
+      b: "Thường không phải business analyst"
+      c: "Developers"
+      d: "Tester"
+    answer: b
+    explanation: "IIBA ghi chú business requirement thường không do business analyst viết. Theo cùng tài liệu, stakeholder requirement mới là loại thường do BA viết, nên a sai. Tài liệu không nói developers hay tester viết business requirement, nên c và d không có căn cứ."
+    difficulty: hard
+    tags: [requirement-types, business-requirement]

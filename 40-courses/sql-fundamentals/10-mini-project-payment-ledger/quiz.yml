@@ -1,0 +1,97 @@
+lesson: 10-mini-project-payment-ledger
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Bảng sổ cái `ledger_load` được tạo với từ khóa `STRICT`, có `amount INTEGER CHECK (amount > 0)`, `UNIQUE(idempotency_key)` và `FOREIGN KEY (account_id) REFERENCES accounts(account_id)` (đã bật `PRAGMA foreign_keys = ON`), nhưng bạn QUÊN viết `NOT NULL` cho cột `amount`. Dòng dữ liệu xấu nào vẫn LỌT QUA khi `INSERT`?"
+    options:
+      a: "`amount = 'N/A'`"
+      b: "`amount = -50000`"
+      c: "`amount = NULL`"
+      d: "`account_id = 999` không có trong `accounts`"
+    answer: c
+    explanation: "Biểu thức `NULL > 0` trả về `NULL`, mà `CHECK` (trên cả SQLite lẫn PostgreSQL) chỉ chặn khi biểu thức ra false (0), nên `NULL` lọt qua nếu thiếu `NOT NULL`. Đáp án a bị `STRICT` chặn vì cột `INTEGER` không nhận `TEXT`; đáp án b bị `CHECK (amount > 0)` chặn; đáp án d bị khóa ngoại chặn do `PRAGMA foreign_keys = ON`."
+    difficulty: medium
+    tags: [strict-tables, check-constraint, null-handling]
+
+  - id: q2
+    type: single_choice
+    prompt: "Sau một batch nạp lỗi, bạn đối chiếu toàn cục `SUM(accounts_broken.balance)` với tổng `opening_balance + SUM(signed posted amount)` và thấy lệch chỉ `+50,000` VND. Vì sao dừng lại ở kết luận 'chỉ thiếu một giao dịch 50,000' là sai lầm?"
+    options:
+      a: "Hai lỗi lớn ngược dấu ở hai tài khoản khác nhau (ví dụ `+300,000` do trùng debit ở tài khoản 302 và `-250,000` do chưa cập nhật balance ở tài khoản 304) có thể bù trừ nhau thành `+50,000`"
+      b: "`SUM` trên SQLite tự động làm tròn số nguyên lớn về bội số của 50,000"
+      c: "SQLite luôn bỏ qua giao dịch đầu tiên của mỗi tài khoản khi dùng `GROUP BY`"
+      d: "Tổng toàn cục chỉ sai khi có dữ liệu `REAL`, không bao giờ sai với `INTEGER`"
+    answer: a
+    explanation: "Đối chiếu tổng toàn cục chỉ cho biết chênh lệch ròng, không nhìn thấy lỗi bù trừ theo từng tài khoản; ở lab bài 10, tài khoản 302 lệch `+300,000` và tài khoản 304 lệch `-250,000`, cộng lại thành `+50,000`. Đáp án b, c và d đều sai về hành vi của SQLite."
+    difficulty: medium
+    tags: [reconciliation, debugging, payment-ledger]
+
+  - id: q3
+    type: multi_choice
+    prompt: "Những bước nào BẮT BUỘC có trong script Python 3.12+ `sqlite3` nạp dữ liệu và chuyển tiền cho sổ cái thanh toán?"
+    options:
+      a: "Gọi `PRAGMA foreign_keys = ON;` sau lệnh `BEGIN IMMEDIATE;` để khóa ngoại chỉ áp dụng trong transaction đó"
+      b: "Bật và kiểm chứng `PRAGMA foreign_keys = ON;` trước khi mở transaction (hoặc dùng `autocommit=True` rồi tự `BEGIN IMMEDIATE`), và dùng placeholder `?` cho mọi giá trị biến"
+      c: "Chỉ cần chạy `PRAGMA integrity_check;` là đủ xác nhận không còn orphan row vi phạm khóa ngoại"
+      d: "Bọc toàn bộ ghi dữ liệu trong transaction tường minh (`ROLLBACK` khi lỗi), kiểm tra `rowcount`/`changes()`, đối chiếu số dòng và tổng tiền, rồi chạy `PRAGMA foreign_key_check;`"
+    answer: [b, d]
+    explanation: "Trên SQLite, `PRAGMA foreign_keys = ON` bên trong transaction đang mở là no-op âm thầm nên đáp án a sai (đặc biệt trên Python 3.12+ khi bật `autocommit=False`, connection mở sẵn implicit transaction). Đáp án c sai vì `PRAGMA integrity_check` kiểm tra cấu trúc B-tree/index và các ràng buộc `UNIQUE`, `CHECK`, `NOT NULL`, nhưng không kiểm tra khóa ngoại. Đáp án b và d là các bước cốt lõi của pre-flight checklist."
+    difficulty: hard
+    tags: [python-sqlite3, foreign-keys, transactions, pre-flight]
+
+  - id: q4
+    type: true_false
+    prompt: "Chạy `PRAGMA integrity_check;` và nhận được kết quả `'ok'` chứng minh database SQLite hiện tại không có orphan row vi phạm khóa ngoại."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Tài liệu SQLite ghi rõ `PRAGMA integrity_check` kiểm tra lỗi định dạng bản ghi, trang bị thiếu, index hỏng, nhưng không kiểm tra vi phạm khóa ngoại. Để phát hiện orphan row đã lọt vào database, bạn phải chạy `PRAGMA foreign_key_check;` (trả về 0 dòng khi sạch). Người chọn Đúng thường gộp chung tính toàn vẹn file với tính toàn vẹn tham chiếu."
+    difficulty: easy
+    tags: [foreign-keys, integrity-check, sqlite]
+
+  - id: q5
+    type: single_choice
+    prompt: "Một script Python `sqlite3` (vừa mở connection mặc định, khóa ngoại đang `OFF`) chạy `BEGIN;`, sau đó mới chạy `PRAGMA foreign_keys = ON;`, rồi `INSERT` một giao dịch trỏ tới `account_id = 999` không tồn tại. Điều gì xảy ra?"
+    options:
+      a: "Câu `PRAGMA` báo lỗi `cannot change foreign_keys inside a transaction`"
+      b: "Câu `INSERT` bị chặn bởi lỗi `FOREIGN KEY constraint failed`"
+      c: "SQLite tự động `COMMIT` transaction trước rồi mới bật khóa ngoại"
+      d: "Câu `PRAGMA` âm thầm không có tác dụng (no-op), và dòng orphan `account_id = 999` vẫn được chèn thành công"
+    answer: d
+    explanation: "Theo tài liệu Foreign Key Support của SQLite, không thể bật hoặc tắt `PRAGMA foreign_keys` bên trong một transaction đang mở; lệnh này trở thành no-op và **không báo lỗi**. Do đó khóa ngoại vẫn `OFF` và orphan row lọt vào. Đáp án a và c sai vì SQLite không báo lỗi hay tự commit; đáp án b chỉ xảy ra nếu pragma được bật trước khi mở transaction."
+    difficulty: hard
+    tags: [foreign-keys, transactions, sqlite]
+
+  - id: q6
+    type: single_choice
+    prompt: "Bảng `ledger` có cột `txn_date TEXT NOT NULL CHECK (txn_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')` (thiếu `AND date(txn_date) IS txn_date`). Điều gì xảy ra khi chạy `INSERT` với `txn_date = '2026-02-30'` trên SQLite 3.49.1?"
+    options:
+      a: "SQLite báo lỗi `CHECK constraint failed` vì tháng 2/2026 chỉ có 28 ngày"
+      b: "Dòng dữ liệu được chèn bình thường không báo lỗi vì `GLOB` chỉ kiểm tra hình dạng chữ số và dấu gạch ngang"
+      c: "SQLite tự động đổi `'2026-02-30'` thành `'2026-03-02'` khi lưu vào bảng"
+      d: "SQLite lưu giá trị `NULL` vào cột `txn_date`"
+    answer: b
+    explanation: "`GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'` chỉ kiểm tra 4 chữ số - 2 chữ số - 2 chữ số nên `'2026-02-30'` vượt qua dễ dàng. Đáp án c nhầm hành vi của hàm `date('2026-02-30')` (trả về `'2026-03-02'`) với giá trị được lưu trong cột. Đáp án a chỉ đúng khi thêm `AND date(txn_date) IS txn_date` (dùng `IS` thay vì `=` để chặn cả ngày ngoài phạm vi trả `NULL` như `'2026-02-32'`) vào `CHECK`."
+    difficulty: medium
+    tags: [date-time, check-constraint, data-cleaning]
+
+  - id: q7
+    type: short_answer
+    prompt: "Khi nạp dữ liệu từ `raw_payments_staging` vào bảng sổ cái có `UNIQUE(idempotency_key)`, vì sao nên dùng `INSERT ... WHERE ... ON CONFLICT (idempotency_key) DO NOTHING` thay vì `INSERT` thường hoặc `INSERT OR REPLACE`?"
+    answer:
+      - "ON CONFLICT DO NOTHING bỏ qua dòng trùng idempotent và giữ nguyên bản ghi gốc"
+      - "idempotent"
+    explanation: "INSERT thường sẽ báo lỗi UNIQUE và ABORT toàn bộ câu lệnh khi gặp dù chỉ một dòng trùng khóa, làm batch không nạp được các dòng hợp lệ còn lại. INSERT OR REPLACE sẽ xóa dòng cũ rồi chèn dòng mới, làm mất entry_id gốc và lịch sử audit (có thể ảnh hưởng bảng con có FK tham chiếu). ON CONFLICT (idempotency_key) DO NOTHING bỏ qua an toàn các bản ghi trùng, giữ nguyên bản ghi gốc và đảm bảo chạy lại cùng batch nhiều lần vẫn cho kết quả giống nhau (idempotent). Mệnh đề WHERE (ví dụ WHERE true) giúp tránh nhầm lẫn cú pháp ON giữa JOIN và upsert trong SQLite."
+    difficulty: medium
+    tags: [idempotency, upsert, payment-ledger]
+
+  - id: q8
+    type: short_answer
+    prompt: "Sau khi nạp dữ liệu, tổng `balance` của `accounts` không khớp tổng `opening_balance + SUM(signed amount)` của `transactions`. Nêu 3 bước kiểm tra truy vấn theo đúng thứ tự để khoanh vùng nguyên nhân."
+    answer:
+      - "1) kiểm tra status và direction, 2) tìm duplicate và orphan row, 3) đối chiếu từng tài khoản"
+      - "status, direction, duplicate, orphan, per-account diff"
+    explanation: "1) Kiểm tra phạm vi trạng thái và giá trị chiều giao dịch: loại bỏ dòng không phải 'posted' (như 'reversed', 'pending') và liệt kê các direction không thuộc ('credit', 'debit') để tránh nhánh ELSE âm thầm trừ tiền. 2) Tìm các lỗi toàn vẹn cấu trúc trong transactions: nhóm theo idempotency_key HAVING COUNT(*) > 1 để bắt giao dịch nạp trùng, LEFT JOIN với accounts WHERE a.account_id IS NULL để bắt orphan row (kèm chạy PRAGMA foreign_key_check). 3) Đối chiếu theo từng tài khoản bằng LEFT JOIN từ accounts sang transactions hợp lệ để tính recorded_balance - (opening_balance + posted_net), giúp phát hiện các lỗi ngược dấu bù trừ nhau (diff > 0 gợi ý trùng debit hoặc thiếu credit; diff < 0 gợi ý thiếu cập nhật balance)."
+    difficulty: hard
+    tags: [reconciliation, debugging, payment-ledger]

@@ -4,12 +4,12 @@ questions:
     type: single_choice
     prompt: "Trên chuẩn SQL và PostgreSQL, điều gì xảy ra khi chạy câu lệnh `SELECT order_id, gross_amount - COALESCE(discount_amount, 0) AS net_amount FROM payment_orders WHERE net_amount >= 1000000 ORDER BY net_amount DESC;`?"
     options:
-      a: "Chạy thành công vì từ khoá SELECT đứng đầu câu query nên alias net_amount đã tồn tại cho cả WHERE lẫn ORDER BY."
-      b: "Báo lỗi ở WHERE vì theo logical query processing order, WHERE chạy trước SELECT nên alias net_amount chưa tồn tại; còn ORDER BY chạy sau SELECT nên dùng được alias."
+      a: "Báo lỗi ở WHERE vì theo logical query processing order, WHERE chạy trước SELECT nên alias net_amount chưa tồn tại; còn ORDER BY chạy sau SELECT nên dùng được alias."
+      b: "Chạy thành công vì từ khoá SELECT đứng đầu câu query nên alias net_amount đã tồn tại cho cả WHERE lẫn ORDER BY."
       c: "Báo lỗi ở cả WHERE lẫn ORDER BY vì column alias chỉ dùng để đặt tên cột hiển thị, không dùng được trong mệnh đề nào khác."
       d: "Chạy thành công nhưng WHERE tự coi net_amount là NULL nên trả về 0 dòng."
-    answer: b
-    explanation: "Engine thực thi theo thứ tự logic `FROM -> WHERE -> SELECT -> DISTINCT -> ORDER BY -> LIMIT`. Ở bước `WHERE`, danh sách `SELECT` chưa được tính nên `net_amount` chưa tồn tại (gây lỗi trên PostgreSQL/chuẩn SQL; phương án a nhầm lẫn thứ tự viết với thứ tự thực thi). Ngược lại, `ORDER BY` chạy sau `SELECT` nên dùng được alias (phương án c sai). DuckDB và SQLite có mở rộng riêng cho phép alias trong `WHERE`, nhưng không thuộc chuẩn SQL."
+    answer: a
+    explanation: "Engine thực thi theo thứ tự logic `FROM -> WHERE -> SELECT -> DISTINCT -> ORDER BY -> LIMIT`. Ở bước `WHERE`, danh sách `SELECT` chưa được tính nên `net_amount` chưa tồn tại (gây lỗi trên PostgreSQL/chuẩn SQL; phương án b nhầm lẫn thứ tự viết với thứ tự thực thi). Ngược lại, `ORDER BY` chạy sau `SELECT` nên dùng được alias (phương án c sai). DuckDB và SQLite có mở rộng riêng cho phép alias trong `WHERE`, nhưng không thuộc chuẩn SQL."
     difficulty: medium
     tags: [query-order, alias, where]
 
@@ -69,10 +69,10 @@ questions:
     options:
       a: "WHERE created_at BETWEEN '2026-10-02' AND '2026-10-02'"
       b: "WHERE created_at BETWEEN '2026-10-02 00:00:00' AND '2026-10-03 00:00:00'"
-      c: "WHERE created_at >= '2026-10-02 00:00:00' AND created_at < '2026-10-03 00:00:00'"
-      d: "WHERE CAST(created_at AS VARCHAR(20)) LIKE '2026-10-02%'"
-    answer: c
-    explanation: "Khoảng nửa mở `>= '2026-10-02 00:00:00' AND < '2026-10-03 00:00:00'` lấy trọn mọi thời điểm trong ngày `2026-10-02`, loại trừ chính xác mốc `00:00:00` của ngày `2026-10-03`, và giữ nguyên cột trần `created_at` cho index range scan. Phương án a chỉ khớp đúng mốc `00:00:00` (bỏ rơi cả ngày 02/10); phương án b dùng `BETWEEN` bao gồm cả cận trên nên lấy lọt giao dịch lúc `2026-10-03 00:00:00`; phương án d bọc hàm `CAST` quanh cột làm mất khả năng dùng B-tree index chuẩn trên `created_at`."
+      c: "WHERE CAST(created_at AS VARCHAR(20)) LIKE '2026-10-02%'"
+      d: "WHERE created_at >= '2026-10-02 00:00:00' AND created_at < '2026-10-03 00:00:00'"
+    answer: d
+    explanation: "Khoảng nửa mở `>= '2026-10-02 00:00:00' AND < '2026-10-03 00:00:00'` lấy trọn mọi thời điểm trong ngày `2026-10-02`, loại trừ chính xác mốc `00:00:00` của ngày `2026-10-03`, và giữ nguyên cột trần `created_at` cho index range scan. Phương án a chỉ khớp đúng mốc `00:00:00` (bỏ rơi cả ngày 02/10); phương án b dùng `BETWEEN` bao gồm cả cận trên nên lấy lọt giao dịch lúc `2026-10-03 00:00:00`; phương án c bọc hàm `CAST` quanh cột làm mất khả năng dùng B-tree index chuẩn trên `created_at`."
     difficulty: medium
     tags: [timestamp-filtering, between]
 

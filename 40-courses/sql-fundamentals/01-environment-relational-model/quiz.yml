@@ -1,0 +1,98 @@
+lesson: 01-environment-relational-model
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Bảng `transactions` có 12 dòng và một cột tên `amount` (không có cột `amout`). Trên SQLite build mặc định (Python `sqlite3` hoặc `sql.js`), câu `SELECT \"amout\" FROM transactions;` trả về gì?"
+    options:
+      a: "Báo lỗi `no such column: amout`."
+      b: "12 dòng, mỗi dòng là NULL vì cột không tồn tại."
+      c: "12 dòng, mỗi dòng chứa chuỗi `amout`."
+      d: "1 dòng chứa chuỗi `amout`."
+    answer: c
+    explanation: "Không có identifier nào tên `amout`, nên SQLite dùng fallback tương thích MySQL 3.x: coi chuỗi trong nháy kép là string literal (Quirks, mục 8). Một biểu thức hằng trong SELECT được tính cho mỗi dòng của FROM, nên ra 12 dòng chữ `amout`, không phải 1 dòng (d sai). Phương án a là kết quả khi bỏ nháy kép, khi đã tắt DQS, hoặc trong CLI `sqlite3` từ 3.41; PostgreSQL cũng báo lỗi. SQLite không tự thay cột lạ bằng NULL (b sai)."
+    difficulty: easy
+    tags: [sqlite-quirks, double-quoted-strings, identifiers]
+
+  - id: q2
+    type: single_choice
+    prompt: "Bảng `daily_balances(account_id, balance_date, closing_balance)` lưu số dư cuối ngày. Có 4 dòng nhưng `COUNT(DISTINCT account_id)` là 2. Phát biểu grain và lựa chọn khoá nào đúng?"
+    options:
+      a: "Một dòng là một tài khoản, nên `primary key` là `account_id`."
+      b: "Một dòng là số dư cuối ngày của một tài khoản trong một ngày, nên khoá là cặp (`account_id`, `balance_date`)."
+      c: "Một dòng là một ngày, nên khoá là `balance_date`."
+      d: "Grain không quan trọng; cứ chọn cột đầu tiên làm khoá rồi sửa sau."
+    answer: b
+    explanation: "Grain phải chốt trước: mỗi dòng là một tài khoản tại một ngày, nên chỉ cặp hai cột mới phân biệt được các dòng, và khoá phải là cặp đó. Phương án a là cái bẫy chính: `account_id` lặp lại (4 dòng, 2 tài khoản), nên khoá này sẽ từ chối ngày thứ hai hợp lệ của cùng một tài khoản. `balance_date` một mình cũng lặp vì nhiều tài khoản có cùng ngày (c sai). Chọn khoá trước khi hiểu grain (d) dẫn tới hoặc từ chối dòng hợp lệ, hoặc để lọt dòng trùng."
+    difficulty: medium
+    tags: [table-grain, primary-key, relational-model]
+
+  - id: q3
+    type: single_choice
+    prompt: "(Debug) Một bạn chạy setup lab bằng Python vào file `lab01.db`. Lần đầu ổn, lần thứ hai báo `table fx_rates already exists`. Cùng đoạn SQL đó dán vào web lab chạy bao nhiêu lần cũng không lỗi. Nguyên nhân đúng nhất là gì?"
+    options:
+      a: "sql.js mới hơn nên tự thêm `IF NOT EXISTS` vào mọi `CREATE TABLE`."
+      b: "Python `sqlite3` tự tạo lại bảng mỗi khi `connect()`."
+      c: "`PRAGMA foreign_keys` đang OFF trong Python nhưng ON trong sql.js."
+      d: "File `.db` giữ lại bảng từ lần chạy trước, còn web lab chạy mỗi bài trên một database mới trong bộ nhớ."
+    answer: d
+    explanation: "`sqlite3.connect('lab01.db')` mở lại cùng một file, nên bảng tạo ở lần trước vẫn còn và `CREATE TABLE` lần hai báo lỗi. sql.js dùng một virtual database file trong bộ nhớ, không lưu xuống đĩa, và web lab tạo database mới cho mỗi bài. Không engine nào tự thêm `IF NOT EXISTS` (a sai); Python không tự tạo bảng (b sai); `foreign_keys` mặc định OFF trên mọi connection mới ở cả hai môi trường và không liên quan tới lỗi này (c sai). Cách sửa: setup bắt đầu bằng `DROP TABLE IF EXISTS`."
+    difficulty: medium
+    tags: [lab-environment, sql-js, python-sqlite3, debugging]
+
+  - id: q4
+    type: true_false
+    prompt: "Với Python 3.12 và thiết lập mặc định, script sau chạy trên file `lab01.db` đã có bảng `fx_rates`: `con = sqlite3.connect('lab01.db'); con.execute(\"INSERT INTO fx_rates VALUES ('2026-11-04', 'USD', 26400)\"); con.close()` (không gọi `commit()`). Khẳng định: mở lại file thì dòng ngày 2026-11-04 không còn."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: a
+    explanation: "Đúng. Mặc định `autocommit` là `LEGACY_TRANSACTION_CONTROL`: khi `isolation_level` khác `None` và chưa có transaction nào đang mở, Python tự mở transaction trước `INSERT` (cũng như `UPDATE`, `DELETE`, `REPLACE`), và thay đổi chỉ được lưu khi gọi `con.commit()`. `close()` không tự commit, nên transaction đang mở bị rollback và dòng mất. Người chọn Sai thường nghĩ mỗi câu tự commit như trên web lab sql.js; đó là hành vi autocommit của SQLite khi không ai mở transaction, không phải hành vi mặc định của module Python. Chi tiết ở bài 07."
+    difficulty: medium
+    tags: [python-sqlite3, transactions-intro, lab-environment]
+
+  - id: q5
+    type: multi_choice
+    prompt: "Bảng `transactions` có các cột `txn_id`, `account_id`, `amount`, `status`. Những câu nào chạy KHÔNG báo lỗi trên SQLite build mặc định nhưng cho kết quả khác ý định của người viết?"
+    options:
+      a: "SELECT txn_id, \"amout\" FROM transactions;"
+      b: "SELECT txn_id, amout FROM transactions;"
+      c: "SELECT txn_id amount FROM transactions;"
+      d: "SELECT * FROM txns;"
+    answer: [a, c]
+    explanation: "Phương án a chạy được vì `\"amout\"` không khớp cột nào nên thành chuỗi `'amout'` trên mọi dòng. Phương án c chạy được vì thiếu dấu phẩy: `amount` thành alias của `txn_id`, kết quả chỉ có một cột. Phương án b báo `no such column: amout` (không có nháy kép thì không có fallback), và d báo `no such table: txns`. Hai câu báo lỗi thực ra an toàn hơn, vì bạn biết ngay là sai."
+    difficulty: hard
+    tags: [silent-errors, identifiers, debugging]
+
+  - id: q6
+    type: short_answer
+    prompt: "Chạy `SELECT amount FORM transactions;` (gõ nhầm FROM thành FORM), SQLite báo `near \"X\": syntax error`. X là token nào? (chỉ ghi token)"
+    answer: ["transactions", "\"transactions\""]
+    explanation: "`FORM` không phải keyword nên parser hiểu nó là alias của `amount` (như `amount AS FORM`). Parser chỉ kẹt khi gặp token tiếp theo là `transactions`, nên báo `near \"transactions\": syntax error`. Bài học: lỗi thật thường nằm ngay trước token được báo, ở đây là chữ `FORM`, chứ không phải ở `transactions`."
+    difficulty: medium
+    tags: [error-messages, syntax-error]
+
+  - id: q7
+    type: single_choice
+    prompt: "Bạn cần lọc ghi chú có nội dung đúng bằng it's posted (có dấu nháy đơn). Cách viết string literal nào đúng chuẩn SQL và chạy đúng trên cả SQLite lẫn PostgreSQL?"
+    options:
+      a: "\"it's posted\""
+      b: "'it\\'s posted'"
+      c: "`it's posted`"
+      d: "'it''s posted'"
+    answer: d
+    explanation: "String literal dùng nháy đơn, và dấu nháy đơn bên trong được viết bằng hai dấu nháy liền nhau (tài liệu SQLite Expressions, mục Literal Values). Phương án a dựa vào quirk double-quoted string của SQLite và là identifier trên PostgreSQL. Phương án b dùng backslash escape kiểu C, mà SQLite ghi rõ là không hỗ trợ vì không phải chuẩn SQL. Phương án c là cú pháp identifier kiểu MySQL mà SQLite chấp nhận để tương thích, không phải chuỗi."
+    difficulty: easy
+    tags: [string-literals, quoting]
+
+  - id: q8
+    type: single_choice
+    prompt: "(Debug) Bảng `transactions` có cột `txn_type` (giá trị chữ, trong đó có `'fee'`) và cột `fee` (phí thu kèm, số nguyên). Câu `SELECT txn_id FROM transactions WHERE txn_type = \"fee\";` ra 0 dòng dù có 2 giao dịch thu phí. Còn `WHERE status = \"posted\"` lại ra đúng. Giải thích nào đúng?"
+    options:
+      a: "So sánh chuỗi trên SQLite không phân biệt hoa thường nên `\"fee\"` không khớp."
+      b: "Giá trị `'fee'` trong bảng có khoảng trắng thừa ở cuối."
+      c: "`\"fee\"` khớp với cột thật `fee` nên là identifier; điều kiện thành so `txn_type` với số trong cột `fee`. `\"posted\"` không khớp cột nào nên mới thành chuỗi."
+      d: "SQLite chỉ chấp nhận chuỗi nháy kép trong SELECT, không chấp nhận trong WHERE."
+    answer: c
+    explanation: "SQLite luôn ưu tiên hiểu nháy kép là identifier; chỉ khi không khớp tên nào mới dùng fallback string literal. `fee` là một cột thật, nên điều kiện so chữ với số và không dòng nào bằng nhau. `posted` không phải tên cột nên thành chuỗi `'posted'` và ra đúng nhờ may mắn. Phương án d sai vì fallback áp dụng ở mọi chỗ được phép đặt chuỗi, kể cả WHERE, như chính ví dụ `status = \"posted\"` cho thấy. Phương án a sai vì so sánh chuỗi mặc định (BINARY) có phân biệt hoa thường, và vấn đề ở đây không phải hoa thường. Không có dữ liệu nào gợi ý khoảng trắng thừa (b). Sửa: `WHERE txn_type = 'fee'`."
+    difficulty: hard
+    tags: [double-quoted-strings, identifiers, debugging]

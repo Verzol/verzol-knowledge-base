@@ -11,6 +11,8 @@ import {
 import { useApp } from '../context/AppContext'
 import { MarkdownView } from '../components/MarkdownView'
 import { SqlLabPane } from '../components/SqlLabPane'
+import { TextLabPane } from '../components/TextLabPane'
+import { LessonSummaryRail } from '../components/LessonSummaryRail'
 import { QuizPanel } from '../components/QuizPanel'
 import { LessonPicker } from '../components/LessonPicker'
 import {
@@ -126,6 +128,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
   const nextLesson = lessonIdx < course.lessons.length - 1 ? course.lessons[lessonIdx + 1] : null
   const hubNote = course.hubNotePath ? notesByPath[course.hubNotePath] : null
   const hasLab = Boolean(lesson.lab)
+  const isSqlLab = lesson.lab?.ext === 'sql'
 
   return (
     <div className="h-full flex flex-col bg-[var(--bg-app)]">
@@ -256,7 +259,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
         >
           {([
             ['lesson', 'Bài giảng & Quiz'],
-            ['lab', 'SQL Lab'],
+            ['lab', isSqlLab ? 'SQL Lab' : 'Bài tập Lab'],
           ] as const).map(([pane, label]) => (
             <button
               key={pane}
@@ -334,7 +337,7 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
 
             {/* Detailed Lesson Content (100% preserved!) */}
             <div ref={leftScrollRef} className="flex-1 overflow-y-auto px-6 md:px-8 py-7 pb-24">
-              <div className={layoutMode === 'reading' ? 'max-w-3xl mx-auto' : 'max-w-none kb-prose-split'}>
+              <div className={!hasLab || layoutMode === 'reading' ? 'max-w-3xl mx-auto' : 'max-w-none kb-prose-split'}>
                 {leftTab === 'theory' ? (
                   <div className="space-y-6">
                     <div>
@@ -358,7 +361,9 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
                     {lesson.quiz && (
                       <div className="p-5 rounded-2xl border-2 border-[#cde3fa] dark:border-blue-900/60 bg-[#eaf5ff]/60 dark:bg-blue-950/20 flex items-center justify-between gap-4">
                         <div className="text-sm font-semibold">
-                          Làm xong Lab rồi? Thử sức với {lesson.quiz.questions.length} câu Quiz nhé!
+                          {hasLab
+                            ? `Làm xong Lab rồi? Thử sức với ${lesson.quiz.questions.length} câu Quiz nhé!`
+                            : `Đọc xong bài rồi? Thử sức với ${lesson.quiz.questions.length} câu Quiz nhé!`}
                         </div>
                         <button
                           type="button"
@@ -395,13 +400,31 @@ export function CourseStudioPage({ onOpenSidebar }: { onOpenSidebar?: () => void
             style={layoutMode === 'split' ? { width: `${100 - splitPct}%` } : { width: '100%' }}
             className={`h-full min-h-[420px] max-lg:!w-full ${mobilePane !== 'lab' ? 'max-lg:hidden' : ''}`}
           >
-            <SqlLabPane
-              courseSlug={course.slug}
-              lessonId={lesson.id}
-              lab={lesson.lab}
-              requestedTab={requestedLabTab}
-            />
+            {isSqlLab ? (
+              <SqlLabPane
+                courseSlug={course.slug}
+                lessonId={lesson.id}
+                lab={lesson.lab}
+                requestedTab={requestedLabTab}
+              />
+            ) : (
+              <TextLabPane
+                courseSlug={course.slug}
+                lessonId={lesson.id}
+                lab={lesson.lab}
+                requestedTab={requestedLabTab}
+              />
+            )}
           </div>
+        )}
+
+        {!hasLab && leftTab === 'theory' && (
+          <LessonSummaryRail
+            note={note}
+            quiz={lesson.quiz}
+            hubNote={hubNote}
+            onOpenQuiz={() => switchLeftTab('quiz')}
+          />
         )}
       </div>
     </div>

@@ -116,8 +116,8 @@ This creates `idempotent-data-pipeline.en.md` next to the original, with the sec
 ## Take a quiz
 
 ```bash
-python scripts/quiz.py 40-courses/sql-fundamentals/01-select-basics/quiz.yml
-python scripts/quiz.py 40-courses/sql-fundamentals/02-aggregation/quiz.yml --shuffle
+python scripts/quiz.py 40-courses/sql-fundamentals/01-environment-relational-model/quiz.yml
+python scripts/quiz.py 40-courses/sql-fundamentals/02-query-review/quiz.yml --shuffle
 python scripts/quiz.py --course 40-courses/sql-fundamentals
 ```
 

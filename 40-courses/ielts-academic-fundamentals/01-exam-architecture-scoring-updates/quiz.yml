@@ -1,0 +1,98 @@
+lesson: 01-exam-architecture-scoring-updates
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Một thí sinh đạt điểm thành phần Listening 7.5, Reading 7.5, Writing 6.5, Speaking 7.0. Trung bình chính xác, Overall Band Score chính thức, và mức tăng tối thiểu cần thiết để đạt Overall 7.5 lần lượt là bao nhiêu?"
+    options:
+      a: "7.125 | Overall 7.5 | Đã đạt mục tiêu"
+      b: "7.125 | Overall 7.0 | Cần tăng tối thiểu +1.0 tổng điểm band"
+      c: "7.125 | Overall 7.0 | Cần tăng tối thiểu +0.5 ở 1 kỹ năng bất kỳ"
+      d: "7.250 | Overall 7.5 | Đã đạt mục tiêu"
+    answer: c
+    explanation: "Tổng 4 kỹ năng là 28.5, trung bình là 28.5 / 4 = 7.125, làm tròn xuống thành Overall 7.0 (không phải 7.5 như a hay d). Chỉ cần tăng +0.5 ở 1 kỹ năng, tổng lên 29.0, trung bình đạt 7.250 và được làm tròn lên Overall 7.5 (nên b sai khi đòi hỏi +1.0)."
+    difficulty: medium
+    tags: [scoring, overall-rounding, roi-strategy]
+
+  - id: q2
+    type: single_choice
+    prompt: "Thí sinh B đang có hồ sơ L 8.0, R 7.5, W 6.5, S 7.0 (Overall 7.5). Ở lần thi tiếp theo, thí sinh nâng Writing lên 7.0 (+0.5) và Speaking lên 7.5 (+0.5), giữ nguyên L và R. Overall Band Score mới sẽ là bao nhiêu?"
+    options:
+      a: "Vẫn là 7.5 vì trung bình mới đạt 7.500, vẫn cách ngưỡng 7.750 của Band 8.0 tới 0.25 điểm trung bình."
+      b: "Tăng lên 8.0 vì đã nâng tổng cộng +1.0 điểm band so với mức 7.5 ban đầu."
+      c: "Tăng lên 8.0 vì trung bình mới là 7.750."
+      d: "Giảm xuống 7.0 vì Writing và Speaking chỉ đạt 7.0-7.5."
+    answer: a
+    explanation: "Tổng điểm mới là 8.0 + 7.5 + 7.0 + 7.5 = 30.0, trung bình đúng 7.500 nên Overall vẫn là 7.5. Để lên Overall 8.0 cần trung bình >= 7.750 (tổng >= 31.0), tức cần tăng thêm +2.0 từ mức tổng 29.0 ban đầu; b và c tính sai ngưỡng tổng điểm."
+    difficulty: medium
+    tags: [scoring, overall-rounding, threshold-cliff]
+
+  - id: q3
+    type: single_choice
+    prompt: "So sánh hai kịch bản IELTS Academic Writing: Kịch bản 1 (Task 1 = 6.0, Task 2 = 7.5) và Kịch bản 2 (Task 1 = 7.5, Task 2 = 6.0). Điểm trung bình có trọng số chính xác của hai kịch bản lần lượt là bao nhiêu?"
+    options:
+      a: "6.75 và 6.75 (vì hai bài có trọng số bằng nhau)"
+      b: "6.50 và 7.00 (vì Task 1 chiếm 2/3 điểm Writing)"
+      c: "7.00 và 6.75 (vì Task 2 luôn kéo điểm lên tối thiểu 6.75)"
+      d: "7.00 và 6.50 (vì Task 1 chiếm 1/3 và Task 2 chiếm 2/3 điểm Writing)"
+    answer: d
+    explanation: "Trong IELTS Writing, Task 2 có trọng số gấp đôi Task 1: (T1 + 2 x T2) / 3. Kịch bản 1 cho (6.0 + 15.0) / 3 = 7.00; Kịch bản 2 cho (7.5 + 12.0) / 3 = 6.50. Đáp án a sai vì nhầm trọng số 50/50; đáp án b đảo ngược trọng số của Task 1 và Task 2."
+    difficulty: easy
+    tags: [writing-weighting, scoring]
+
+  - id: q4
+    type: true_false
+    prompt: "Theo Public Band Descriptors cập nhật tháng 5/2023, một bài IELTS Writing Task 2 dài 242 từ sẽ tự động bị trừ cố định 1.0 band ở tiêu chí Task Response bất kể chất lượng lập luận."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Bản cập nhật tháng 5/2023 không áp dụng mức trừ điểm cố định tự động theo số từ (chỉ có ngưỡng sàn cứng: bài từ 20 từ trở xuống bị chặn ở Band 1). Bài viết thiếu từ sẽ giảm điểm tự nhiên nếu không đủ dung lượng để phát triển ý (TR/TA) hoặc thiếu dữ liệu ngôn ngữ để chứng minh vốn từ và ngữ pháp (LR/GRA)."
+    difficulty: medium
+    tags: [band-descriptors-2023, word-count, writing]
+
+  - id: q5
+    type: multi_choice
+    prompt: "Những nhận định nào sau đây là ĐÚNG về bản cập nhật Public Writing Band Descriptors tháng 5/2023?"
+    options:
+      a: "Minh bạch hóa bộ tiêu chí chấm Writing bằng cách xóa bỏ khoảng cách giữa bản nội bộ của giám khảo và bản công khai."
+      b: "Gộp Coherence and Cohesion vào Task Response để rút gọn từ 4 tiêu chí xuống còn 3 tiêu chí."
+      c: "In đậm các yếu tố giới hạn trần điểm (limiting features) và quy định rõ ngưỡng sàn Band 1 cho bài viết từ 20 từ trở xuống."
+      d: "Xóa bỏ hoàn toàn khuyến nghị độ dài 150 từ (Task 1) và 250 từ (Task 2) khỏi đề thi."
+    answer: [a, c]
+    explanation: "a và c đúng theo bản Public Writing Band Descriptors tháng 5/2023 (lưu ý: đợt cập nhật tháng 5/2023 áp dụng cho Writing, không thay đổi Speaking Band Descriptors). b sai vì Writing vẫn chấm theo đúng 4 tiêu chí độc lập có trọng số 25% mỗi tiêu chí. d sai vì đề thi vẫn giữ hướng dẫn tối thiểu 150 từ và 250 từ; điều thay đổi là minh bạch hóa việc không áp dụng mức phạt trừ band cố định."
+    difficulty: medium
+    tags: [band-descriptors-2023, transparency]
+
+  - id: q6
+    type: single_choice
+    prompt: "Một thí sinh thi IELTS Academic on Computer ngày 01/03/2026 tại trung tâm có hỗ trợ OSR và nhận kết quả ngày 04/03/2026 (L 8.0, R 8.0, W 6.5, S 7.5). Nhận định nào sau đây về IELTS One Skill Retake (OSR) là chính xác?"
+    options:
+      a: "Cửa sổ 60 ngày dương lịch được tính từ ngày nhận kết quả 04/03/2026."
+      b: "Thí sinh phải hoàn thành OSR trong vòng 60 ngày dương lịch kể từ ngày thi gốc 01/03/2026 (hạn chót 30/04/2026) và phải tự kiểm tra xem tổ chức nhận hồ sơ có chấp nhận OSR hay không."
+      c: "Mọi trường đại học và cơ quan di trú chấp nhận IELTS đều mặc định chấp nhận kết quả OSR."
+      d: "Nếu điểm Writing khi thi OSR bị tụt xuống 6.0, TRF gốc (Writing 6.5) sẽ tự động bị hủy hiệu lực."
+    answer: b
+    explanation: "Quy định chính thức của IELTS: OSR phải hoàn thành trong vòng 60 ngày dương lịch tính từ ngày thi gốc (nên a sai), và quyền chấp nhận OSR tùy thuộc vào từng tổ chức nhận điểm (nên c sai). Ngoài ra, thí sinh được chọn nộp TRF gốc hoặc TRF mới (nên d sai)."
+    difficulty: hard
+    tags: [one-skill-retake, test-report-form, eligibility]
+
+  - id: q7
+    type: multi_choice
+    prompt: "Những nhận định nào sau đây là ĐÚNG về quy đổi điểm Listening/Reading và hình thức thi IELTS on Computer?"
+    options:
+      a: "Mỗi câu trả lời đúng trong Listening và Academic Reading được 1 điểm và không bị trừ điểm cho câu sai."
+      b: "Khi thi IELTS on Computer, thí sinh vẫn được cộng thêm 10 phút cuối giờ Listening để chép đáp án."
+      c: "Do cơ chế statistical equating giữa các phiên bản đề, các mốc như ~30/40 = Band 7.0 hay ~35/40 = Band 8.0 chỉ là mức tham khảo chứ không cố định tuyệt đối."
+      d: "Tùy chọn Writing on Paper (trên IELTS on Computer) được áp dụng cho cả bài thi IELTS for UKVI."
+    answer: [a, c]
+    explanation: "a và c đúng theo quy định chính thức trên ielts.org. b sai vì IELTS on Computer chỉ có khoảng 2 phút kiểm tra cuối giờ Listening (10 phút transfer time chỉ có ở thi giấy). d sai vì Writing on Paper không áp dụng cho IELTS for UKVI."
+    difficulty: hard
+    tags: [raw-score-equating, exam-format, computer-delivered]
+
+  - id: q8
+    type: short_answer
+    prompt: "Một thí sinh đạt L 8.5, R 8.0, W 7.0, S 7.0 (trung bình 7.625, Overall 7.5). Tổng số điểm band tối thiểu cần tăng thêm trên 4 kỹ năng để chạm Overall 8.0 là bao nhiêu (chỉ ghi con số, ví dụ: 0.5)?"
+    answer: ["0.5", "+0.5"]
+    explanation: "Tổng 4 kỹ năng là 8.5 + 8.0 + 7.0 + 7.0 = 30.5 -> trung bình 30.5 / 4 = 7.625 -> làm tròn xuống thành Overall 7.5. Để chạm ngưỡng Overall 8.0 (trung bình 7.750, tổng 31.0), thí sinh chỉ cần tăng đúng +0.5 ở 1 kỹ năng bất kỳ."
+    difficulty: easy
+    tags: [scoring, overall-rounding, calculation]

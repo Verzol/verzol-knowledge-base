@@ -1,0 +1,98 @@
+lesson: 03-joins-cardinality
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Bảng `customers` có 1,000 khách: 600 khách có ít nhất một đơn `'settled'`, 250 khách chỉ có đơn `'pending'` hoặc `'cancelled'`, 150 khách chưa có đơn nào. Câu `SELECT c.customer_id, COUNT(o.order_id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE o.status = 'settled' GROUP BY c.customer_id;` trả về bao nhiêu dòng?"
+    options:
+      a: "600 dòng, vì WHERE chạy sau khi ghép và loại mọi dòng có o.status khác 'settled' hoặc NULL."
+      b: "1,000 dòng, vì LEFT JOIN luôn giữ mọi dòng của bảng bên trái."
+      c: "750 dòng, vì 150 khách chưa có đơn vẫn được giữ lại với số đếm 0."
+      d: "850 dòng, vì chỉ 150 khách chưa có đơn bị loại."
+    answer: a
+    explanation: "Điều kiện ở `WHERE` chạy sau khi `LEFT JOIN` đã tạo bảng ảo. Dòng `NULL-extended` của 150 khách chưa có đơn cho `NULL = 'settled'` là `UNKNOWN`, còn dòng của 250 khách chỉ có đơn pending/cancelled cho `FALSE`, nên cả hai nhóm bị loại và còn 600 dòng, đúng như `INNER JOIN`. Phương án b sai vì `LEFT JOIN` chỉ đảm bảo giữ dòng bên trái trong bảng ảo của bước `FROM`, không chống lại được `WHERE` chạy sau đó."
+    difficulty: medium
+    tags: [left-join, on-vs-where, null-handling]
+
+  - id: q2
+    type: multi_choice
+    prompt: "Bảng `customers` có 1,000 khách: 600 khách có ít nhất một đơn `'settled'`, 250 khách chỉ có đơn `'pending'` hoặc `'cancelled'`, 150 khách chưa có đơn nào. Những câu query nào trả về đủ 1,000 dòng VÀ số đơn `'settled'` đúng (0 cho khách không có đơn settled)?"
+    options:
+      a: "LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'settled', rồi SELECT COUNT(o.order_id) ... GROUP BY c.customer_id"
+      b: "LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE o.status = 'settled' OR o.order_id IS NULL, rồi SELECT COUNT(o.order_id) ... GROUP BY c.customer_id"
+      c: "LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'settled', rồi SELECT COUNT(*) ... GROUP BY c.customer_id"
+      d: "LEFT JOIN orders o ON o.customer_id = c.customer_id (không lọc status), rồi SELECT COUNT(CASE WHEN o.status = 'settled' THEN 1 END) ... GROUP BY c.customer_id"
+    answer: [a, d]
+    explanation: "Phương án a lọc bảng phải ngay trong `ON` nên mọi khách vẫn còn, và `COUNT(o.order_id)` bỏ qua `NULL` nên khách không có đơn settled ra 0. Phương án d giữ mọi dòng rồi dùng conditional aggregation: `CASE` trả `NULL` cho đơn không settled, và `COUNT` không đếm `NULL`. Phương án b chỉ ra 750 dòng: nó cứu được 150 khách chưa có đơn nhưng vẫn mất 250 khách có đơn pending/cancelled, vì dòng của họ đã khớp với một đơn chứ không phải dòng `NULL-extended`. Phương án c đủ 1,000 dòng nhưng `COUNT(*)` đếm cả dòng `NULL-extended`, nên khách không có đơn settled ra 1."
+    difficulty: hard
+    tags: [left-join, on-vs-where, count, conditional-aggregation]
+
+  - id: q3
+    type: true_false
+    prompt: "Câu `SELECT c.customer_id, o.order_id FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id AND c.segment = 'premium';` chỉ trả về các khách hàng thuộc hạng `'premium'`."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Trong `LEFT JOIN`, điều kiện ở `ON` chỉ quyết định dòng nào được KHỚP, không bao giờ loại dòng của bảng bên trái. Khách không phải premium vẫn xuất hiện, chỉ là cột `o.order_id` bằng `NULL`. Muốn giới hạn tập khách theo cột của bảng trái, phải đặt `c.segment = 'premium'` ở `WHERE`. Người chọn Đúng đang nhầm điều kiện `ON` với một bộ lọc chung."
+    difficulty: medium
+    tags: [left-join, on-vs-where]
+
+  - id: q4
+    type: single_choice
+    prompt: "Trong dữ liệu của Lab 03, khách 208 chưa có đơn nào (bảng `orders` có cột `order_id`, `customer_id`; bảng `order_items` có cột `order_id`). Với `FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id JOIN order_items oi ON oi.order_id = o.order_id`, khách 208 xuất hiện thế nào trong kết quả?"
+    options:
+      a: "Xuất hiện một dòng, các cột của orders và order_items đều NULL."
+      b: "Không xuất hiện, vì join lồng từ trái sang phải; dòng NULL-extended của 208 có o.order_id NULL nên điều kiện của INNER JOIN với order_items là UNKNOWN và dòng bị loại."
+      c: "Câu query báo lỗi vì không được trộn LEFT JOIN và INNER JOIN trong cùng một FROM."
+      d: "Xuất hiện một dòng nếu SELECT dùng COUNT(*), và không xuất hiện nếu dùng COUNT(oi.item_id)."
+    answer: b
+    explanation: "Không có ngoặc tròn, các JOIN lồng từ trái sang phải: `(customers LEFT JOIN orders) JOIN order_items`. Dòng `NULL-extended` của 208 đem `oi.order_id = NULL` ra so sánh, nhận `UNKNOWN`, nên inner join loại dòng này. Kết quả là phần outer bị mất. Phương án a chỉ đúng khi join thứ hai cũng là `LEFT JOIN` (hoặc khi inner join được đặt trong ngoặc bên trong nhánh tuỳ chọn). Phương án c sai vì trộn các loại join là hợp lệ."
+    difficulty: medium
+    tags: [left-join, join-order, null-handling]
+
+  - id: q5
+    type: single_choice
+    prompt: "Đơn 9001 có 4 dòng `order_items` với tổng `item_amount` là 1,000,000 VND và có 3 dòng `shipments`. Câu `SELECT SUM(oi.item_amount) FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN shipments s ON s.order_id = o.order_id WHERE o.order_id = 9001;` trả về bao nhiêu?"
+    options:
+      a: "1,000,000"
+      b: "4,000,000"
+      c: "3,000,000"
+      d: "12,000,000"
+    answer: c
+    explanation: "order_items và shipments là hai nhánh 1:N độc lập của orders, nên join tạo ra 4 x 3 = 12 dòng. Mỗi item xuất hiện 3 lần (một lần cho mỗi kiện), nên tổng bị nhân 3: 3,000,000. Phương án d nhầm số dòng (12) với hệ số nhân của tổng: mỗi item chỉ lặp theo số shipments, không lặp theo số items. Phương án a là kết quả đúng nghiệp vụ, chỉ đạt được khi tiền tổng hợp từng nhánh trước khi join."
+    difficulty: medium
+    tags: [join-fan-out, cardinality, aggregation]
+
+  - id: q6
+    type: short_answer
+    prompt: "Đơn 9002 có 3 dòng hàng với `item_amount` là 400000, 400000 và 200000, và có 2 kiện giao. Khi JOIN trực tiếp orders với order_items và shipments, `SUM(DISTINCT oi.item_amount)` của đơn này trả về số nào? (chỉ ghi số, không dấu phân cách)"
+    answer: ["600000", "600,000", "600.000"]
+    explanation: "Sau join có 3 x 2 = 6 dòng, nhưng `SUM(DISTINCT)` loại trùng theo GIÁ TRỊ: tập giá trị khác nhau là {400000, 200000}, nên tổng là 600000 thay vì 1,000,000 đúng nghiệp vụ. Đây là lý do `DISTINCT` không phải cách sửa fan-out: nó gộp nhầm hai dòng hàng khác nhau có cùng giá. Cách sửa đúng là tiền tổng hợp order_items theo order_id trước khi join."
+    difficulty: medium
+    tags: [join-fan-out, distinct, aggregation]
+
+  - id: q7
+    type: single_choice
+    prompt: "Bảng `customers` có 8 khách (201 đến 208). Bảng `blacklist` có 3 dòng với `customer_id` là 205, 209 và NULL. Câu `SELECT COUNT(*) FROM customers WHERE customer_id NOT IN (SELECT customer_id FROM blacklist);` trả về bao nhiêu?"
+    options:
+      a: "7, vì chỉ khách 205 bị loại."
+      b: "6, vì dòng NULL bị coi như một khách bị chặn nữa."
+      c: "Báo lỗi vì subquery của NOT IN không được chứa NULL."
+      d: "0, vì với mọi khách không bị chặn, biểu thức có vế customer_id <> NULL là UNKNOWN nên NOT IN không bao giờ TRUE."
+    answer: d
+    explanation: "`x NOT IN (205, 209, NULL)` tương đương `x <> 205 AND x <> 209 AND x <> NULL`. Vế cuối luôn `UNKNOWN`, nên với khách không bị chặn kết quả là `UNKNOWN`, còn với 205 là `FALSE`. `WHERE` chỉ giữ `TRUE`, nên ra 0. PostgreSQL Documentation nêu rõ: khi không có giá trị bằng và có ít nhất một dòng NULL bên phải, `NOT IN` trả về null chứ không phải true. Phương án a là kết quả mà người ta mong đợi, chỉ đạt được với `NOT EXISTS` hoặc khi lọc `WHERE customer_id IS NOT NULL` trong subquery."
+    difficulty: medium
+    tags: [anti-join, not-in, null-handling, three-valued-logic]
+
+  - id: q8
+    type: multi_choice
+    prompt: "Cột `blacklist.customer_id` cho phép NULL. Những cách viết anti-join nào dưới đây luôn trả về đúng các khách KHÔNG bị chặn trên PostgreSQL và SQLite?"
+    options:
+      a: "WHERE NOT EXISTS (SELECT 1 FROM blacklist b WHERE b.customer_id = c.customer_id)"
+      b: "LEFT JOIN blacklist b ON b.customer_id = c.customer_id WHERE b.entry_id IS NULL"
+      c: "WHERE c.customer_id NOT IN (SELECT customer_id FROM blacklist WHERE customer_id IS NOT NULL)"
+      d: "WHERE NOT (c.customer_id IN (SELECT customer_id FROM blacklist))"
+    answer: [a, b, c]
+    explanation: "Phương án a chỉ hỏi có dòng khớp hay không; dòng NULL cho `NULL = x` là `UNKNOWN`, tức là không khớp, và `EXISTS` chỉ trả về TRUE hoặc FALSE. Phương án b giữ dòng NULL-extended bằng cách kiểm tra khoá chính `entry_id` (khoá này không bao giờ NULL khi đã khớp). Phương án c loại NULL khỏi subquery trước khi so sánh. Phương án d vẫn dính bẫy: với khách không bị chặn, `IN` trả về `UNKNOWN`, và `NOT UNKNOWN` vẫn là `UNKNOWN`, nên kết quả là 0 dòng giống hệt `NOT IN`."
+    difficulty: hard
+    tags: [anti-join, not-exists, not-in, null-handling]

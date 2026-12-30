@@ -12,6 +12,7 @@ sources:
   - "https://use-the-index-luke.com/sql/explain-plan"
 related:
   - ../10-knowledge/data-engineering/sql-for-analytics.md
+  - ../10-knowledge/data-engineering/sql-fundamentals.md
 ---
 
 ## Thông tin nguồn
@@ -36,3 +37,4 @@ related:
 ## Liên quan
 
 - [SQL for analytics](../10-knowledge/data-engineering/sql-for-analytics.md)
+- [SQL fundamentals](../10-knowledge/data-engineering/sql-fundamentals.md)

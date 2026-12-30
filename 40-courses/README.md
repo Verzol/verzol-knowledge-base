@@ -22,6 +22,6 @@ Structured courses with lessons, runnable labs and YAML quizzes:
 - Unstructured seed captures or unverified drafts: keep personal notes in `10-knowledge/`.
 - Questions written as prose in Markdown: quizzes are always YAML files.
 
-Take a quiz: `python scripts/quiz.py 40-courses/sql-fundamentals/01-select-basics/quiz.yml`
+Take a quiz: `python scripts/quiz.py 40-courses/sql-fundamentals/01-environment-relational-model/quiz.yml`
 Whole course: `python scripts/quiz.py --course 40-courses/sql-fundamentals`
 Add a lesson: `python scripts/new_note.py lesson "<title>" --course <course>`

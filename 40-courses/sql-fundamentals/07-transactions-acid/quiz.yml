@@ -1,0 +1,120 @@
+lesson: 07-transactions-acid
+questions:
+  - id: q1
+    type: single_choice
+    prompt: |
+      (Debug) Script Python 3.12 dưới đây chạy không lỗi, nhưng mở lại file `bank.db` thì số dư tài khoản 1 không đổi. Nguyên nhân và cách sửa đúng là gì?
+
+      ```python
+      import sqlite3
+      con = sqlite3.connect("bank.db")
+      con.execute("UPDATE accounts SET balance = balance - 100000 WHERE account_id = 1")
+      con.close()
+      ```
+    options:
+      a: "SQLite chạy mọi lệnh ở autocommit nên UPDATE đã được commit; số dư không đổi là do hệ điều hành cache file `.db`."
+      b: "`con.close()` luôn tự commit, nên nguyên nhân chắc chắn là `WHERE account_id = 1` không khớp dòng nào."
+      c: "Ở chế độ mặc định (`autocommit` là `LEGACY_TRANSACTION_CONTROL`, `isolation_level` là `''`), module ngầm mở transaction trước `UPDATE`; đóng kết nối mà không `commit()` thì thay đổi bị bỏ. Sửa bằng `con.commit()` trước `close()` hoặc bọc lệnh trong `with con:`."
+      d: "`execute()` chỉ chạy trên bộ nhớ đệm; phải dùng `executescript()` thì thay đổi mới ghi xuống file."
+    answer: c
+    explanation: "Theo tài liệu Python sqlite3, khi `isolation_level` không phải `None` ở chế độ legacy, module ngầm mở transaction trước `INSERT`, `UPDATE`, `DELETE`, `REPLACE`, và `close()` không thực hiện commit nào ('Make sure to commit() before closing to avoid losing pending changes'). Phương án b sai ở tiền đề: `close()` không tự commit; một `WHERE` không khớp cũng làm số dư không đổi, nhưng đó không phải lỗi transaction đang được hỏi. Phương án a sai vì module Python đã tắt autocommit của SQLite bằng `BEGIN` ngầm. Phương án d sai: `execute()` ghi thật, `executescript()` chỉ commit transaction đang treo trước khi chạy script."
+    difficulty: easy
+    tags: [python-sqlite3, autocommit, debugging]
+
+  - id: q2
+    type: single_choice
+    prompt: "Bảng sổ cái có `txn_id` lớn nhất đã commit là 10 (với SQLite: `INTEGER PRIMARY KEY AUTOINCREMENT`, `sqlite_sequence.seq = 10`; với PostgreSQL: `GENERATED ALWAYS AS IDENTITY`, sequence vừa cấp 10, chỉ một phiên đang chạy). Chạy `BEGIN; INSERT ...; ROLLBACK;` rồi một `INSERT` thành công. Lần insert thành công nhận `txn_id` bao nhiêu trên mỗi engine?"
+    options:
+      a: "SQLite: 11. PostgreSQL: 12."
+      b: "SQLite: 12. PostgreSQL: 11."
+      c: "Cả hai đều là 11."
+      d: "Cả hai đều là 12."
+    answer: a
+    explanation: "Tài liệu SQLite Autoincrement: chỉ rowid từ transaction đã commit mới được tính, rowid bị rollback bị bỏ qua và có thể được cấp lại; `sqlite_sequence` cũng quay về 10 khi rollback, nên id 11 được cấp lại. PostgreSQL lấy id từ sequence, và giá trị đã lấy bị 'dùng hết' kể cả khi transaction insert bị rollback (8.1.4 Serial Types), nên lần sau nhận 12 và bảng có khoảng trống. Phương án d là nhầm lẫn phổ biến: AUTOINCREMENT không bao giờ dùng lại id đã từng tồn tại trong transaction đã commit (ví dụ dòng bị xoá), nhưng id bị rollback thì chưa từng được commit."
+    difficulty: medium
+    tags: [autoincrement, rollback, postgresql-sequence]
+
+  - id: q3
+    type: multi_choice
+    prompt: "Trên SQLite, tài khoản A có 200000, B có 50000, bảng có `CONSTRAINT balance_non_negative CHECK (balance >= 0)`. Script chuyển 300000 từ A sang B theo thứ tự: lệnh 1 cộng 300000 cho B, lệnh 2 trừ 300000 của A (vi phạm CHECK). Những phát biểu nào đúng?"
+    options:
+      a: "Không có `BEGIN`: lệnh 2 lỗi khiến SQLite tự hoàn tác cả lệnh 1, nên A = 200000 và B = 50000."
+      b: "Không có `BEGIN`: B = 350000 và A = 200000 đã được lưu bền, tổng số dư tăng 300000."
+      c: "Có `BEGIN` và ứng dụng bắt lỗi rồi vẫn gọi `COMMIT`: SQLite biến `COMMIT` thành rollback vì transaction đã có lỗi, nên A và B không đổi."
+      d: "Có `BEGIN` và ứng dụng gọi `ROLLBACK` khi bắt lỗi: A = 200000, B = 50000, như chưa từng chạy."
+    answer: [b, d]
+    explanation: "Ở autocommit, lệnh 1 là một implicit transaction đã commit trước khi lệnh 2 chạy, nên b đúng và a sai. Trong `BEGIN`, thuật toán mặc định `ABORT` chỉ hoàn tác lệnh lỗi, giữ thay đổi của lệnh trước và giữ transaction mở; vì vậy `COMMIT` sau đó lưu nửa giao dịch (B = 350000), còn chỉ `ROLLBACK` của ứng dụng mới đưa cả hai về trạng thái ban đầu (d đúng). Phương án c mô tả hành vi của PostgreSQL (transaction aborted, `COMMIT` hoạt động như `ROLLBACK`), không phải của SQLite."
+    difficulty: hard
+    tags: [atomicity, statement-atomicity, check-constraint]
+
+  - id: q4
+    type: true_false
+    prompt: "Trên SQLite, bên trong `BEGIN ... COMMIT`, khi một lệnh `UPDATE` vi phạm `CHECK`, SQLite tự động hoàn tác toàn bộ transaction và đóng nó lại, nên lệnh `COMMIT` sau đó sẽ báo `cannot commit - no transaction is active`."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Theo 'The ON CONFLICT Clause', thuật toán mặc định `ABORT` chỉ hoàn tác thay đổi của chính lệnh lỗi; thay đổi của các lệnh trước được giữ và transaction vẫn mở, nên `COMMIT` chạy được và lưu phần còn lại. Người chọn Đúng thường đang nghĩ tới PostgreSQL (transaction bị aborted) hoặc tới vài lỗi hệ thống như `SQLITE_FULL`, `SQLITE_IOERR`, nơi SQLite có thể phải rollback cả transaction. Vì vậy tài liệu khuyên ứng dụng tự `ROLLBACK` khi gặp lỗi."
+    difficulty: medium
+    tags: [statement-atomicity, error-handling]
+
+  - id: q5
+    type: single_choice
+    prompt: |
+      Dự đoán kết quả của `SELECT` cuối trên SQLite:
+
+      ```sql
+      CREATE TABLE fees (fee_id INTEGER PRIMARY KEY, amount INTEGER NOT NULL);
+      BEGIN;
+      INSERT INTO fees VALUES (1, 11000);
+      SAVEPOINT sp1;
+      INSERT INTO fees VALUES (2, 22000);
+      SAVEPOINT sp2;
+      INSERT INTO fees VALUES (3, 33000);
+      ROLLBACK TO sp1;
+      INSERT INTO fees VALUES (4, 44000);
+      RELEASE sp1;
+      COMMIT;
+      SELECT COUNT(*), SUM(amount) FROM fees;
+      ```
+    options:
+      a: "`4 | 110000`"
+      b: "`1 | 11000`"
+      c: "Lệnh `RELEASE sp1` báo lỗi vì `sp1` đã bị huỷ bởi `ROLLBACK TO sp1`."
+      d: "`2 | 55000`"
+    answer: d
+    explanation: "`ROLLBACK TO sp1` huỷ mọi thay đổi sau `sp1` (dòng 2 và 3) và huỷ `sp2`, nhưng `sp1` vẫn còn trên stack và transaction vẫn mở. Dòng 4 được thêm sau đó; `RELEASE sp1` nằm trong `BEGIN` nên chỉ gỡ savepoint; `COMMIT` lưu dòng 1 và 4. Phương án c sai vì `ROLLBACK TO sp1` giữ lại chính `sp1` trên stack (chỉ các savepoint mới hơn như `sp2` bị huỷ), nên `RELEASE sp1` chạy được. Phương án b là kết quả nếu bạn nghĩ `ROLLBACK TO` cũng huỷ các lệnh chạy sau nó."
+    difficulty: medium
+    tags: [savepoint, predict-output]
+
+  - id: q6
+    type: single_choice
+    prompt: "Hai connection Python 3.12 mở cùng một file SQLite (journal mode mặc định, không phải WAL), cả hai với `autocommit=True, timeout=0`. Connection A chạy `BEGIN IMMEDIATE` rồi `UPDATE accounts SET balance = balance - 100000 WHERE account_id = 1` (số dư cũ 500000) và chưa commit. Connection B lần lượt chạy `SELECT balance FROM accounts WHERE account_id = 1` rồi `BEGIN IMMEDIATE`. Chuyện gì xảy ra với B?"
+    options:
+      a: "`SELECT` của B chờ đến khi A commit rồi trả 400000; sau đó `BEGIN IMMEDIATE` thành công."
+      b: "`SELECT` của B trả 400000 (dirty read), và `BEGIN IMMEDIATE` thành công vì B mới chỉ đọc."
+      c: "`SELECT` của B trả 500000; `BEGIN IMMEDIATE` của B báo `sqlite3.OperationalError: database is locked`."
+      d: "Cả `SELECT` lẫn `BEGIN IMMEDIATE` của B đều báo `database is locked`."
+    answer: c
+    explanation: "SQLite cho một writer, nhiều reader. A giữ quyền ghi nhưng chưa commit, nên B vẫn đọc được và chỉ thấy dữ liệu đã commit (giữa các connection SQLite là serializable, không có dirty read, nên b sai). `BEGIN IMMEDIATE` của B cần quyền ghi nên trả `SQLITE_BUSY`; với `timeout=0` Python ném ngay `OperationalError: database is locked`. Phương án d chỉ đúng nếu A dùng `BEGIN EXCLUSIVE` (ở journal mode không phải WAL, EXCLUSIVE chặn cả reader) hoặc A đang ở pha ghi của `COMMIT`. Phương án a sai vì reader không phải chờ writer trong trường hợp này."
+    difficulty: hard
+    tags: [concurrency, sqlite-busy, locking]
+
+  - id: q7
+    type: true_false
+    prompt: "Với `PRAGMA foreign_keys = ON` và foreign key khai báo `DEFERRABLE INITIALLY DEFERRED`, bên trong `BEGIN ... COMMIT` có thể chèn dòng con trước dòng cha. Nếu đến lúc `COMMIT` vẫn thiếu dòng cha, `COMMIT` báo `FOREIGN KEY constraint failed` và transaction vẫn còn mở."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: a
+    explanation: "Đúng. Theo 'Foreign Key Support' mục 4.2, deferred foreign key chỉ được kiểm tra khi transaction commit, và `COMMIT` thất bại chừng nào còn vi phạm; transaction vẫn mở để bạn thêm dòng cha rồi commit lại, hoặc `ROLLBACK`. Hai điều kiện đi kèm dễ quên: không có `BEGIN` thì implicit transaction commit ngay sau lệnh nên deferred hoạt động như immediate; và `PRAGMA foreign_keys = ON` đặt bên trong transaction thì không có tác dụng. Người chọn Sai thường nghĩ `COMMIT` lỗi sẽ tự rollback cả transaction."
+    difficulty: medium
+    tags: [deferred-foreign-keys, foreign-keys]
+
+  - id: q8
+    type: short_answer
+    prompt: "Trên PostgreSQL ở mức `SERIALIZABLE`, một transaction nhận lỗi `could not serialize access due to read/write dependencies among transactions`. Ghi mã SQLSTATE (5 ký tự) mà ứng dụng nên bắt để retry toàn bộ transaction."
+    answer: ["40001"]
+    explanation: "Tài liệu 13.2 Transaction Isolation: lỗi serialization failure luôn có SQLSTATE `40001`; ứng dụng phải huỷ transaction hiện tại và retry toàn bộ transaction từ đầu, không retry riêng lệnh lỗi, vì các lần đọc trước đó trong transaction có thể đã cũ. Retry chỉ an toàn khi transaction idempotent. Lưu ý thêm: mức mặc định của PostgreSQL là Read Committed, nơi nonrepeatable read và phantom read vẫn có thể xảy ra; lab của bài này không chạy PostgreSQL."
+    difficulty: easy
+    tags: [isolation-levels, serialization-failure, retry]

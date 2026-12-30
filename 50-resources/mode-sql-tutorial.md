@@ -12,13 +12,14 @@ sources:
   - "https://mode.com/sql-tutorial"
 related:
   - ../10-knowledge/data-engineering/sql-for-analytics.md
+  - ../10-knowledge/data-engineering/sql-fundamentals.md
 ---
 
 ## Thông tin nguồn
 
 - Tác giả: Mode Analytics (ThoughtSpot)
 - Loại: khoá học
-- Link: https://mode.com/sql-tutorial
+- Link: https://mode.com/sql-tutorial (từ 2026 chuyển hướng sang https://www.thoughtspot.com/sql-tutorial)
 - Ngày đọc xong:
 
 ## Ý chính (viết lại bằng lời mình)
@@ -36,3 +37,4 @@ related:
 ## Liên quan
 
 - [SQL for analytics](../10-knowledge/data-engineering/sql-for-analytics.md)
+- [SQL fundamentals](../10-knowledge/data-engineering/sql-fundamentals.md)

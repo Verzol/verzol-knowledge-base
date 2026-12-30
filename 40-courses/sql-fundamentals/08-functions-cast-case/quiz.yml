@@ -1,0 +1,98 @@
+lesson: 08-functions-cast-case
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Trên SQLite, `SELECT 7 / 2, 7 / 2.0, -7 / 2;` trả về gì?"
+    options:
+      a: "3.5 | 3.5 | -3.5"
+      b: "3 | 3.5 | -4"
+      c: "3 | 3.5 | -3"
+      d: "4 | 3.5 | -3"
+    answer: c
+    explanation: "Khi cả hai toán hạng là integer, SQLite chia số nguyên và cắt phần lẻ về phía 0, nên 7 / 2 = 3 và -7 / 2 = -3; chỉ cần một toán hạng REAL (2.0) là ra 3.5. Đáp án b sai vì -4 là floor division (như // của Python), không phải cách SQLite và PostgreSQL chia số nguyên."
+    difficulty: easy
+    tags: [integer-division, sqlite]
+
+  - id: q2
+    type: single_choice
+    prompt: "Cột `amount_text` nhập từ CSV có hai giá trị '1,500,000' và 'N/A'. Trên SQLite, `CAST(amount_text AS INTEGER)` trả về gì cho hai giá trị này?"
+    options:
+      a: "1 và 0, không báo lỗi"
+      b: "1500000 và NULL"
+      c: "Báo lỗi invalid input syntax for type integer"
+      d: "NULL và NULL"
+    answer: a
+    explanation: "SQLite lấy tiền tố dài nhất đọc được là số nguyên: '1,500,000' dừng ở dấu phẩy nên ra 1; 'N/A' không có tiền tố số nên ra 0. Không có lỗi nào. Đáp án c là hành vi của PostgreSQL, không phải SQLite; đáp án b là kết quả bạn chỉ có được sau khi tự làm sạch bằng replace và kiểm tra khứ hồi."
+    difficulty: medium
+    tags: [cast, data-cleaning, sqlite]
+
+  - id: q3
+    type: multi_choice
+    prompt: "Cột `txn_date` (TEXT) chứa lẫn '2026-03-05' và '05/03/2026' (ngày/tháng/năm). Những cách lọc tháng 3/2026 nào sẽ BỎ SÓT dòng '05/03/2026' mà không báo lỗi trên SQLite?"
+    options:
+      a: "Chuẩn hoá thành clean_date bằng CASE + substr + date(), rồi lọc clean_date >= '2026-03-01' AND clean_date < '2026-04-01'"
+      b: "WHERE txn_date >= '2026-03-01' AND txn_date < '2026-04-01'"
+      c: "WHERE txn_date LIKE '2026-03-%' OR txn_date LIKE '%/03/2026'"
+      d: "WHERE strftime('%m', txn_date) = '03'"
+    answer: [b, d]
+    explanation: "b so sánh chuỗi từng ký tự: '0' nhỏ hơn '2' nên '05/03/2026' bị coi là trước 2026-03-01. d gọi strftime trên một định dạng SQLite không đọc được nên ra NULL, và NULL = '03' không true. a đúng vì đã chuẩn hoá về ISO trước khi lọc; c cũng bắt được cả hai định dạng (dù kém chặt chẽ hơn vì không kiểm tra giá trị ngày)."
+    difficulty: medium
+    tags: [date-time, string-comparison, data-cleaning]
+
+  - id: q4
+    type: true_false
+    prompt: "Trên SQLite mặc định (không nạp ICU extension), `upper('nguyễn')` trả về 'NGUYỄN'."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Tài liệu SQLite ghi upper() và lower() mặc định chỉ đổi ký tự ASCII, nên kết quả là 'NGUYễN': chữ ễ giữ nguyên. LIKE cũng chỉ không phân biệt hoa thường với ASCII. Người chọn Đúng thường nghĩ theo PostgreSQL, nơi upper() theo locale của database và với UTF8 thường đổi được chữ có dấu."
+    difficulty: easy
+    tags: [string-functions, unicode, sqlite]
+
+  - id: q5
+    type: single_choice
+    prompt: "Báo cáo tỷ lệ reversed theo kênh ra 0 ở các kênh có giao dịch reversed (mobile có 3 trên 8 giao dịch bị reversed, phải là 37.5). Query: `SELECT channel, reversed_count / total_count * 100 AS reversed_pct FROM channel_stats;` (hai cột đếm kiểu INTEGER). Kênh branch có total_count = 0: trên SQLite dòng đó ra NULL, còn trên PostgreSQL cả query lỗi division by zero. Cách sửa nào cho 37.5 với mobile và chạy được trên cả SQLite lẫn PostgreSQL?"
+    options:
+      a: "ROUND(reversed_count / total_count * 100, 2)"
+      b: "100 * reversed_count / total_count"
+      c: "CAST(reversed_count / total_count AS REAL) * 100"
+      d: "100.0 * reversed_count / NULLIF(total_count, 0)"
+    answer: d
+    explanation: "d ép sang số thực trước khi chia (100.0 * 3 = 300.0, chia 8 ra 37.5) và NULLIF biến mẫu số 0 thành NULL nên PostgreSQL không lỗi division by zero. b là bẫy chính: nó trông hợp lý nhưng vẫn chia số nguyên, ra 37 với mobile và vẫn lỗi trên PostgreSQL ở kênh có total_count = 0. a và c chia số nguyên trước rồi mới làm tròn hoặc CAST, nên vẫn ra 0."
+    difficulty: hard
+    tags: [integer-division, nullif, debugging, percentage]
+
+  - id: q6
+    type: single_choice
+    prompt: "Với `CASE WHEN amount < 1000000 THEN 'small' WHEN amount < 50000000 THEN 'medium' ELSE 'large' END`, một dòng có amount là NULL được phân loại thành gì?"
+    options:
+      a: "NULL"
+      b: "'small', vì NULL được coi là 0"
+      c: "'large'"
+      d: "Câu lệnh báo lỗi"
+    answer: c
+    explanation: "Mọi so sánh với NULL ra NULL, và CASE coi NULL là không true, nên dòng đi qua hết các nhánh WHEN rồi rơi xuống ELSE 'large'. Đáp án a chỉ đúng khi CASE không có ELSE. Cách sửa là đặt WHEN amount IS NULL THEN 'unknown' lên đầu."
+    difficulty: medium
+    tags: [case-expression, null-handling]
+
+  - id: q7
+    type: short_answer
+    prompt: "Hàm nào biến mẫu số bằng 0 thành NULL để phép chia không làm PostgreSQL báo lỗi division by zero? Chỉ ghi tên hàm."
+    answer: NULLIF
+    explanation: "NULLIF(a, b) trả NULL khi a = b, ngược lại trả a, nên x / NULLIF(y, 0) ra NULL khi y = 0. COALESCE làm ngược lại (thay NULL bằng một giá trị), nên không giải quyết được chia cho 0."
+    difficulty: easy
+    tags: [nullif, null-handling]
+
+  - id: q8
+    type: single_choice
+    prompt: "Tài khoản mở ngày '2026-01-31'. Một junior tính ngày xem xét đầu tiên bằng `date('2026-01-31', '+1 month')` trên SQLite. Kết quả là gì?"
+    options:
+      a: "'2026-03-03'"
+      b: "'2026-02-28'"
+      c: "'2026-02-31'"
+      d: "NULL"
+    answer: a
+    explanation: "SQLite đổi tháng thành 2 và giữ ngày 31, rồi chuẩn hoá 31/02/2026 thành ngày 3 tháng 3 (mặc định ceiling). '2026-02-28' là kết quả của PostgreSQL (date + interval '1 month' lấy ngày cuối tháng khi vượt), không phải của SQLite mặc định. Muốn ngày cuối tháng trên SQLite thì dùng 'start of month', '+1 month', '-1 day'."
+    difficulty: hard
+    tags: [date-time, date-modifiers, sqlite, postgresql]

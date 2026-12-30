@@ -3,6 +3,9 @@ import type { QueryExecResult } from 'sql.js'
 import { ChevronDown, Table2 } from 'lucide-react'
 import type { LabTableDoc } from '../types'
 
+// Large lab tables (the capstone has ~10k transactions) only render a preview; queries still see every row.
+const PREVIEW_ROWS = 200
+
 export interface LabTableSchema {
   name: string
   rowCount: number
@@ -52,7 +55,7 @@ export function LabDataPanel({
       {schemas.map((tbl) => {
         const doc = docFor(tbl.name)
         const isOpen = Boolean(open[tbl.name])
-        const rows = isOpen ? runQuery(`SELECT * FROM ${tbl.name} LIMIT 200;`) : null
+        const rows = isOpen ? runQuery(`SELECT * FROM ${tbl.name} LIMIT ${PREVIEW_ROWS};`) : null
         return (
           <div
             key={tbl.name}
@@ -107,7 +110,13 @@ export function LabDataPanel({
               aria-expanded={isOpen}
               className="w-full px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[13px] font-semibold text-[var(--vk-cobalt)] dark:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-900 cursor-pointer"
             >
-              <span>{isOpen ? 'Ẩn dữ liệu' : `Xem toàn bộ ${tbl.rowCount} dòng dữ liệu`}</span>
+              <span>
+                {isOpen
+                  ? 'Ẩn dữ liệu'
+                  : tbl.rowCount > PREVIEW_ROWS
+                    ? `Xem ${PREVIEW_ROWS} dòng đầu (trên tổng ${tbl.rowCount} dòng)`
+                    : `Xem toàn bộ ${tbl.rowCount} dòng dữ liệu`}
+              </span>
               <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
             </button>
 

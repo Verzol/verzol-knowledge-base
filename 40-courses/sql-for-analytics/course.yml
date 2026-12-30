@@ -12,7 +12,19 @@ goals:
 prerequisites:
   - Hiểu khái niệm bảng, dòng, cột cơ bản
   - Có trình duyệt web (chạy trực tiếp SQL lab và quiz trên trang bài học) hoặc SQLite / DuckDB / PostgreSQL trên máy
-estimated_hours: 14
+estimated_hours: 22
 lessons:
   - id: 01-select-filtering-null-logic
     title: "SELECT, Filtering, Logical Order và NULL Logic"
+  - id: 02-aggregation-grain
+    title: "Aggregation: GROUP BY, HAVING, Table Grain và Conditional Aggregates"
+  - id: 03-joins-cardinality
+    title: "Multi-table JOINs, Cardinality (1:1, 1:N) và Semi/Anti-Joins"
+  - id: 04-ctes-subqueries-set-operations
+    title: "Subqueries, CTEs (WITH) và Set Operations (UNION ALL, EXCEPT)"
+  - id: 05-window-functions-framing
+    title: "Window Functions và Framing (OVER, PARTITION BY, ROWS vs RANGE)"
+  - id: 06-analytics-lab-debugging
+    title: "Hands-on Analytics Lab: Deduplication, Cohorts và Query Debugging"
+  - id: 07-capstone-retail-banking
+    title: "Capstone: Phân tích dữ liệu ngân hàng bán lẻ"

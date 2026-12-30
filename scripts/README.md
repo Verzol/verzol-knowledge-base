@@ -14,7 +14,7 @@ Command-line tools. Run them from the repo root. Needs Python 3.11+ and PyYAML (
 
 ```bash
 python scripts/validate.py
-python scripts/quiz.py 40-courses/sql-fundamentals/01-select-basics/quiz.yml --shuffle
+python scripts/quiz.py 40-courses/sql-fundamentals/01-environment-relational-model/quiz.yml --shuffle
 python scripts/quiz.py --course 40-courses/sql-fundamentals
 python scripts/new_note.py finding "postgres null in unique"
 python scripts/new_note.py knowledge "window functions" --domain data-engineering

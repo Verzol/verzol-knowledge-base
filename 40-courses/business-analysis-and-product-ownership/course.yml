@@ -1,0 +1,19 @@
+title: Business Analysis and Product Ownership
+description: >-
+  Giáo trình thực hành cho vai trò Business Analyst / Product Owner trên sản phẩm số, lấy một
+  ví điện tử giả lập làm case xuyên suốt: vai trò và các loại requirement, elicitation và
+  stakeholder, mô hình hóa quy trình, đặc tả (user story, acceptance criteria, NFR, traceability),
+  backlog và ưu tiên, API và dữ liệu cho BA, product metrics và roadmap, và một capstone fintech.
+goals:
+  - Phân biệt trách nhiệm của Product Owner theo Scrum Guide 2020 với phần việc BA và PM thường đảm nhận
+  - Phân loại và viết đúng business, stakeholder, solution (functional / non-functional) và transition requirement
+  - Hỏi ra yêu cầu, mô hình hóa luồng và viết đặc tả mà dev và tester dùng được
+  - Ưu tiên backlog có lý do, đánh giá ảnh hưởng của change request và đo kết quả sản phẩm
+  - Đi trọn một tính năng chuyển tiền từ discovery tới backlog sẵn sàng release
+prerequisites:
+  - Đã từng làm việc trong một dự án phần mềm (ở vai trò bất kỳ)
+  - SQL cơ bản cho bài 06 (xem khóa sql-fundamentals)
+estimated_hours: 36
+lessons:
+  - id: 01-roles-requirement-types
+    title: "Vai trò BA, PO, PM và các loại requirement"

@@ -1,0 +1,98 @@
+lesson: 02-aggregation-grain
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Bảng `payment_orders` có grain một dòng = một đơn, merchant 20 có 5 đơn trên 3 kênh. Trên PostgreSQL, câu `SELECT merchant_id, channel, COUNT(*) FROM payment_orders GROUP BY merchant_id;` cho kết quả gì?"
+    options:
+      a: "Báo lỗi: column channel must appear in the GROUP BY clause or be used in an aggregate function."
+      b: "Một dòng cho merchant 20, với channel là kênh của đơn đầu tiên được chèn vào bảng."
+      c: "Ba dòng cho merchant 20, mỗi dòng một kênh, vì PostgreSQL tự thêm channel vào GROUP BY."
+      d: "Một dòng cho merchant 20 với channel là NULL vì có nhiều giá trị khác nhau."
+    answer: a
+    explanation: "Sau `GROUP BY merchant_id`, mỗi nhóm chứa nhiều giá trị `channel` nên một cột trần (bare column) là mơ hồ; PostgreSQL (và DuckDB) từ chối với lỗi như phương án a. Phương án b mô tả hành vi của SQLite chứ không phải PostgreSQL, và ngay cả SQLite cũng chỉ lấy giá trị từ một dòng tuỳ ý chứ không bảo đảm là dòng đầu tiên. PostgreSQL không tự sửa grain (c sai) và không thay bằng NULL (d sai). PostgreSQL chỉ nới lỏng quy tắc này khi khoá chính của bảng nằm trong GROUP BY (functional dependency), mà merchant_id không phải khoá chính của payment_orders."
+    difficulty: medium
+    tags: [group-by, table-grain, bare-column, dialect-differences]
+
+  - id: q2
+    type: single_choice
+    prompt: "Một nhóm có 6 dòng với `csat_score` lần lượt là 5, NULL, 3, 5, NULL, 1. Kết quả của `COUNT(*)`, `COUNT(csat_score)`, `COUNT(DISTINCT csat_score)` và `AVG(csat_score)` là gì?"
+    options:
+      a: "6, 6, 4, 2.33"
+      b: "6, 4, 3, 3.5"
+      c: "6, 4, 4, 3.5"
+      d: "4, 4, 3, 3.5"
+    answer: b
+    explanation: "`COUNT(*)` đếm mọi dòng (6). `COUNT(csat_score)` bỏ qua NULL (4). `COUNT(DISTINCT csat_score)` đếm các giá trị khác nhau 5, 3, 1 và không coi NULL là một giá trị (3, nên c sai). `AVG` bỏ qua NULL nên chia tổng 14 cho 4 giá trị, ra 3.5. Phương án a coi NULL là 0 (14 / 6 = 2.33), đó là kết quả của `AVG(COALESCE(csat_score, 0))` chứ không phải `AVG(csat_score)`."
+    difficulty: easy
+    tags: [null-handling, count, avg]
+
+  - id: q3
+    type: true_false
+    prompt: "Merchant 50 chưa có đơn nào. Câu `SELECT SUM(gross_amount) FROM payment_orders WHERE merchant_id = 50;` (không có GROUP BY) trả về một dòng có giá trị 0."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Query có aggregate mà không có GROUP BY vẫn trả về đúng một dòng, nhưng ngoại trừ COUNT, aggregate trên tập rỗng trả về NULL: tài liệu PostgreSQL ghi rõ sum of no rows returns null, not zero. Muốn ra 0 phải viết `COALESCE(SUM(gross_amount), 0)`. Còn `COUNT(*)` trên cùng tập rỗng thì đúng là ra 0, và nếu thêm `GROUP BY merchant_id` thì kết quả có 0 dòng chứ không phải một dòng."
+    difficulty: medium
+    tags: [null-handling, empty-set, sum]
+
+  - id: q4
+    type: multi_choice
+    prompt: "Cần liệt kê merchant có ít nhất 3 đơn `status = 'settled'`. Những câu nào chạy được và cho kết quả đúng trên cả PostgreSQL và SQLite 3.30+?"
+    options:
+      a: "SELECT merchant_id, COUNT(*) FROM payment_orders WHERE status = 'settled' GROUP BY merchant_id HAVING COUNT(*) >= 3"
+      b: "SELECT merchant_id, COUNT(*) FROM payment_orders WHERE status = 'settled' AND COUNT(*) >= 3 GROUP BY merchant_id"
+      c: "SELECT merchant_id, COUNT(*) FILTER (WHERE status = 'settled') FROM payment_orders GROUP BY merchant_id HAVING COUNT(*) FILTER (WHERE status = 'settled') >= 3"
+      d: "SELECT merchant_id, COUNT(*) FROM payment_orders GROUP BY merchant_id HAVING COUNT(*) >= 3 AND status = 'settled'"
+    answer: [a, c]
+    explanation: "Phương án a lọc dòng settled ở WHERE rồi lọc nhóm ở HAVING. Phương án c không lọc dòng mà đếm có điều kiện bằng FILTER, cả ở SELECT lẫn HAVING, nên cũng đúng (FILTER có trên PostgreSQL 9.4+ và SQLite 3.30+). Phương án b lỗi vì aggregate không được dùng trong WHERE, nơi nhóm chưa tồn tại. Phương án d sai: COUNT(*) đếm mọi trạng thái, và `status` trong HAVING là bare column, nên PostgreSQL báo lỗi còn SQLite âm thầm lấy status của một dòng tuỳ ý."
+    difficulty: hard
+    tags: [having, where, conditional-aggregation, filter-clause]
+
+  - id: q5
+    type: single_choice
+    prompt: "Merchant 10 có 4 đơn, trong đó đúng 1 đơn `refunded`. Biểu thức `COUNT(CASE WHEN status = 'refunded' THEN 1 ELSE 0 END)` trả về bao nhiêu cho merchant 10?"
+    options:
+      a: "1"
+      b: "0"
+      c: "4"
+      d: "Báo lỗi vì COUNT không nhận biểu thức CASE"
+    answer: c
+    explanation: "COUNT(expr) đếm mọi dòng có expr khác NULL. Với ELSE 0, dòng không khớp cho 0, mà 0 không phải NULL, nên cả 4 dòng đều được đếm. Để ra 1 thì phải bỏ ELSE (dòng không khớp thành NULL), hoặc dùng `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`, hoặc `COUNT(*) FILTER (WHERE status = 'refunded')`. COUNT hoàn toàn nhận được biểu thức CASE nên d sai."
+    difficulty: medium
+    tags: [conditional-aggregation, case-when, count]
+
+  - id: q6
+    type: single_choice
+    prompt: "Trong tình huống nào việc viết `AVG(COALESCE(col, 0))` thay cho `AVG(col)` là đúng nghiệp vụ?"
+    options:
+      a: "`col` là `csat_score`, NULL nghĩa là khách chưa đánh giá, và cần tính điểm hài lòng trung bình."
+      b: "Không trường hợp nào, vì AVG tự coi NULL là 0."
+      c: "Mọi trường hợp, vì AVG(col) luôn sai khi cột có NULL."
+      d: "`col` là `discount_amount`, NULL nghĩa là đơn không dùng khuyến mãi (giảm 0 VND), và cần biết trung bình mỗi đơn được giảm bao nhiêu."
+    answer: d
+    explanation: "AVG(col) chia cho số dòng có giá trị; AVG(COALESCE(col, 0)) chia cho mọi dòng và coi NULL là 0. Chỉ dùng COALESCE khi nghiệp vụ định nghĩa NULL là 0 và câu hỏi tính trên mọi dòng, như phương án d. Ở phương án a, NULL là chưa biết, nên coi là 0 điểm sẽ kéo điểm hài lòng xuống sai lệch. Phương án b sai vì AVG bỏ qua NULL chứ không coi là 0, và c sai vì AVG(col) chính là câu trả lời đúng khi NULL là chưa biết."
+    difficulty: medium
+    tags: [null-handling, avg, coalesce]
+
+  - id: q7
+    type: short_answer
+    prompt: "Viết tên của mệnh đề chuẩn SQL (một từ khoá) đặt ngay sau một hàm aggregate để giới hạn những dòng hàm đó được thấy, ví dụ `COUNT(*) ... (WHERE status = 'settled')`."
+    answer: FILTER
+    explanation: "Mệnh đề FILTER (WHERE ...) của chuẩn SQL chỉ đưa vào aggregate những dòng thoả điều kiện, cho phép mỗi cột trong một câu GROUP BY có bộ lọc riêng, tức là pivot trong một lần quét bảng. Engine có hỗ trợ: PostgreSQL 9.4+, SQLite 3.30+ và DuckDB. Trên engine không có FILTER, dùng CASE WHEN bên trong aggregate; HAVING thì không thay được vì nó lọc cả nhóm chứ không lọc dòng cho từng cột."
+    difficulty: easy
+    tags: [filter-clause, conditional-aggregation]
+
+  - id: q8
+    type: single_choice
+    prompt: "Bảng báo cáo ngày có cột `active_customers = COUNT(DISTINCT customer_id)`, ba ngày lần lượt là 5, 5 và 5. Cách nào cho đúng số khách hoạt động trong cả ba ngày?"
+    options:
+      a: "Chạy lại COUNT(DISTINCT customer_id) trên dữ liệu gốc ở grain cả kỳ; tổng 15 chỉ là cận trên vì một khách có thể mua nhiều ngày."
+      b: "Cộng ba dòng: 15 khách."
+      c: "Lấy AVG của ba dòng: 5 khách."
+      d: "Lấy MAX của ba dòng: 5 khách, vì khách các ngày luôn trùng nhau."
+    answer: a
+    explanation: "COUNT(DISTINCT) không cộng dồn được qua các nhóm: một khách mua ở hai ngày được đếm ở cả hai ngày. Trong lab, mỗi ngày đều có 5 khách nhưng cả kỳ chỉ có 8 khách khác nhau. Phương án b đếm trùng (15). Phương án c và d đều không có cơ sở: số khách cả kỳ nằm trong khoảng từ MAX (5) đến tổng (15) và chỉ tính được từ dữ liệu ở grain đơn hoặc grain khách."
+    difficulty: hard
+    tags: [table-grain, count-distinct, non-additive-metrics]

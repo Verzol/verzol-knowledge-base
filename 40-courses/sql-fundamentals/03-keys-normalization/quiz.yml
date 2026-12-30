@@ -1,0 +1,98 @@
+lesson: 03-keys-normalization
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Trên một connection SQLite mới (chưa chạy PRAGMA nào), bảng `accounts` không có dòng `account_id = 999`, và `transactions.account_id` khai báo `REFERENCES accounts (account_id)`. Bạn chạy: `BEGIN; PRAGMA foreign_keys = ON; INSERT INTO transactions (txn_id, account_id, amount) VALUES (9001, 999, 500000); COMMIT;`. Điều gì xảy ra?"
+    options:
+      a: "INSERT báo FOREIGN KEY constraint failed và transaction bị rollback."
+      b: "PRAGMA báo lỗi vì không được đổi foreign_keys bên trong transaction."
+      c: "Dòng 9001 được ghi: PRAGMA là no-op vì đang ở trong transaction, nên foreign key vẫn tắt."
+      d: "Dòng 9001 được ghi, nhưng COMMIT báo lỗi vì foreign key được kiểm tra lúc commit."
+    answer: c
+    explanation: "SQLite Foreign Key Support viết rằng không thể bật hay tắt foreign key giữa một multi-statement transaction: lệnh đó không báo lỗi mà chỉ đơn giản là không có hiệu lực. Connection mới có `foreign_keys = 0`, nên orphan 9001 được ghi và COMMIT thành công. Phương án a chỉ đúng khi `PRAGMA foreign_keys = ON` chạy trước `BEGIN`. Phương án b sai vì tài liệu nói rõ là không có lỗi. Phương án d sai vì foreign key không bật nên không có gì để kiểm tra lúc commit."
+    difficulty: medium
+    tags: [foreign-key, pragma-foreign-keys, transactions]
+
+  - id: q2
+    type: single_choice
+    prompt: "Foreign key đang ON. Bạn chạy `INSERT OR IGNORE INTO transactions (txn_id, account_id, amount) VALUES (9002, 1777, 750000);`, trong khi tài khoản 1777 không tồn tại. Kết quả là gì?"
+    options:
+      a: "Dòng bị bỏ qua lặng lẽ và changes() bằng 0."
+      b: "Dòng được chèn với account_id bị đổi thành NULL."
+      c: "Dòng được chèn vì OR IGNORE tạm tắt kiểm tra foreign key cho câu lệnh này."
+      d: "Câu lệnh báo FOREIGN KEY constraint failed, vì với lỗi foreign key, IGNORE hoạt động như ABORT."
+    answer: d
+    explanation: "Trang ON CONFLICT của SQLite viết: 'the IGNORE conflict resolution algorithm works like ABORT for foreign key constraint errors'. IGNORE chỉ bỏ qua lỗi UNIQUE, NOT NULL và PRIMARY KEY. Phương án a là điều nhiều người mong đợi, nhưng đó là hành vi với lỗi trùng khoá, không phải lỗi foreign key. Muốn bỏ qua dòng không có cha mà không gây lỗi, hãy lọc bằng `WHERE EXISTS (SELECT 1 FROM accounts ...)` trước khi chèn."
+    difficulty: medium
+    tags: [foreign-key, conflict-resolution, insert-or-ignore]
+
+  - id: q3
+    type: true_false
+    prompt: "Với `PRAGMA foreign_keys = ON` và cột `transactions.account_id INTEGER REFERENCES accounts (account_id)` (không có NOT NULL), câu `INSERT INTO transactions (txn_id, account_id, amount) VALUES (5, NULL, 100000);` bị chặn vì không có tài khoản nào có `account_id` là NULL."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Child key bằng NULL không cần dòng cha. SQLite Foreign Key Support nói rõ, và PostgreSQL cũng vậy theo mặc định: một dòng không phải thoả foreign key nếu cột tham chiếu của nó là NULL. Người chọn Đúng đang nghĩ foreign key là 'bắt buộc có cha'. Thực ra muốn bắt buộc thì phải thêm `NOT NULL`, như PostgreSQL Documentation khuyên."
+    difficulty: easy
+    tags: [foreign-key, null-handling, not-null]
+
+  - id: q4
+    type: single_choice
+    prompt: "Trong SQLite, khai báo nào làm `branch_id` trở thành alias của `rowid` (tự sinh số khi INSERT bỏ trống cột)?"
+    options:
+      a: "branch_id INTEGER PRIMARY KEY"
+      b: "branch_id INT PRIMARY KEY"
+      c: "branch_id BIGINT PRIMARY KEY"
+      d: "branch_id INTEGER PRIMARY KEY DESC"
+    answer: a
+    explanation: "SQLite CREATE TABLE (mục 5): chỉ khi kiểu khai báo đúng là 'INTEGER' thì PK một cột mới thành alias của rowid. 'INT' hay 'BIGINT' làm cột trở thành cột thường có integer affinity và một unique index riêng; INSERT bỏ trống cột sẽ cho NULL chứ không tự sinh số. Phương án d là ngoại lệ được tài liệu ghi lại: `INTEGER PRIMARY KEY DESC` viết trong định nghĩa cột không phải alias, do một lỗi cũ được giữ lại để tương thích ngược."
+    difficulty: medium
+    tags: [primary-key, rowid, sqlite]
+
+  - id: q5
+    type: multi_choice
+    prompt: "Câu `INSERT INTO customers_3nf (customer_id, full_name, email) SELECT DISTINCT customer_id, customer_name, customer_email FROM accounts_wide;` báo `UNIQUE constraint failed: customers_3nf.customer_id`. Khách 202 có hai tên khác nhau. Khách 205 có cùng tên trên hai dòng, nhưng một dòng email là NULL và dòng kia có email. Những truy vấn chẩn đoán nào tìm ra CẢ HAI khách?"
+    options:
+      a: "SELECT customer_id FROM (SELECT DISTINCT customer_id, customer_name, customer_email FROM accounts_wide) GROUP BY customer_id HAVING COUNT(*) > 1"
+      b: "SELECT customer_id FROM accounts_wide GROUP BY customer_id HAVING COUNT(DISTINCT customer_name) > 1"
+      c: "SELECT customer_id FROM accounts_wide GROUP BY customer_id HAVING COUNT(DISTINCT customer_name) > 1 OR COUNT(DISTINCT customer_email) > 1"
+      d: "SELECT customer_id FROM (SELECT customer_id FROM accounts_wide GROUP BY customer_id, customer_name, customer_email) GROUP BY customer_id HAVING COUNT(*) > 1"
+    answer: [a, d]
+    explanation: "Phương án a và d đếm số tổ hợp (tên, email) khác nhau theo đúng quy tắc của SELECT DISTINCT và GROUP BY: hai NULL được coi là giống nhau, NULL và một giá trị được coi là khác nhau. Đó chính là quy tắc mà câu INSERT lỗi đã dùng. Phương án b chỉ tìm ra 202. Phương án c vẫn bỏ sót 205, vì COUNT(DISTINCT customer_email) bỏ qua NULL nên với 205 chỉ ra 1."
+    difficulty: hard
+    tags: [normalization, update-anomaly, null-handling, distinct]
+
+  - id: q6
+    type: single_choice
+    prompt: "Foreign key ON. `account_alerts.account_id` khai báo `REFERENCES accounts ON DELETE CASCADE`. `transactions.account_id` khai báo `REFERENCES accounts` (không có ON DELETE). Tài khoản 1001 có 2 alert và 1 giao dịch. Bạn chạy `DELETE FROM accounts WHERE account_id = 1001;`. Kết quả là gì?"
+    options:
+      a: "Tài khoản bị xoá, 2 alert bị xoá theo, giao dịch thành orphan."
+      b: "Câu lệnh báo FOREIGN KEY constraint failed; tài khoản, 2 alert và giao dịch đều còn nguyên."
+      c: "Tài khoản, 2 alert và giao dịch đều bị xoá, vì CASCADE lan sang mọi bảng con."
+      d: "Tài khoản bị xoá và account_id của giao dịch được đặt thành NULL."
+    answer: b
+    explanation: "Không khai báo ON DELETE nghĩa là NO ACTION (mặc định ở cả SQLite và PostgreSQL). Dòng cha còn dòng con ở `transactions`, nên ràng buộc bị vi phạm ở cuối câu lệnh, và SQLite huỷ toàn bộ hiệu ứng của câu lệnh, kể cả 2 alert đã bị CASCADE xoá theo. Phương án a không thể xảy ra: CASCADE chỉ chạy khi foreign key ON, nhưng khi ON thì giao dịch còn trỏ tới tài khoản làm câu DELETE bị huỷ. Khi OFF, tài khoản bị xoá nhưng cả alert lẫn giao dịch đều thành orphan. Phương án c sai vì mỗi foreign key có action riêng: CASCADE ở `account_alerts` không lan sang `transactions`. Phương án d là hành vi của SET NULL, mà ở đây không khai báo."
+    difficulty: medium
+    tags: [foreign-key, on-delete, cascade, no-action]
+
+  - id: q7
+    type: short_answer
+    prompt: "Bảng `accounts` có 6 dòng với `branch_id` lần lượt là 1, 2, 2, NULL, 3, 2. Cột khai báo `REFERENCES branches (branch_id) ON DELETE SET NULL`. Foreign key ON. Sau `DELETE FROM branches WHERE branch_id = 2;`, câu `SELECT COUNT(*) FROM accounts WHERE branch_id IS NULL;` trả về số nào? (chỉ ghi số)"
+    answer: ["4"]
+    explanation: "SET NULL đặt child key của 3 tài khoản thuộc chi nhánh 2 thành NULL. Cộng với tài khoản vốn đã NULL từ trước là 4. Nếu quên bật foreign key, kết quả là 1: câu DELETE vẫn chạy, nhưng 3 tài khoản giữ branch_id = 2 trỏ tới chi nhánh không còn tồn tại."
+    difficulty: easy
+    tags: [on-delete, set-null, pragma-foreign-keys]
+
+  - id: q8
+    type: single_choice
+    prompt: "Bảng `branches` có các cột `branch_code`, `address`, `city`, `zip_code`, `branch_type` ('full_service' hoặc 'transaction_office'). Một đồng nghiệp đề xuất tách `city`, `zip_code` và `branch_type` thành ba bảng riêng 'cho đúng 3NF'. Phản hồi nào có cơ sở nhất?"
+    options:
+      a: "Đồng ý: 3NF là bắt buộc, nên mọi phụ thuộc giữa các cột không phải khoá đều phải được tách thành bảng riêng."
+      b: "Phản đối, vì JOIN luôn chậm, nên tốt nhất là gộp mọi thứ vào một bảng rộng như accounts_wide."
+      c: "Cân nhắc từng nhóm cột: các giá trị này hiếm khi đổi và được đọc cùng mọi dòng chi nhánh. Tách ra thì thêm bảng và JOIN mà rủi ro anomaly giảm không đáng kể. Chỉ tách khi dữ liệu thay đổi thường xuyên hoặc cần được quản lý như một thực thể riêng."
+      d: "Phản đối, vì SQLite không cho phép foreign key trỏ tới bảng có TEXT PRIMARY KEY."
+    answer: c
+    explanation: "Microsoft Learn dùng đúng ví dụ cities và ZIP codes để nói rằng tuân thủ 3NF tuyệt đối 'isn't always practical', rằng nhiều bảng nhỏ có thể làm giảm hiệu năng, và gợi ý chỉ áp 3NF cho dữ liệu thay đổi thường xuyên. Phương án a bỏ qua trade-off này. Phương án b đi quá đà sang hướng ngược lại và mang theo update, insert, delete anomaly. Phương án d sai về sự thật: parent key chỉ cần là PRIMARY KEY hoặc UNIQUE, kiểu TEXT không có vấn đề gì (Lab Bài 6 dùng branch_code TEXT PRIMARY KEY)."
+    difficulty: hard
+    tags: [normalization, denormalization, third-normal-form]

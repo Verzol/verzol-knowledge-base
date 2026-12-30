@@ -1,0 +1,98 @@
+lesson: 09-indexes-views
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Bảng `customers` chỉ có index `idx_customers_name` trên cột `(customer_name)`. Khi chạy `EXPLAIN QUERY PLAN` trên SQLite cho hai câu `WHERE customer_name = ?` và `WHERE UPPER(customer_name) = ?`, kết quả khác nhau thế nào và vì sao?"
+    options:
+      a: "Cả hai đều ra SEARCH vì SQLite tự tính UPPER() trên từng nút B-tree"
+      b: "Câu đầu ra SEARCH (dùng B-tree), câu sau ra SCAN vì B-tree chỉ lưu giá trị gốc nên không thể định vị kết quả của UPPER() mà không đọc từng dòng"
+      c: "Câu đầu ra SCAN, câu sau ra SEARCH vì UPPER() chuẩn hoá dữ liệu trước khi tìm"
+      d: "Câu sau báo lỗi cú pháp vì không được gọi hàm trong WHERE khi cột có index"
+    answer: b
+    explanation: "B-tree sắp xếp theo giá trị gốc của customer_name nên WHERE customer_name = ? duyệt thẳng được (SEARCH). Bọc cột trong UPPER() làm điều kiện trở thành non-sargable, buộc SQLite đọc toàn bảng (SCAN) trừ khi có expression index khớp biểu thức UPPER(customer_name). Đáp án a sai vì SQLite không tự suy diễn ánh xạ ngược của hàm trên B-tree."
+    difficulty: medium
+    tags: [explain-query-plan, sargability, b-tree, sqlite]
+
+  - id: q2
+    type: multi_choice
+    prompt: "Bảng `transactions` (1 triệu dòng, chưa chạy `ANALYZE`) chỉ có composite index `idx_txns_acc_ts` trên `(account_id, txn_ts)`. Những điều kiện `WHERE` nào KHÔNG thể dùng trọn vẹn cả hai cột của index này (vi phạm leftmost prefix hoặc có điều kiện non-sargable)?"
+    options:
+      a: "WHERE txn_ts >= '2026-03-01'"
+      b: "WHERE account_id = 7 AND txn_ts >= '2026-03-01'"
+      c: "WHERE account_id = 7 AND date(txn_ts) = '2026-03-01'"
+      d: "WHERE account_id = 7"
+    answer: [a, c]
+    explanation: "a thiếu cột trái nhất account_id (và database chưa chạy ANALYZE nên không dùng skip-scan; hơn nữa account_id nhiều giá trị phân biệt). c tuy có account_id nhưng lại bọc txn_ts trong date(), nên không tận dụng được phần txn_ts của B-tree (chỉ lọc trực tiếp được account_id rồi kiểm tra từng dòng). Lưu ý: đáp án chính xác hỏi điều kiện không dùng được trọn vẹn index theo cả hai trục; b và d đều dùng tốt leftmost prefix."
+    difficulty: medium
+    tags: [composite-index, leftmost-prefix, sargability]
+
+  - id: q3
+    type: single_choice
+    prompt: "Đã tạo expression index `CREATE INDEX idx_cust_upper ON customers (UPPER(customer_name));` trên SQLite mặc định (không nạp ICU). Nhận định nào ĐÚNG?"
+    options:
+      a: "Truy vấn WHERE customer_name = 'An Nguyen' cũng tự dùng được idx_cust_upper"
+      b: "Có thể tạo expression index với datetime('now') để luôn đánh dấu giao dịch hôm nay"
+      c: "Chỉ cần có idx_cust_upper là WHERE UPPER(customer_name) = 'NGUYỄN THỊ MAI' sẽ khớp 'Nguyễn Thị Mai'"
+      d: "WHERE UPPER(customer_name) = 'AN NGUYEN' dùng được idx_cust_upper, nhưng 'Nguyễn Thị Mai' vẫn không khớp 'NGUYỄN THỊ MAI' vì UPPER() mặc định chỉ đổi ASCII"
+    answer: d
+    explanation: "SQLite dùng được expression index khi biểu thức trong WHERE khớp chính xác biểu thức lúc tạo index, nhưng UPPER() mặc định vẫn chỉ đổi ký tự ASCII nên UPPER('Nguyễn Thị Mai') ra 'NGUYễN THị MAI'. a sai vì index biểu thức không phục vụ truy vấn trên cột thô; b sai vì SQLite cấm hàm non-deterministic như datetime('now') trong CREATE INDEX; c sai vì bỏ qua giới hạn ASCII."
+    difficulty: hard
+    tags: [expression-index, unicode, sqlite, ascii-limit]
+
+  - id: q4
+    type: single_choice
+    prompt: "Bảng `transactions` nhận hàng nghìn lệnh `INSERT` mỗi giây. Hành động nào có khả năng cao nhất làm hệ thống **chậm hơn** rõ rệt mà hầu như không giúp ích cho truy vấn đọc?"
+    options:
+      a: "Thêm nhiều index rời rạc trên các cột ít giá trị phân biệt như status (95% là 'posted') và txn_type, hoặc tạo index trùng cột trái của composite index có sẵn"
+      b: "Tạo index trên cột foreign key account_id ở bảng con transactions để tăng tốc kiểm tra khi xoá dòng cha"
+      c: "Tạo một partial index nhỏ trên txn_ts với điều kiện WHERE status = 'pending' (chỉ chiếm 2% dữ liệu)"
+      d: "Thay 2 index đơn trùng lặp bằng 1 composite index phủ đúng truy vấn báo cáo nóng"
+    answer: a
+    explanation: "Mỗi index là một B-tree phải cập nhật theo mỗi lần INSERT/UPDATE/DELETE, gây thêm I/O, page split và chiếm page cache; index trên cột low-selectivity gần như không lọc được dòng nào khi truy vấn giá trị chiếm đa số ('posted'). b là khuyến nghị chính thức của SQLite và PostgreSQL để tránh full table scan khi sửa/xoá bảng cha. c và d đều là cách giảm chi phí ghi."
+    difficulty: medium
+    tags: [write-overhead, partial-index, index-design]
+
+  - id: q5
+    type: true_false
+    prompt: "Trên cả SQLite và PostgreSQL, khi khai báo `FOREIGN KEY (account_id) REFERENCES accounts(account_id)`, database sẽ tự động tạo index trên cột con `transactions.account_id`."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Cả tài liệu SQLite (foreignkeys.html mục 3) lẫn PostgreSQL đều khẳng định database KHÔNG tự tạo index cho cột foreign key ở bảng con (chỉ yêu cầu cột cha là PRIMARY KEY hoặc UNIQUE). Thiếu index ở bảng con khiến việc DELETE/UPDATE bảng cha phải quét toàn bộ bảng con."
+    difficulty: easy
+    tags: [foreign-key, index-design, sqlite, postgresql]
+
+  - id: q6
+    type: single_choice
+    prompt: "Một đồng nghiệp chạy `DELETE FROM v_active_accounts WHERE id = 7` trên SQLite và gặp lỗi `cannot modify v_active_accounts because it is a view`. Cách giải thích và xử lý nào phù hợp nhất cho hệ thống ngân hàng?"
+    options:
+      a: "View bị lỗi định nghĩa, hãy chạy DROP VIEW rồi tạo lại bằng SELECT *"
+      b: "SQLite không cho phép bất kỳ cách nào để chặn thao tác xoá trên view; cách duy nhất là xuất CSV rồi nạp lại bảng"
+      c: "Mọi view trong SQLite mặc định là read-only (trừ khi gắn INSTEAD OF trigger). Trong nghiệp vụ ngân hàng, không nên xoá cứng tài khoản vì mất lịch sử/vướng FK; hãy UPDATE bảng gốc accounts để gán closed_on (soft-close)"
+      d: "Chạy thêm lệnh PRAGMA writable_schema = ON để xoá thẳng dòng qua view"
+    answer: c
+    explanation: "SQLite chặn mọi INSERT/UPDATE/DELETE trực tiếp trên view khi chưa có INSTEAD OF trigger. Đóng mềm bằng UPDATE trên bảng gốc accounts giữ nguyên lịch sử giao dịch và tính toàn vẹn FK. a không giải quyết được tính chất read-only; b sai vì có thể dùng INSTEAD OF trigger; d rất nguy hiểm vì sửa trực tiếp metadata schema nội bộ."
+    difficulty: medium
+    tags: [views, instead-of-trigger, banking, sqlite]
+
+  - id: q7
+    type: short_answer
+    prompt: "Trong PostgreSQL, loại view nào lưu vật lý kết quả truy vấn xuống đĩa và cần chạy lệnh `REFRESH` tường minh để cập nhật khi bảng gốc thay đổi? (Ghi tên tiếng Anh đầy đủ gồm 2 từ.)"
+    answer: MATERIALIZED VIEW
+    explanation: "MATERIALIZED VIEW của PostgreSQL thực thi truy vấn và lưu kết quả vật lý như một bảng để đọc nhanh; khi dữ liệu gốc đổi, phải chạy REFRESH MATERIALIZED VIEW (thêm CONCURRENTLY nếu có unique index để không khoá đọc). Standard VIEW không lưu dữ liệu trên đĩa mà chạy lại câu SELECT mỗi lần truy vấn."
+    difficulty: medium
+    tags: [materialized-view, postgresql, views]
+
+  - id: q8
+    type: multi_choice
+    prompt: "Những phát biểu nào ĐÚNG khi so sánh view giữa SQLite và PostgreSQL?"
+    options:
+      a: "Mọi view tạo bằng CREATE VIEW đều tự động lưu sẵn bản sao dữ liệu trên đĩa để tăng tốc JOIN"
+      b: "Trong PostgreSQL, một view đơn giản trên một bảng (không có GROUP BY, DISTINCT, LIMIT hay hàm aggregate) là tự động updatable"
+      c: "Trong SQLite, thêm mệnh đề WITH CHECK OPTION vào CREATE VIEW sẽ biến view thành view có thể ghi được"
+      d: "Trong PostgreSQL, WITH CHECK OPTION (mặc định CASCADED) chặn INSERT/UPDATE qua updatable view tạo ra dòng không còn thoả điều kiện WHERE của view"
+    answer: [b, d]
+    explanation: "PostgreSQL hỗ trợ simple updatable views (b) và WITH CHECK OPTION để bảo đảm dữ liệu ghi qua view vẫn nằm trong phạm vi định nghĩa của view (d). a sai vì standard view chỉ là câu truy vấn đặt tên, không lưu vật lý (đó là MATERIALIZED VIEW). c sai vì SQLite không hỗ trợ WITH CHECK OPTION và mọi view vẫn read-only nếu không có INSTEAD OF trigger."
+    difficulty: hard
+    tags: [views, postgresql, sqlite, with-check-option]

@@ -1,8 +1,8 @@
 """Take a quiz in the terminal.
 
 Usage:
-    python scripts/quiz.py 40-courses/sql-fundamentals/01-select-basics/quiz.yml
-    python scripts/quiz.py 40-courses/sql-fundamentals/01-select-basics/quiz.yml --shuffle
+    python scripts/quiz.py 40-courses/sql-fundamentals/01-environment-relational-model/quiz.yml
+    python scripts/quiz.py 40-courses/sql-fundamentals/01-environment-relational-model/quiz.yml --shuffle
     python scripts/quiz.py --course 40-courses/sql-fundamentals
 
 Answers:

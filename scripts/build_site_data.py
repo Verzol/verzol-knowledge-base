@@ -221,6 +221,72 @@ def parse_sql_lab(lab_dir: Path) -> dict | None:
     ex_text = ex_file.read_text(encoding="utf-8")
     sol_text = sol_file.read_text(encoding="utf-8") if sol_file else ""
 
+    if ext != "sql":
+        # Non-SQL text/markdown lab: split on '## Bài N' headings
+        intro_lines: list[str] = []
+        raw_tasks: list[dict] = []
+        cur: dict | None = None
+        for line in ex_text.splitlines():
+            hm = re.match(r"^##\s+(Bài\s*\d+.*)$", line.strip(), flags=re.IGNORECASE)
+            if hm:
+                if cur:
+                    raw_tasks.append(cur)
+                cur = {"index": len(raw_tasks), "title": hm.group(1).strip(), "lines": []}
+            elif cur is not None:
+                cur["lines"].append(line)
+            else:
+                if not line.strip().startswith("# "):
+                    intro_lines.append(line)
+        if cur:
+            raw_tasks.append(cur)
+
+        formatted_tasks = [
+            {
+                "index": t["index"],
+                "title": t["title"],
+                "prompt": "\n".join(t["lines"]).strip().strip("-").strip(),
+            }
+            for t in raw_tasks
+        ]
+
+        solutions: list[dict] = []
+        if sol_text:
+            sol_cur: dict | None = None
+            for line in sol_text.splitlines():
+                hm = re.match(r"^##\s+(Bài\s*\d+.*)$", line.strip(), flags=re.IGNORECASE)
+                if hm:
+                    if sol_cur:
+                        solutions.append({
+                            "index": len(solutions),
+                            "title": sol_cur["title"],
+                            "fullText": "\n".join(sol_cur["lines"]).strip().strip("-").strip(),
+                            "codeOnly": "",
+                        })
+                    sol_cur = {"title": hm.group(1).strip(), "lines": []}
+                elif sol_cur is not None:
+                    sol_cur["lines"].append(line)
+            if sol_cur:
+                solutions.append({
+                    "index": len(solutions),
+                    "title": sol_cur["title"],
+                    "fullText": "\n".join(sol_cur["lines"]).strip().strip("-").strip(),
+                    "codeOnly": "",
+                })
+
+        intro_text = "\n".join(intro_lines).strip().strip("-").strip()
+        return {
+            "ext": ext,
+            "intro": intro_text,
+            "tableDocs": [],
+            "exercisePath": rel(ex_file),
+            "solutionPath": rel(sol_file) if sol_file else None,
+            "exerciseCode": ex_text,
+            "solutionCode": sol_text,
+            "setupSql": "",
+            "tasks": formatted_tasks,
+            "solutions": solutions,
+        }
+
     setup_lines: list[str] = []
     tasks: list[dict] = []
     current_task: dict | None = None

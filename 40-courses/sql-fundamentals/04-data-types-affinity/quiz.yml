@@ -1,0 +1,98 @@
+lesson: 04-data-types-affinity
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Bảng thường `CREATE TABLE t(amount INTEGER)`. Chạy `INSERT INTO t(amount) VALUES ('N/A'), ('1200000.0'), (12.5);` rồi `SELECT typeof(amount) FROM t ORDER BY rowid;`. Kết quả là gì?"
+    options:
+      a: "integer, integer, integer"
+      b: "Lỗi ngay ở giá trị 'N/A', không dòng nào được ghi"
+      c: "text, integer, real"
+      d: "text, real, real"
+    answer: c
+    explanation: "Đúng là c. Affinity INTEGER chỉ đổi literal số viết đúng dạng: '1200000.0' là số thực biểu diễn chính xác được bằng số nguyên nên thành INTEGER; 12.5 không đổi được sang số nguyên mà không mất phần lẻ nên giữ REAL; 'N/A' không phải số nên giữ TEXT, không có lỗi. Phương án b là hành vi của PostgreSQL hoặc bảng STRICT, không phải bảng thường. Phương án d bỏ qua bước đổi REAL chính xác thành INTEGER."
+    difficulty: medium
+    tags: [type-affinity, storage-class, typeof]
+
+  - id: q2
+    type: single_choice
+    prompt: "Chạy cùng câu `SELECT 0.1 + 0.2 = 0.3;` trên SQLite và trên PostgreSQL. Kết quả là gì?"
+    options:
+      a: "SQLite trả về 0; PostgreSQL trả về true"
+      b: "Cả hai đều trả về sai (0 hoặc false)"
+      c: "Cả hai đều trả về đúng (1 hoặc true)"
+      d: "SQLite trả về 1; PostgreSQL trả về false"
+    answer: a
+    explanation: "Đúng là a. Trên SQLite, 0.1 và 0.2 là REAL binary64 xấp xỉ, tổng là 0.30000000000000004, khác giá trị xấp xỉ của 0.3, nên kết quả là 0. Trên PostgreSQL, hằng số có dấu chấm thập phân được coi là numeric chính xác nên phép so sánh là true. Phương án b chỉ đúng nếu ép kiểu sang float8 trên PostgreSQL. Lưu ý CLI sqlite3 trước 3.52.0 có thể in 0.1 + 0.2 thành 0.3 vì làm tròn 15 chữ số khi hiển thị, nhưng phép so sánh vẫn ra 0."
+    difficulty: medium
+    tags: [floating-point, money, postgresql]
+
+  - id: q3
+    type: single_choice
+    prompt: "Trong bảng thường của SQLite, cột `price FLOATING POINT` và cột `code STRING` có affinity gì?"
+    options:
+      a: "REAL và TEXT"
+      b: "REAL và NUMERIC"
+      c: "NUMERIC và TEXT"
+      d: "INTEGER và NUMERIC"
+    answer: d
+    explanation: "Đúng là d. Luật xác định affinity kiểm tra chuỗi con theo thứ tự và luật đầu tiên khớp sẽ thắng: FLOATING POINT chứa 'INT' (trong POINT) nên luật 1 cho INTEGER trước khi luật 4 (FLOA) được xét. STRING không chứa CHAR, CLOB hay TEXT nên rơi vào luật 5 là NUMERIC. Phương án a là cách đoán theo nghĩa tiếng Anh của tên kiểu, đúng cái bẫy mà tài liệu SQLite cảnh báo."
+    difficulty: hard
+    tags: [type-affinity, declared-type]
+
+  - id: q4
+    type: single_choice
+    prompt: "Bảng `CREATE TABLE ledger(id INTEGER PRIMARY KEY, amount INTEGER NOT NULL) STRICT;`. Một job nạp dữ liệu chạy `INSERT OR IGNORE INTO ledger VALUES (1, 'N/A');` trên SQLite 3.49 với hi vọng dòng lỗi sẽ bị bỏ qua lặng lẽ. Điều gì xảy ra?"
+    options:
+      a: "Dòng bị bỏ qua, không có lỗi, changes() bằng 0"
+      b: "Câu lệnh báo lỗi cannot store TEXT value in INTEGER column ledger.amount"
+      c: "Dòng được ghi với amount là TEXT 'N/A'"
+      d: "Dòng được ghi với amount bằng 0"
+    answer: b
+    explanation: "Đúng là b, theo hành vi quan sát được khi chạy Ví dụ 6 của bài học trên SQLite 3.49: bảng STRICT báo lỗi SQLITE_CONSTRAINT_DATATYPE khi giá trị không đổi được sang kiểu khai báo mà không mất thông tin, và OR IGNORE không biến lỗi này thành bỏ qua (phương án a sai). Tài liệu ON CONFLICT chỉ nói mệnh đề này dùng cho UNIQUE, NOT NULL, PRIMARY KEY và không nhắc tới lỗi datatype, trang STRICT chỉ ghi ON CONFLICT 'works the same', nên đừng xây job nạp dựa vào OR IGNORE ở đây. Phương án c là hành vi của bảng thường. Cách đúng là lọc trước bằng typeof() trong INSERT ... SELECT ... WHERE."
+    difficulty: hard
+    tags: [strict-tables, insert-or-ignore, debugging]
+
+  - id: q5
+    type: multi_choice
+    prompt: "Những phát biểu nào đúng về STRICT tables trong SQLite?"
+    options:
+      a: "Chỉ chấp nhận các tên kiểu INT, INTEGER, REAL, TEXT, BLOB, ANY"
+      b: "Khai báo `code VARCHAR(10)` trong bảng STRICT được chấp nhận và giới hạn độ dài 10 ký tự"
+      c: "Cột ANY trong bảng STRICT giữ nguyên '000123' là TEXT, còn cột ANY ở bảng thường đổi nó thành INTEGER 123"
+      d: "STRICT được bật cho toàn bộ database bằng `PRAGMA strict = ON`"
+    answer: [a, c]
+    explanation: "a và c đúng theo tài liệu STRICT Tables. b sai: VARCHAR(10) không nằm trong sáu tên được phép nên CREATE TABLE báo lỗi unknown datatype; ở bảng thường thì được chấp nhận nhưng số 10 bị bỏ qua, không có bảng SQLite nào giới hạn độ dài theo VARCHAR(n). d sai: STRICT là table option viết sau dấu ) đóng của từng CREATE TABLE, không có PRAGMA nào bật nó cho cả database."
+    difficulty: medium
+    tags: [strict-tables, any-type]
+
+  - id: q6
+    type: true_false
+    prompt: "Trên SQLite (bảng thường), cột `channel VARCHAR(5)` sẽ báo lỗi hoặc cắt bớt khi INSERT chuỗi 'internet' dài 8 ký tự."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. SQLite bỏ qua con số trong ngoặc sau tên kiểu; VARCHAR chỉ quyết định affinity TEXT. Chuỗi 'internet' được lưu đủ 8 ký tự, length(channel) bằng 8. PostgreSQL thì khác: varchar(5) kiểm tra độ dài và báo lỗi value too long for type character varying(5), nên code dựa vào sự dễ dãi của SQLite có thể vỡ khi chuyển sang PostgreSQL."
+    difficulty: easy
+    tags: [varchar-length, type-affinity, postgresql]
+
+  - id: q7
+    type: single_choice
+    prompt: "Report 'giao dịch lớn nhất' chạy `SELECT MAX(amount) FROM raw_txn_import;` trên bảng staging (bảng thường, cột amount INTEGER) và trả về 'N/A'. Nguyên nhân là gì?"
+    options:
+      a: "MAX chỉ xét các giá trị TEXT và bỏ qua số"
+      b: "Đây là lỗi của SQLite, cần nâng cấp phiên bản"
+      c: "'N/A' được đổi thành 0 trước khi so sánh"
+      d: "Mọi giá trị TEXT lớn hơn mọi INTEGER hoặc REAL, và max() trả về giá trị đứng cuối khi ORDER BY"
+    answer: d
+    explanation: "Đúng là d. 'N/A' được lưu là TEXT vì không phải literal số. Trong thứ tự so sánh của SQLite, NULL nhỏ nhất, rồi đến các số, rồi TEXT, rồi BLOB; max() trả về giá trị sẽ đứng cuối trong ORDER BY, nên một ô TEXT thắng mọi số. Phương án a sai vì MAX vẫn so sánh mọi giá trị khác NULL, chỉ là TEXT luôn lớn hơn số. Phương án c sai vì không có chuyển đổi nào trước khi so sánh. Cách sửa: lọc typeof(amount) IN ('integer', 'real') và làm sạch dữ liệu trước khi nạp, hoặc dùng bảng STRICT cho bảng đích."
+    difficulty: medium
+    tags: [sort-order, aggregate, debugging]
+
+  - id: q8
+    type: short_answer
+    prompt: "Theo cách lưu minor units, khoản phí 19.99 USD được lưu vào cột `fee_cents INTEGER` với giá trị nào? (chỉ điền số)"
+    answer: "1999"
+    explanation: "1 USD = 100 cent nên 19.99 USD = 1999 cent. Lưu INTEGER giúp cộng, trừ và so sánh chính xác tuyệt đối; định dạng 19.99 chỉ làm ở bước hiển thị, ví dụ printf('%d.%02d', fee_cents / 100, fee_cents % 100). Lưu 19.99 dạng REAL thì giá trị chỉ là xấp xỉ binary64, và CAST(x * 100 AS INTEGER) có thể mất 1 cent."
+    difficulty: easy
+    tags: [money, minor-units]

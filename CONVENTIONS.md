@@ -57,7 +57,7 @@ translation: idempotent-data-pipeline.en.md   # không bắt buộc: chỉ có k
 Quiz không viết trong Markdown mà là file `quiz.yml` riêng:
 
 ```yaml
-lesson: 01-select-basics           # trùng tên folder lesson
+lesson: 01-environment-relational-model  # trùng tên folder lesson
 questions:
   - id: q1
     type: single_choice            # single_choice | multi_choice | true_false | short_answer

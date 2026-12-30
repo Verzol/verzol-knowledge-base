@@ -1,0 +1,96 @@
+lesson: 06-safe-dml
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Bảng rate_lookup có hai dòng product = 'savings' (rate_bp 400 và 450). Trên SQLite chạy `UPDATE accounts SET rate_bp = r.rate_bp FROM rate_lookup AS r WHERE accounts.product = r.product;`. Tài khoản savings nhận giá trị nào?"
+    options:
+      a: "Không nhận gì, vì SQLite báo lỗi khi join trả nhiều hơn một dòng cho một dòng đích."
+      b: "Luôn là 450, vì dòng được chèn vào rate_lookup sau cùng sẽ thắng."
+      c: "Một trong hai giá trị, do SQLite chọn tùy ý; lựa chọn có thể đổi giữa các lần chạy hoặc các phiên bản."
+      d: "Tài khoản được cập nhật hai lần liên tiếp, nên rate_bp thành tổng 850."
+    answer: c
+    explanation: "Tài liệu UPDATE của SQLite (mục UPDATE FROM): khi join tạo nhiều dòng cho cùng một dòng đích, chỉ một dòng được dùng và dòng đó là tùy ý, có thể đổi giữa các release hoặc giữa các lần chạy. Phương án a sai vì không engine nào báo lỗi ở đây (PostgreSQL cũng chỉ nói kết quả 'not readily predictable'). Phương án b sai vì không có quy tắc 'dòng chèn sau thắng'. Cách an toàn: kiểm tra `GROUP BY product HAVING COUNT(*) > 1` trước, rồi rút lookup về một dòng mỗi product."
+    difficulty: medium
+    tags: [update-from, nondeterminism]
+
+  - id: q2
+    type: multi_choice
+    prompt: "Bảng fx_rates(currency TEXT PRIMARY KEY, rate_vnd INTEGER NOT NULL, source TEXT NOT NULL DEFAULT 'manual', updated_on TEXT) có dòng ('USD', 25300, 'reuters', '2026-11-24'). Chạy `INSERT OR REPLACE INTO fx_rates (currency, rate_vnd) VALUES ('USD', 25350);`. Những phát biểu nào đúng?"
+    options:
+      a: "source vẫn là 'reuters' vì câu lệnh chỉ liệt kê rate_vnd."
+      b: "INSERT OR REPLACE hoạt động như UPDATE trên các cột được liệt kê, nên updated_on giữ '2026-11-24'."
+      c: "Dòng USD cũ bị xoá rồi dòng mới được chèn, nên source thành 'manual' và updated_on thành NULL."
+      d: "Muốn chỉ đổi tỷ giá mà giữ các cột khác, viết `INSERT INTO fx_rates (currency, rate_vnd) VALUES ('USD', 25350) ON CONFLICT (currency) DO UPDATE SET rate_vnd = excluded.rate_vnd;`."
+    answer: [c, d]
+    explanation: "Theo trang ON CONFLICT clause, REPLACE xoá các dòng có sẵn gây vi phạm UNIQUE/PRIMARY KEY rồi mới chèn dòng hiện tại; cột không liệt kê nhận DEFAULT hoặc NULL (c đúng). Upsert DO UPDATE chỉ sửa các cột trong SET, `excluded.rate_vnd` là giá trị lẽ ra được chèn (d đúng). Phương án a và b là hiểu lầm phổ biến: coi REPLACE là UPDATE, trong khi nó là DELETE rồi INSERT."
+    difficulty: medium
+    tags: [insert-or-replace, upsert, on-conflict]
+
+  - id: q3
+    type: true_false
+    prompt: "Trong SQLite, output của `DELETE ... RETURNING` chỉ trả về cho ứng dụng: không thể dùng câu DELETE đó làm subquery hay làm nguồn cho một câu `INSERT INTO deleted_log SELECT ...`."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: a
+    explanation: "Tài liệu RETURNING của SQLite: câu DML có RETURNING không dùng được làm subquery, và hiện không thể chuyển output của nó vào bảng hay query khác. Người ta hay chọn 'Sai' vì PostgreSQL cho phép đặt DML có RETURNING trong WITH (data-modifying CTE); SQLite chưa có khả năng đó. Ngoài ra thứ tự dòng của RETURNING là tùy ý."
+    difficulty: medium
+    tags: [returning, dialect-differences]
+
+  - id: q4
+    type: single_choice
+    prompt: "Một script Python chạy `con.execute(f\"UPDATE customers SET full_name = '{full_name}' WHERE customer_id = 101\")` với full_name = \"Liam O'Connor\". Điều gì xảy ra?"
+    options:
+      a: "Module sqlite3 tự escape dấu nháy đơn trong f-string, tên được lưu đúng."
+      b: "SQLite lưu tên thành 'Liam OConnor' vì bỏ qua ký tự không hợp lệ."
+      c: "Câu lệnh chạy thành công nhưng đổi tên mọi khách hàng."
+      d: "Dấu nháy trong tên đóng chuỗi literal sớm, phần còn lại thành cú pháp sai; SQLite báo OperationalError: near \"Connor\": syntax error."
+    answer: d
+    explanation: "f-string ghép giá trị vào văn bản SQL trước khi SQLite thấy nó, nên dấu nháy trong O'Connor kết thúc literal 'Liam O' và `Connor' WHERE ...` là rác cú pháp. Phương án a sai: Python không escape gì cả. Phương án c là một kiểu hỏng khác, xảy ra khi giá trị chứa `' --` làm WHERE thành comment. Cách đúng: `con.execute(\"UPDATE customers SET full_name = ? WHERE customer_id = ?\", (full_name, 101))`."
+    difficulty: easy
+    tags: [placeholders, python-sqlite3, sql-injection]
+
+  - id: q5
+    type: single_choice
+    prompt: "(Debug) Bảng transactions có 10 dòng; reversals có 3 dòng 'approved' cho 3 giao dịch khác nhau. Đồng nghiệp chạy `DELETE FROM transactions WHERE EXISTS (SELECT 1 FROM reversals WHERE approval_status = 'approved');` rồi `SELECT changes();`. Kết quả là gì?"
+    options:
+      a: "3"
+      b: "10"
+      c: "0"
+      d: "Lỗi cú pháp vì subquery trong EXISTS phải tham chiếu bảng ngoài."
+    answer: b
+    explanation: "Subquery không tương quan với dòng đang xét: nó luôn tìm thấy dòng 'approved', nên EXISTS đúng với mọi dòng và cả 10 giao dịch bị xoá. Phương án a là kết quả mong muốn, chỉ đạt được khi thêm `r.txn_id = transactions.txn_id`. Phương án d sai vì EXISTS không tương quan vẫn hợp lệ, chính vì thế lỗi này nguy hiểm; chỉ preview count trước khi chạy mới bắt được."
+    difficulty: medium
+    tags: [delete, exists, correlated-subquery, preflight-check]
+
+  - id: q6
+    type: short_answer
+    prompt: "Điền tên bảng đặc biệt chỉ dòng đang định chèn trong upsert: `INSERT INTO daily_balances (...) SELECT ... WHERE true ON CONFLICT (account_id, balance_date) DO UPDATE SET closing_balance = ____.closing_balance;`"
+    answer: excluded
+    explanation: "Trong DO UPDATE, `closing_balance` trần là giá trị cũ của dòng đang có, còn `excluded.closing_balance` là giá trị lẽ ra được chèn (tài liệu UPSERT của SQLite; PostgreSQL viết EXCLUDED). Viết `SET closing_balance = closing_balance` sẽ giữ nguyên giá trị cũ, bản sửa không bao giờ vào."
+    difficulty: easy
+    tags: [upsert, on-conflict, excluded]
+
+  - id: q7
+    type: single_choice
+    prompt: "(Tình huống) Ticket yêu cầu đóng 3 tài khoản 2004, 2006, 2010. Câu preview `SELECT * FROM accounts WHERE account_id IN (2004, 2006, 2010);` trả về 2 dòng. Bạn nên làm gì?"
+    options:
+      a: "Dừng, chưa chạy UPDATE; đối chiếu mã bị thiếu với người tạo ticket rồi mới chạy theo danh sách đã xác nhận."
+      b: "Cứ chạy UPDATE, vì WHERE không khớp một mã không phải là lỗi nên kết quả vẫn ổn."
+      c: "Bỏ điều kiện WHERE để chắc chắn không sót tài khoản nào."
+      d: "Chạy UPDATE rồi xem total_changes() để biết chính xác câu lệnh đó sửa bao nhiêu dòng."
+    answer: a
+    explanation: "Preview lệch con số kỳ vọng là tín hiệu dừng: mã 2010 có thể bị gõ nhầm, và tài khoản đúng sẽ không được đóng. Phương án b đúng về cú pháp (0 dòng khớp không phải lỗi) nhưng chính vì không có lỗi nên phải tự đối chiếu. Phương án d sai vì total_changes() đếm từ lúc mở connection; để đếm một câu lệnh dùng changes() hoặc cursor.rowcount, và đếm sau khi chạy không thay cho việc dừng trước khi chạy. Phương án c sửa mọi dòng của bảng."
+    difficulty: medium
+    tags: [preflight-check, changes, update]
+
+  - id: q8
+    type: true_false
+    prompt: "`INSERT INTO dormant_review (account_id, customer_id) SELECT customer_id, account_id FROM accounts;` vẫn ghi đúng vì SQLite ghép cột theo tên giữa column list và SELECT."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Tài liệu INSERT chỉ yêu cầu số cột của SELECT bằng số cột trong column list; giá trị được ghép theo vị trí. Câu trên đổ customer_id vào account_id và ngược lại mà không báo lỗi (cả hai đều là INTEGER). Alias trong SELECT cũng không giúp ghép theo tên. Giữ đúng thứ tự cột trong SELECT như trong column list."
+    difficulty: easy
+    tags: [insert-select, column-list]

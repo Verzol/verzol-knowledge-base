@@ -1,18 +1,38 @@
 title: SQL Fundamentals
 description: >-
-  Nền tảng SQL cho Data Analyst / Data Engineer: lấy, lọc, sắp xếp và tổng hợp dữ liệu.
-  Ví dụ và lab dùng dữ liệu ngân hàng giả lập, chạy được trên PostgreSQL và SQLite.
+  Nền tảng SQL và cơ sở dữ liệu quan hệ trước khoá SQL for Analytics: relational model và grain,
+  ôn nhanh truy vấn, primary key, foreign key và normalization, kiểu dữ liệu, DDL và constraints,
+  sửa dữ liệu an toàn, transaction, hàm scalar, index và view, kết thúc bằng mini project sổ cái thanh toán.
+  Lab chạy trên SQLite (Python sqlite3 và web lab sql.js), có đối chiếu PostgreSQL.
 goals:
-  - Viết câu SELECT để lấy, lọc, sắp xếp và giới hạn dữ liệu
-  - Xử lý đúng NULL trong điều kiện lọc và trong hàm aggregate
-  - Tổng hợp dữ liệu bằng GROUP BY, HAVING và các hàm aggregate
-  - Giải thích được thứ tự xử lý logic của một câu query
+  - Phát biểu grain của một bảng và chọn primary key, foreign key phù hợp
+  - Đọc và giải thích hành vi kiểu dữ liệu của SQLite (type affinity, STRICT) so với PostgreSQL
+  - Tạo và sửa schema bằng DDL với đủ constraint, biết giới hạn ALTER TABLE của SQLite
+  - Sửa dữ liệu an toàn bằng INSERT, UPDATE, DELETE, upsert và transaction
+  - Dùng hàm chuỗi, số, ngày giờ, CAST và CASE mà không dính bẫy im lặng
+  - Tạo index và view, đọc EXPLAIN QUERY PLAN ở mức cơ bản
 prerequisites:
   - Biết khái niệm bảng, dòng, cột
-  - Có PostgreSQL hoặc SQLite để chạy lab (DBeaver hoặc DB Browser for SQLite đều dùng được)
-estimated_hours: 4
+  - Python 3.12 trở lên (module sqlite3) hoặc web lab của repo
+estimated_hours: 30
 lessons:
-  - id: 01-select-basics
-    title: SELECT cơ bản
-  - id: 02-aggregation
-    title: Aggregation với GROUP BY và HAVING
+  - id: 01-environment-relational-model
+    title: "Môi trường lab và relational model"
+  - id: 02-query-review
+    title: "Ôn nhanh truy vấn: SELECT, aggregate, JOIN, subquery"
+  - id: 03-keys-normalization
+    title: "Primary key, foreign key và normalization"
+  - id: 04-data-types-affinity
+    title: "Kiểu dữ liệu: type affinity của SQLite và static types của PostgreSQL"
+  - id: 05-ddl-constraints
+    title: "DDL và constraints: CREATE, ALTER, DROP"
+  - id: 06-safe-dml
+    title: "DML an toàn: INSERT, UPDATE, DELETE"
+  - id: 07-transactions-acid
+    title: "Transaction và ACID: BEGIN, COMMIT, ROLLBACK, SAVEPOINT trên SQLite và Python sqlite3"
+  - id: 08-functions-cast-case
+    title: "Hàm scalar, CAST và CASE"
+  - id: 09-indexes-views
+    title: "Index và view"
+  - id: 10-mini-project-payment-ledger
+    title: "Mini project: sổ cái thanh toán"

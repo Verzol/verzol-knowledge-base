@@ -1,0 +1,98 @@
+lesson: 05-ddl-constraints
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Bảng `txn_demo (id INTEGER PRIMARY KEY, amount INTEGER CHECK (amount > 0))` (không có NOT NULL trên amount). Bạn chạy lần lượt bốn lệnh INSERT riêng lẻ với `amount` là `NULL`, `0`, `-50000`, `100000`. Những lệnh nào thành công (trên cả SQLite lẫn PostgreSQL)?"
+    options:
+      a: "Chỉ lệnh có `amount = 100000`"
+      b: "Hai lệnh có `amount = NULL` và `amount = 100000`"
+      c: "Ba lệnh có `amount = NULL`, `0` và `100000`"
+      d: "Không lệnh nào thành công vì CHECK chặn mọi giá trị không dương"
+    answer: b
+    explanation: "Đúng là b. Theo cả SQLite (lang_createtable) và PostgreSQL (ddl-constraints), CHECK chỉ vi phạm khi biểu thức trả về false (0 hoặc 0.0). Với `amount = NULL`, `NULL > 0` trả về NULL (unknown), không phải vi phạm nên vẫn được ghi. `0` và `-50000` cho kết quả 0 (false) nên bị chặn. Phương án a là kỳ vọng nhầm phổ biến; muốn chặn NULL phải viết `NOT NULL CHECK (amount > 0)`."
+    difficulty: medium
+    tags: [check-constraint, null-handling, not-null]
+
+  - id: q2
+    type: single_choice
+    prompt: "Trên SQLite 3.49, bạn tạo bảng thường `CREATE TABLE t_ord(code TEXT PRIMARY KEY);` và bảng `CREATE TABLE t_strict(code TEXT PRIMARY KEY) STRICT;`. Trên mỗi bảng, bạn chạy `INSERT INTO ... VALUES (NULL);` hai lần. Điều gì xảy ra?"
+    options:
+      a: "Cả hai bảng đều chặn ngay từ lần INSERT đầu tiên với lỗi NOT NULL"
+      b: "`t_ord` nhận dòng NULL đầu tiên và chặn dòng NULL thứ hai vì UNIQUE"
+      c: "Cả hai bảng đều nhận cả hai dòng NULL"
+      d: "`t_ord` nhận cả hai dòng NULL; `t_strict` chặn ngay từ lần đầu với lỗi NOT NULL"
+    answer: d
+    explanation: "Đúng là d. Theo SQLite quirks mục 5, bảng rowid thường cho phép PRIMARY KEY chứa NULL (lỗi lịch sử giữ lại để tương thích ngược), và UNIQUE coi hai NULL là khác nhau nên `t_ord` nhận cả hai dòng. Theo STRICT Tables, bảng STRICT ngầm định NOT NULL cho mọi cột thuộc PRIMARY KEY nên `t_strict` chặn ngay lần đầu. Phương án b sai vì UNIQUE không coi NULL bằng NULL."
+    difficulty: medium
+    tags: [primary-key, strict-tables, null-handling, sqlite]
+
+  - id: q3
+    type: single_choice
+    prompt: "Một kế hoạch migration trên SQLite 3.49 đề xuất: `ALTER TABLE accounts RENAME TO accounts_old; CREATE TABLE accounts (... CHECK ...); INSERT INTO accounts SELECT * FROM accounts_old; DROP TABLE accounts_old;`. Bảng con `transactions` có `REFERENCES accounts (account_id)` và view `v_active` đọc từ `accounts`. Vấn đề nghiêm trọng nhất xảy ra ngay khi chạy bước đầu tiên là gì?"
+    options:
+      a: "SQLite tự động viết lại FK của `transactions` và view `v_active` sang trỏ vào `accounts_old`, nên khi `DROP TABLE accounts_old` chúng bị gãy"
+      b: "`ALTER TABLE ... RENAME TO` tự động xóa mọi dữ liệu trong `transactions`"
+      c: "SQLite cấm lệnh `ALTER TABLE ... RENAME TO` khi bảng đang có foreign key trỏ tới"
+      d: "Không có gì hỏng vì SQLite sẽ tự trỏ FK và view ngược lại bảng `accounts` mới khi `CREATE TABLE accounts` chạy xong"
+    answer: a
+    explanation: "Đúng là a. Từ SQLite 3.25.0/3.26.0, `ALTER TABLE ... RENAME TO` tự động cập nhật tham chiếu trong view, trigger và foreign key sang tên mới (`accounts_old`). Sau đó `CREATE TABLE accounts` không tự sửa ngược lại (d sai), và `DROP TABLE accounts_old` để lại các tham chiếu gãy (hoặc bị chặn nếu FK đang bật). Ngoài ra kế hoạch còn thiếu `PRAGMA foreign_keys = OFF/ON`, transaction, column list tường minh, bước tạo lại index/trigger/view và `PRAGMA foreign_key_check`. Cách đúng là tạo `new_accounts`, copy, `DROP accounts`, rồi đổi tên `new_accounts` thành `accounts`."
+    difficulty: hard
+    tags: [alter-table, schema-migration, foreign-key, sqlite]
+
+  - id: q4
+    type: single_choice
+    prompt: "Bảng `CREATE TABLE payments (id INTEGER PRIMARY KEY, amount INTEGER CHECK (amount > 0));`. Bạn chạy câu UPSERT `INSERT INTO payments (id, amount) VALUES (1, -10000) ON CONFLICT DO NOTHING;` trên SQLite 3.49. Kết quả là gì?"
+    options:
+      a: "Dòng bị bỏ qua lặng lẽ, changes() bằng 0"
+      b: "Dòng được chèn với amount bị đổi thành 0"
+      c: "Câu lệnh báo lỗi `CHECK constraint failed` và dừng lại"
+      d: "Dòng được chèn với amount là NULL"
+    answer: c
+    explanation: "Đúng là c. Theo SQLite Documentation (UPSERT, lang_upsert.html), mệnh đề `ON CONFLICT DO NOTHING` của UPSERT chỉ xử lý xung đột uniqueness, không can thiệp vào lỗi `NOT NULL`, `CHECK` hoặc `FOREIGN KEY`, nên câu lệnh vẫn báo `CHECK constraint failed` (khác với statement-level `INSERT OR IGNORE` ở lang_conflict.html vốn bỏ qua lặng lẽ lỗi `CHECK`). Muốn lọc dòng âm mà không làm lệnh dừng và vẫn audit được, hãy lọc bằng `WHERE amount > 0` trong `INSERT ... SELECT`."
+    difficulty: medium
+    tags: [check-constraint, on-conflict, insert-or-ignore]
+
+  - id: q5
+    type: multi_choice
+    prompt: "Trên SQLite 3.49, những khai báo cột nào CHẮC CHẮN chặn được việc ghi giá trị `NULL` vào một cột (không tự sinh giá trị thay thế)?"
+    options:
+      a: "`amount INTEGER NOT NULL CHECK (amount > 0)`"
+      b: "`amount INTEGER CHECK (amount > 0)`"
+      c: "`code TEXT PRIMARY KEY` trên bảng khai báo `STRICT` hoặc `WITHOUT ROWID`"
+      d: "`external_ref TEXT UNIQUE` trên bảng thường"
+    answer: [a, c]
+    explanation: "a và c đúng. `NOT NULL` chặn trực tiếp NULL; `STRICT` và `WITHOUT ROWID` làm `PRIMARY KEY` ngầm định `NOT NULL`, và với kiểu `TEXT` thì không có cơ chế tự sinh rowid nên NULL bị từ chối. b sai vì `CHECK (amount > 0)` cho phép NULL (biểu thức trả về NULL). d sai vì `UNIQUE` mặc định coi các NULL là khác nhau nên cho phép nhiều dòng NULL."
+    difficulty: medium
+    tags: [null-handling, not-null, strict-tables, without-rowid]
+
+  - id: q6
+    type: multi_choice
+    prompt: "Những lệnh `ALTER TABLE branches ADD COLUMN ...` nào bị SQLite 3.49 từ chối?"
+    options:
+      a: "`ALTER TABLE branches ADD COLUMN status TEXT NOT NULL DEFAULT 'open'`"
+      b: "`ALTER TABLE branches ADD COLUMN created_at TEXT DEFAULT CURRENT_TIMESTAMP`"
+      c: "`ALTER TABLE branches ADD COLUMN note TEXT`"
+      d: "`ALTER TABLE branches ADD COLUMN ext_code TEXT UNIQUE`"
+    answer: [b, d]
+    explanation: "b và d bị từ chối theo SQLite Documentation (ALTER TABLE - ADD COLUMN): cột thêm mới không được có `DEFAULT CURRENT_TIME`, `CURRENT_DATE`, `CURRENT_TIMESTAMP` hoặc biểu thức trong ngoặc, và không được có constraint `UNIQUE` hoặc `PRIMARY KEY`. Phương án a hợp lệ vì `NOT NULL` đi kèm hằng `DEFAULT` khác NULL (`'open'`). Phương án c hợp lệ vì cột nullable không bắt buộc phải có DEFAULT."
+    difficulty: hard
+    tags: [alter-table, add-column, constraints, sqlite]
+
+  - id: q7
+    type: true_false
+    prompt: "Trong PostgreSQL 15 trở lên, khai báo `external_ref text UNIQUE` (không viết thêm `NULLS NOT DISTINCT`) đã mặc định chỉ cho phép tối đa một dòng chứa `NULL`."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Kể cả trên PostgreSQL 15+, hành vi mặc định vẫn là `NULLS DISTINCT` (cho phép nhiều dòng `NULL`) để giữ tương thích ngược và tuân theo chuẩn SQL. Muốn chỉ cho phép tối đa một dòng `NULL`, bạn phải viết tường minh `UNIQUE NULLS NOT DISTINCT`."
+    difficulty: easy
+    tags: [postgresql, unique-constraint, null-handling]
+
+  - id: q8
+    type: short_answer
+    prompt: "Trên bảng thường SQLite `CREATE TABLE refs (code TEXT PRIMARY KEY);`, chạy lần lượt 4 câu `INSERT OR IGNORE INTO refs VALUES (NULL);`, `INSERT OR IGNORE INTO refs VALUES (NULL);`, `INSERT OR IGNORE INTO refs VALUES ('HN01');`, `INSERT OR IGNORE INTO refs VALUES ('HN01');`. Sau đó `SELECT COUNT(*) FROM refs;` trả về số nào? (chỉ điền số)"
+    answer: ["3"]
+    explanation: "Kết quả là 3. Trong bảng rowid thường của SQLite, cột `TEXT PRIMARY KEY` không ngầm định `NOT NULL` nên cả hai lệnh chèn `NULL` đều thành công (2 dòng). Lệnh chèn `'HN01'` đầu tiên thành công (dòng thứ 3); lệnh `'HN01'` thứ hai trùng giá trị khác NULL nên bị `OR IGNORE` bỏ qua."
+    difficulty: easy
+    tags: [primary-key, null-handling, insert-or-ignore, sqlite]

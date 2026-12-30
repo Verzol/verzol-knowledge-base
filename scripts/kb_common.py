@@ -129,13 +129,17 @@ def as_date(value) -> dt.date | None:
 
 
 def iter_notes(root: Path = REPO_ROOT):
-    """Yield every Markdown note in the content folders, README files excluded."""
+    """Yield every Markdown note in the content folders, README files and course lab files excluded."""
+    lessons = root / TYPE_DIRS["lesson"]
     for folder in CONTENT_DIRS:
         base = root / folder
         if not base.is_dir():
             continue
         for path in sorted(base.rglob("*.md")):
             if path.name.lower() == "readme.md":
+                continue
+            # Text labs (lab/exercise.md, lab/solution.md) are lab files, not notes.
+            if path.parent.name == "lab" and path.is_relative_to(lessons):
                 continue
             yield path
 

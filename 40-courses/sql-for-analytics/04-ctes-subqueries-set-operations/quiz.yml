@@ -1,0 +1,98 @@
+lesson: 04-ctes-subqueries-set-operations
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Merchant 70 có hai giao dịch: A = 1,000,000 VND có 3 lần hoàn tiền, mỗi lần 100,000 VND; B = 500,000 VND không hoàn tiền. Câu `SELECT SUM(t.amount), SUM(r.refund_amount) FROM txns t LEFT JOIN refunds r ON r.txn_id = t.txn_id WHERE t.merchant_id = 70;` trả về gì?"
+    options:
+      a: "3,500,000 và 300,000"
+      b: "1,500,000 và 300,000"
+      c: "3,500,000 và 900,000"
+      d: "1,500,000 và NULL"
+    answer: a
+    explanation: "Sau `LEFT JOIN`, giao dịch A lặp 3 lần (mỗi lần hoàn tiền một dòng), B xuất hiện 1 lần với refund `NULL`, nên `SUM(t.amount) = 3 x 1,000,000 + 500,000 = 3,500,000` (fan-out). Mỗi dòng hoàn tiền chỉ xuất hiện một lần nên `SUM(r.refund_amount) = 300,000` vẫn đúng và `SUM` bỏ qua `NULL` của B. Phương án b là con số đúng nghiệp vụ, chỉ đạt được khi tiền tổng hợp từng bảng trong CTE trước khi nối; phương án c nhầm rằng phía refunds cũng bị nhân bản."
+    difficulty: medium
+    tags: [fan-out, pre-aggregation, joins]
+
+  - id: q2
+    type: multi_choice
+    prompt: "Cần báo cáo theo merchant gồm tổng tiền giao dịch và tổng tiền quyết toán, với giao dịch và dòng quyết toán là hai bảng 1:N độc lập với merchant. Những cách nào cho số ĐÚNG trên mọi dữ liệu?"
+    options:
+      a: "Hai CTE, mỗi CTE `GROUP BY merchant_id` một bảng con, rồi `LEFT JOIN` cả hai vào bảng merchant và `COALESCE` về 0."
+      b: "Nối merchant với cả hai bảng con trong một `FROM`, rồi dùng `SUM(DISTINCT t.amount)` và `SUM(DISTINCT b.settled_amount)`."
+      c: "Hai `correlated scalar subquery` trong `SELECT`, mỗi cái tính `SUM` của một bảng con với điều kiện `merchant_id` bằng merchant ở query ngoài (bọc `COALESCE`)."
+      d: "Nối merchant với cả hai bảng con trong một `FROM`, rồi chia `SUM(t.amount)` cho `COUNT(*)`."
+    answer: [a, c]
+    explanation: "Phương án a là pre-aggregation chuẩn: mỗi CTE ở grain 1 dòng / merchant nên phép nối 1:1 không thể nhân bản. Phương án c cũng đúng vì mỗi scalar subquery tổng hợp một bảng con độc lập và luôn trả đúng một dòng (`SUM` trên tập rỗng ra `NULL`, được `COALESCE` về 0), dù kém dễ đọc khi logic lớn. Phương án b sai vì `SUM(DISTINCT ...)` gộp cả các giá trị bằng nhau hợp lệ, ví dụ hai giao dịch cùng 1,500,000. Phương án d sai vì `COUNT(*)` đếm dòng sau tích Descartes, không phải số lần bị nhân của riêng từng giao dịch."
+    difficulty: hard
+    tags: [chasm-trap, pre-aggregation, cte, correlated-subquery]
+
+  - id: q3
+    type: single_choice
+    prompt: "Trên PostgreSQL 15, câu `WITH w AS (SELECT * FROM ledger_lines) SELECT * FROM w AS w1 JOIN w AS w2 ON w1.txn_ref = w2.parent_ref WHERE w2.merchant_id = 20;` không có từ khoá `MATERIALIZED` nào. Phát biểu nào đúng?"
+    options:
+      a: "`w` được gộp vào query cha như mọi CTE khác, và điều kiện `merchant_id = 20` được đẩy xuống bước quét `ledger_lines`."
+      b: "`w` được tham chiếu hai lần nên mặc định bị materialize một lần; điều kiện của query cha không được đẩy xuống `w`, và có thể viết `AS NOT MATERIALIZED` để cho phép gộp."
+      c: "Câu lệnh báo lỗi vì một CTE không được tham chiếu nhiều hơn một lần trong cùng câu lệnh."
+      d: "`w` bị tính lại đầy đủ cho mỗi dòng của `w1`, giống một correlated subquery."
+    answer: b
+    explanation: "Theo PostgreSQL Section 7.8.3, CTE không đệ quy và không side effect chỉ được inline mặc định khi được tham chiếu đúng một lần; tham chiếu từ hai lần trở lên thì CTE được tính một lần và optimizer không thể đẩy điều kiện của query cha vào nó, kết quả là bản sao tạm không có index. `AS NOT MATERIALIZED` ép gộp để điều kiện áp thẳng vào bảng gốc. Phương án a chỉ đúng khi CTE được tham chiếu một lần; phương án c sai vì tham chiếu nhiều lần là hợp lệ; phương án d nhầm CTE với correlated subquery."
+    difficulty: hard
+    tags: [cte, materialization, predicate-pushdown, postgresql]
+
+  - id: q4
+    type: true_false
+    prompt: "Nếu vế thứ nhất và vế thứ hai của một phép nối tập hợp, xét riêng từng vế, đều không có dòng trùng lặp, thì `UNION` và `UNION ALL` luôn cho cùng một kết quả."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. `UNION` khử trùng trên toàn bộ kết quả đã nối, nên một dòng xuất hiện một lần ở vế 1 và một lần ở vế 2 vẫn bị gộp làm một. Ví dụ dòng `(10, '2026-11-02', 'payment', 1500000)` có ở cả hai file dữ liệu hợp lệ sẽ mất một bản. Chỉ khi không có dòng nào trùng cả trong từng vế lẫn giữa hai vế thì hai toán tử mới cho cùng kết quả, và khi đó `UNION ALL` vẫn rẻ hơn vì không phải sort hoặc hash để tìm trùng."
+    difficulty: medium
+    tags: [union-all, set-operations, deduplication]
+
+  - id: q5
+    type: single_choice
+    prompt: "File ngân hàng có dòng `('T007', 30, 4800000)` hai lần, sổ cái gateway có dòng đó một lần. Trên PostgreSQL, `bank EXCEPT gateway` và `bank EXCEPT ALL gateway` (so trên cùng ba cột) trả về bao nhiêu bản của dòng này?"
+    options:
+      a: "EXCEPT: 1 bản; EXCEPT ALL: 2 bản"
+      b: "EXCEPT: 1 bản; EXCEPT ALL: 1 bản"
+      c: "EXCEPT: 0 bản; EXCEPT ALL: 1 bản"
+      d: "EXCEPT: 0 bản; EXCEPT ALL: 2 bản"
+    answer: c
+    explanation: "`EXCEPT` làm việc trên tập (khử trùng): dòng đã có bên gateway nên bị loại hoàn toàn, 0 bản, đây là điểm mù với lỗi quyết toán trùng. `EXCEPT ALL` làm việc trên multiset: dòng xuất hiện m = 2 lần bên trái, n = 1 lần bên phải ra `max(m - n, 0) = 1` bản, đúng bằng số dòng bị quyết toán thừa. Phương án d nhầm rằng `EXCEPT ALL` giữ nguyên mọi bản bên trái mà không trừ bên phải."
+    difficulty: medium
+    tags: [except, except-all, reconciliation]
+
+  - id: q6
+    type: single_choice
+    prompt: "Bảng gateway có các cột (txn_id, merchant_id, amount); file ngân hàng có các cột (txn_ref, merchant_id, settled_amount). Gateway có 10 giao dịch captured, trong đó T010 không có dòng nào trong file ngân hàng. File ngân hàng có một dòng `txn_ref IS NULL` không khớp với giao dịch gateway nào. Câu `SELECT txn_id FROM gateway_txns WHERE status = 'captured' AND txn_id NOT IN (SELECT txn_ref FROM bank_settlements);` trả về gì, và cách nào tìm được T010 mà vẫn hiện được dòng NULL của ngân hàng ở chiều ngược lại?"
+    options:
+      a: "Trả về T010; NOT IN đã tự bỏ qua NULL nên không cần sửa."
+      b: "Trả về cả 10 giao dịch, vì so sánh với NULL luôn cho TRUE trong NOT IN."
+      c: "Báo lỗi vì subquery trong NOT IN không được chứa NULL."
+      d: "Trả về 0 dòng; dùng EXCEPT hai chiều trên (mã tham chiếu, merchant_id, số tiền), vì EXCEPT so nguyên dòng theo ngữ nghĩa tập hợp, không dùng phép so sánh ba giá trị như NOT IN."
+    answer: d
+    explanation: "`x NOT IN (..., NULL)` tương đương `x <> ... AND x <> NULL`; vế `x <> NULL` là `UNKNOWN`, nên với giá trị không tìm thấy (T010) kết quả là `UNKNOWN`, còn với giá trị tìm thấy là `FALSE`, và `WHERE` loại tất cả: 0 dòng, không có lỗi nào. `EXCEPT` không dùng phép `<>` ba giá trị: nó so nguyên dòng theo ngữ nghĩa tập hợp (kiểu `IS NOT DISTINCT FROM`), nên dòng có `NULL` không bị biến thành `UNKNOWN`. Chiều gateway EXCEPT bank cho T010; chiều bank EXCEPT gateway cho dòng `NULL` đơn giản vì không có dòng gateway nào bằng nó (các `NULL` chỉ được coi là bằng nhau khi cùng một dòng `NULL` có ở cả hai vế). Phương án a là kỳ vọng ngây thơ; NOT IN không bỏ qua NULL."
+    difficulty: hard
+    tags: [null-handling, not-in, except, reconciliation]
+
+  - id: q7
+    type: multi_choice
+    prompt: "Trong những tình huống nào nên tách kết quả trung gian ra `temporary table` hoặc bảng staging thay vì giữ trong một chuỗi CTE?"
+    options:
+      a: "Cùng một kết quả trung gian được ba câu lệnh khác nhau trong cùng một job dùng lại."
+      b: "Kết quả trung gian lớn, các bước JOIN sau cần index và thống kê (`ANALYZE`) trên nó để chọn plan tốt."
+      c: "Một báo cáo ba bước, chạy một lần trong một câu lệnh, dữ liệu vài nghìn dòng."
+      d: "Pipeline cần lưu checkpoint của bước trung gian để kiểm toán và chạy lại từng bước khi lỗi."
+    answer: [a, b, d]
+    explanation: "CTE chỉ sống trong một câu lệnh, nên khi nhiều câu lệnh dùng lại (a) phải dùng bảng tạm. Bảng tạm cho phép tạo index và chạy `ANALYZE` (PostgreSQL ghi rõ autovacuum không analyze được bảng tạm) nên phù hợp với tập trung gian lớn (b). Checkpoint để kiểm toán và rerun (d) cần bảng staging bền vững vì bảng tạm mất khi hết session. Phương án c là trường hợp điển hình nên giữ trong chuỗi CTE: dễ đọc, một câu lệnh, để optimizer tự inline hoặc materialize."
+    difficulty: medium
+    tags: [temporary-table, staging, cte]
+
+  - id: q8
+    type: short_answer
+    prompt: "Trên PostgreSQL 12+, cụm từ khoá nào đặt sau `AS` trong định nghĩa CTE (ví dụ `WITH w AS ... (SELECT ...)`) để ép CTE được gộp vào query cha, giúp điều kiện lọc của query cha được đẩy xuống bảng gốc dù CTE được tham chiếu nhiều lần?"
+    answer: ["NOT MATERIALIZED", "AS NOT MATERIALIZED"]
+    explanation: "`NOT MATERIALIZED` ép PostgreSQL gộp CTE vào query cha, đánh đổi rủi ro tính lặp để lấy lại predicate pushdown và index của bảng gốc. Ngược lại, `MATERIALIZED` ép tính riêng CTE một lần như một optimization fence. Trên SQLite 3.35+, hai từ khoá này chỉ là gợi ý không ràng buộc cho planner."
+    difficulty: easy
+    tags: [materialization, predicate-pushdown, cte]

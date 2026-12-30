@@ -23,8 +23,13 @@ related:
   - idempotent-data-pipeline.md
   - ../../20-findings/2026-11-23-postgres-null-in-unique-constraint.md
   - ../../40-courses/sql-for-analytics/01-select-filtering-null-logic/lesson.md
-  - ../../40-courses/sql-fundamentals/01-select-basics/lesson.md
-  - ../../40-courses/sql-fundamentals/02-aggregation/lesson.md
+  - ../../40-courses/sql-for-analytics/02-aggregation-grain/lesson.md
+  - ../../40-courses/sql-for-analytics/03-joins-cardinality/lesson.md
+  - ../../40-courses/sql-for-analytics/04-ctes-subqueries-set-operations/lesson.md
+  - ../../40-courses/sql-for-analytics/05-window-functions-framing/lesson.md
+  - ../../40-courses/sql-for-analytics/06-analytics-lab-debugging/lesson.md
+  - ../../40-courses/sql-for-analytics/07-capstone-retail-banking/lesson.md
+  - sql-fundamentals.md
 ---
 ## Tóm tắt 1 câu
 
@@ -115,5 +120,10 @@ Kiến thức cần có trước: không
 - [Idempotent data pipeline](idempotent-data-pipeline.md)
 - [PostgreSQL cho phép nhiều NULL trong cột UNIQUE](../../20-findings/2026-11-23-postgres-null-in-unique-constraint.md)
 - [Bài 01: SELECT, Filtering, Logical Order và NULL Logic](../../40-courses/sql-for-analytics/01-select-filtering-null-logic/lesson.md)
-- [SELECT cơ bản: lấy, lọc, sắp xếp dữ liệu](../../40-courses/sql-fundamentals/01-select-basics/lesson.md)
-- [Aggregation với GROUP BY và HAVING](../../40-courses/sql-fundamentals/02-aggregation/lesson.md)
+- [Bài 02: Aggregation: GROUP BY, HAVING, Table Grain và Conditional Aggregates](../../40-courses/sql-for-analytics/02-aggregation-grain/lesson.md)
+- [Bài 03: Multi-table JOINs, Cardinality (1:1, 1:N) và Semi/Anti-Joins](../../40-courses/sql-for-analytics/03-joins-cardinality/lesson.md)
+- [Bài 04: Subqueries, CTEs (WITH) và Set Operations (UNION ALL, EXCEPT)](../../40-courses/sql-for-analytics/04-ctes-subqueries-set-operations/lesson.md)
+- [Bài 05: Window Functions và Framing (OVER, PARTITION BY, ROWS vs RANGE)](../../40-courses/sql-for-analytics/05-window-functions-framing/lesson.md)
+- [Bài 06: Hands-on Analytics Lab: Deduplication, Cohorts và Query Debugging](../../40-courses/sql-for-analytics/06-analytics-lab-debugging/lesson.md)
+- [Bài 07 (Capstone): Phân tích dữ liệu ngân hàng bán lẻ](../../40-courses/sql-for-analytics/07-capstone-retail-banking/lesson.md)
+- [SQL fundamentals](sql-fundamentals.md) (khoá nền tảng học trước)

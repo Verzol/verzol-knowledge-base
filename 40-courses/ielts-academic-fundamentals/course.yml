@@ -1,0 +1,18 @@
+title: IELTS Academic Fundamentals
+description: >-
+  Giáo trình hệ thống hoá nền tảng IELTS Academic theo chuẩn Band Descriptors cập nhật
+  (tháng 5/2023) và xu hướng thi 2024-2026: cấu trúc đề và cơ chế chấm điểm, chiến lược
+  Listening và Academic Reading vùng band cao, tiêu chí Writing Task 1-2 (Band 7 vs 8+),
+  Speaking Parts 1-3, lab chẩn đoán lỗi, giải mã ngộ nhận và phương pháp dạy người mới.
+goals:
+  - Nắm vững kiến trúc bài thi, cơ chế làm tròn Overall, quy đổi raw score và bản cập nhật Band Descriptors tháng 5/2023
+  - Phân tích cơ chế distractor và paraphrase để ổn định độ chính xác Listening & Academic Reading ở vùng 35+/40
+  - Phân biệt rõ ngưỡng Band 7 và Band 8+ ở cả 4 tiêu chí Writing Task 1-2 và Speaking Parts 1-3
+  - Tự chẩn đoán điểm nghẽn qua đề thi thật, giải mã ngộ nhận phổ biến và giải thích rõ ràng cho học viên mới bắt đầu
+prerequisites:
+  - Nền tảng tiếng Anh tổng quát khoảng B2-C1 (tương đương IELTS 6.5-7.0 trở lên)
+  - Quen thuộc cấu trúc đoạn văn và bài luận tiếng Anh cơ bản
+estimated_hours: 18
+lessons:
+  - id: 01-exam-architecture-scoring-updates
+    title: "Exam Architecture, Scoring Mechanics & 2023-2026 Format Updates"

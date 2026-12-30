@@ -1,0 +1,98 @@
+lesson: 05-window-functions-framing
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Bảng `account_txns` có 10 dòng thuộc 3 tài khoản. Câu `SELECT account_id, SUM(amount) OVER (PARTITION BY account_id) AS account_net FROM account_txns;` trả về bao nhiêu dòng?"
+    options:
+      a: "10 dòng, mỗi giao dịch một dòng, dòng nào cũng mang tổng của tài khoản chứa nó."
+      b: "3 dòng, mỗi tài khoản một dòng, giống `GROUP BY account_id`."
+      c: "1 dòng chứa tổng của cả bảng vì không có `ORDER BY` trong `OVER`."
+      d: "Báo lỗi vì `SUM` là aggregate nên bắt buộc phải có `GROUP BY`."
+    answer: a
+    explanation: "Window function không gộp dòng: mỗi dòng đầu vào vẫn là một dòng đầu ra, tức grain không đổi, nên có 10 dòng. `PARTITION BY account_id` chỉ quy định tập dòng mà `SUM` cộng cho từng dòng. Phương án b nhầm window với `GROUP BY`. Phương án c sai vì thiếu `ORDER BY` chỉ làm frame thành toàn bộ partition, chứ không gộp dòng. Phương án d sai vì có `OVER` thì `SUM` là window function và không cần `GROUP BY`."
+    difficulty: easy
+    tags: [window-functions, table-grain, partition-by]
+
+  - id: q2
+    type: single_choice
+    prompt: "Điều gì xảy ra trên PostgreSQL hoặc SQLite với câu `SELECT account_id, txn_id FROM account_txns WHERE ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY txn_date DESC, txn_id DESC) = 1;`?"
+    options:
+      a: "Chạy được và trả về giao dịch mới nhất của mỗi tài khoản."
+      b: "Báo lỗi, vì window function chỉ được tính sau `WHERE`, `GROUP BY` và `HAVING`, nên chỉ được đặt trong `SELECT` hoặc `ORDER BY`. Muốn lọc thì tính trong CTE rồi lọc ở query ngoài."
+      c: "Báo lỗi ở `WHERE`, nhưng chuyển điều kiện đó sang `HAVING` thì chạy đúng."
+      d: "Chạy được trên SQLite vì SQLite cho dùng alias trong `WHERE`, chỉ lỗi trên PostgreSQL."
+    answer: b
+    explanation: "Theo logical order, window function được tính sau `WHERE`, `GROUP BY` và `HAVING`, nên lúc lọc thì giá trị `ROW_NUMBER` chưa tồn tại. PostgreSQL và SQLite đều chỉ cho window function nằm trong `SELECT` hoặc `ORDER BY`. Phương án c sai vì `HAVING` cũng chạy trước window function. Phương án d sai vì câu query đặt window function trực tiếp trong `WHERE`, và SQLite cũng báo lỗi trong trường hợp đó. Mẫu đúng là CTE kèm `WHERE rn = 1`, hoặc `QUALIFY` trên DuckDB."
+    difficulty: medium
+    tags: [window-functions, query-order, cte, qualify]
+
+  - id: q3
+    type: single_choice
+    prompt: "Tài khoản có 3 giao dịch: (id 1, 2026-10-01, 100), (id 2, 2026-10-02, 50), (id 3, 2026-10-02, 30). Với `SUM(amount) OVER (ORDER BY tx_date)` và không khai báo frame, dòng id 2 nhận giá trị nào?"
+    options:
+      a: "150, vì frame dừng ở chính dòng id 2."
+      b: "50, vì không có PARTITION BY nên mỗi dòng chỉ tự cộng chính nó."
+      c: "180, vì frame mặc định là RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, nên frame kéo cả peer id 3 (cùng tx_date) vào."
+      d: "Không xác định, lúc 150 lúc 180 tuỳ engine sắp xếp hai dòng cùng ngày."
+    answer: c
+    explanation: "Có `ORDER BY` mà không khai báo frame thì frame mặc định là `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. Frame này kéo dài tới peer cuối cùng của dòng hiện tại. Hai dòng cùng ngày 2026-10-02 là peers, nên cả id 2 và id 3 đều nhận 100 + 50 + 30 = 180. Phương án a là kết quả của `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` với `ORDER BY tx_date, id`. Phương án d sai vì tổng trên cả nhóm peers không phụ thuộc thứ tự giữa các peers, nên kết quả tất định."
+    difficulty: medium
+    tags: [window-frame, rows-vs-range, running-total]
+
+  - id: q4
+    type: multi_choice
+    prompt: "Những biểu thức nào trả về `txn_id` của giao dịch CUỐI CÙNG trong tài khoản (theo `txn_date` rồi `txn_id`) trên MỌI dòng của tài khoản đó?"
+    options:
+      a: "LAST_VALUE(txn_id) OVER (PARTITION BY account_id ORDER BY txn_date, txn_id)"
+      b: "LAST_VALUE(txn_id) OVER (PARTITION BY account_id ORDER BY txn_date, txn_id ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)"
+      c: "FIRST_VALUE(txn_id) OVER (PARTITION BY account_id ORDER BY txn_date DESC, txn_id DESC)"
+      d: "LEAD(txn_id) OVER (PARTITION BY account_id ORDER BY txn_date, txn_id)"
+    answer: [b, c]
+    explanation: "Phương án b mở frame ra toàn partition, nên dòng cuối của frame chính là giao dịch cuối của tài khoản. Phương án c đảo chiều sắp xếp: frame mặc định luôn bắt đầu từ đầu partition, nên `FIRST_VALUE` lấy được giao dịch mới nhất. Phương án a là bẫy kinh điển: frame mặc định dừng ở dòng hiện tại (`ORDER BY` duy nhất nên không có peer), nên hàm trả về chính `txn_id` của dòng đó. Phương án d chỉ lấy dòng đứng ngay SAU dòng hiện tại và trả `NULL` ở dòng cuối."
+    difficulty: hard
+    tags: [last-value, window-frame, first-value]
+
+  - id: q5
+    type: single_choice
+    prompt: "Điểm tín dụng sắp theo `ORDER BY score DESC` gồm 900, 800, 800, 700. Ở dòng có score 700, bộ giá trị (`ROW_NUMBER`, `RANK`, `DENSE_RANK`) là gì?"
+    options:
+      a: "(4, 4, 4)"
+      b: "(4, 3, 3)"
+      c: "(3, 3, 3)"
+      d: "(4, 4, 3)"
+    answer: d
+    explanation: "`ROW_NUMBER` đánh số liên tục nên ra 4. `RANK` là `row_number` của peer đầu tiên trong nhóm, và 700 đứng một mình ở vị trí 4 sau hai dòng 800 đồng hạng 2, nên ra 4 (có khoảng trống, không có hạng 3). `DENSE_RANK` đếm số nhóm peers (900, 800, 700) nên ra 3. Phương án b gán nhầm hành vi không có khoảng trống của `DENSE_RANK` cho `RANK`."
+    difficulty: medium
+    tags: [ranking, row-number, rank, dense-rank]
+
+  - id: q6
+    type: true_false
+    prompt: "Câu `SELECT txn_id, ROW_NUMBER() OVER (ORDER BY txn_date, txn_id) AS rn FROM account_txns;` (không có `ORDER BY` ở cuối) luôn trả các dòng theo đúng thứ tự `rn` tăng dần trên mọi engine."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. `ORDER BY` trong `OVER` chỉ quy định thứ tự để tính `rn`, không quy định thứ tự dòng trả về. DuckDB docs ghi rõ kết quả không nhất thiết được sắp xếp. Engine có thể trả đúng thứ tự trong thử nghiệm nhỏ, nhưng điều đó không được đảm bảo. Muốn kết quả có thứ tự thì phải thêm `ORDER BY rn` (hoặc cột tương ứng) ở cuối query, nhất là khi lab chấm theo thứ tự dòng."
+    difficulty: easy
+    tags: [window-functions, order-by]
+
+  - id: q7
+    type: single_choice
+    prompt: "Bảng `monthly` của chi nhánh HCM01 chỉ có hai dòng: ('2026-08', net_flow 10000000) và ('2026-10', net_flow 5980000), vì tháng 9 không có giao dịch. Ở dòng '2026-08', biểu thức `LEAD(txn_month) OVER (PARTITION BY branch_code ORDER BY txn_month)` và ở dòng '2026-10', biểu thức `net_flow - LAG(net_flow) OVER (PARTITION BY branch_code ORDER BY txn_month)` lần lượt cho kết quả gì?"
+    options:
+      a: "'2026-10' và -4020000, vì LEAD lấy dòng đứng sau và LAG lấy dòng đứng trước trong partition, không theo lịch."
+      b: "'2026-09' và NULL, vì tháng liền kề theo lịch là 2026-09 và tháng đó không có dữ liệu."
+      c: "NULL và 5980000, vì tháng 9 bị khuyết nên được coi là 0."
+      d: "Báo lỗi, vì LAG và LEAD yêu cầu chuỗi tháng liên tục."
+    answer: a
+    explanation: "`LAG` và `LEAD` dịch theo dòng trong partition, không theo lịch. Dòng đứng sau '2026-08' là '2026-10', nên `LEAD` trả '2026-10'. Dòng đứng trước '2026-10' là '2026-08', nên kết quả là 5980000 - 10000000 = -4020000, tức so sánh với hai tháng trước mà người đọc báo cáo không hề biết. Phương án b giả định SQL tự sinh tháng trống, điều không xảy ra. Phương án c sai vì không có dòng tháng 9 nào để coi là 0. Muốn so sánh đúng tháng lịch phải tạo bảng lịch đủ mọi tháng rồi `LEFT JOIN` trước khi dùng `LAG` / `LEAD`."
+    difficulty: medium
+    tags: [lag-lead, null-handling, time-series]
+
+  - id: q8
+    type: short_answer
+    prompt: "Trên DuckDB, tên mệnh đề (một từ khoá) dùng để lọc trực tiếp theo kết quả của window function mà không cần CTE hay subquery là gì? Mệnh đề này đặt sau WINDOW và trước ORDER BY."
+    answer: QUALIFY
+    explanation: "`QUALIFY` lọc kết quả của window function, giống như `HAVING` lọc kết quả của aggregate, ví dụ `QUALIFY ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY txn_date DESC, txn_id DESC) = 1`. Mệnh đề này chỉ có trên DuckDB và một số data warehouse. PostgreSQL và SQLite không hỗ trợ, nên ở đó phải dùng CTE."
+    difficulty: easy
+    tags: [qualify, dialect-differences]
