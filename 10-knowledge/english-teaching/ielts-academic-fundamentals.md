@@ -20,6 +20,12 @@ related:
   - ../../50-resources/cambridge-english-ielts-preparation.md
   - concept-checking-questions.md
   - ../../40-courses/ielts-academic-fundamentals/01-exam-architecture-scoring-updates/lesson.md
+  - ../../40-courses/ielts-academic-fundamentals/02-listening-reading-high-band/lesson.md
+  - ../../40-courses/ielts-academic-fundamentals/03-writing-task1-task2-band7-vs-8/lesson.md
+  - ../../40-courses/ielts-academic-fundamentals/04-speaking-parts-1-3-discourse/lesson.md
+  - ../../40-courses/ielts-academic-fundamentals/05-diagnostic-error-analysis-lab/lesson.md
+  - ../../40-courses/ielts-academic-fundamentals/06-common-misunderstandings-myths/lesson.md
+  - ../../40-courses/ielts-academic-fundamentals/07-teaching-beginners-ccqs/lesson.md
 ---
 
 ## Tóm tắt 1 câu
@@ -113,3 +119,9 @@ Kiến thức cần có trước: Academic register và hedging; tư duy tự đ
 - [Cambridge English IELTS Preparation](../../50-resources/cambridge-english-ielts-preparation.md)
 - [Concept Checking Questions (CCQs)](concept-checking-questions.md)
 - [Bài 01: Exam Architecture, Scoring Mechanics & 2023-2026 Format Updates](../../40-courses/ielts-academic-fundamentals/01-exam-architecture-scoring-updates/lesson.md)
+- [Bài 02: Listening & Academic Reading: High-Band Accuracy & Distractor Mechanics](../../40-courses/ielts-academic-fundamentals/02-listening-reading-high-band/lesson.md)
+- [Bài 03: Academic Writing Task 1 & Task 2: Band 7 vs. Band 8+ Criteria](../../40-courses/ielts-academic-fundamentals/03-writing-task1-task2-band7-vs-8/lesson.md)
+- [Bài 04: Speaking Parts 1-3: Natural C1/C2 Discourse & Pronunciation](../../40-courses/ielts-academic-fundamentals/04-speaking-parts-1-3-discourse/lesson.md)
+- [Bài 05: Hands-On Applied Diagnostic & Error-Analysis Lab](../../40-courses/ielts-academic-fundamentals/05-diagnostic-error-analysis-lab/lesson.md)
+- [Bài 06: Common Misunderstandings & High-Band Myths](../../40-courses/ielts-academic-fundamentals/06-common-misunderstandings-myths/lesson.md)
+- [Bài 07: Explaining IELTS Academic Fundamentals to Beginners](../../40-courses/ielts-academic-fundamentals/07-teaching-beginners-ccqs/lesson.md)

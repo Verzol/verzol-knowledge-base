@@ -1,0 +1,98 @@
+lesson: 03-writing-task1-task2-band7-vs-8
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Một bài IELTS Writing Task 2 trình bày quan điểm rõ ràng xuyên suốt, nhưng mỗi đoạn thân bài nhồi 3 ý ngắn dùng các cụm như 'everyone always', 'completely destroys', và thêm một câu không liên quan trực tiếp đến đề. Dựa vào Public Band Descriptors tháng 5/2023, nhận định nào giải thích đúng nhất vì sao bài bị giữ ở Band 7 (hoặc thấp hơn) thay vì lên Band 8 ở Task Response?"
+    options:
+      a: "Vì bài viết chưa đạt đủ độ dài tối thiểu 350 từ mà giám khảo Band 8 yêu cầu."
+      b: "Vì Band 7 cho phép 'tendency to over-generalise' và 'lack of focus and precision', trong khi Band 8 đòi hỏi các ý 'relevant, well-extended and supported' và không khái quát hóa quá mức."
+      c: "Vì Task Response không cho phép dùng ví dụ thực tế trong đoạn thân bài."
+      d: "Vì bài viết thiếu một câu châm ngôn C2 ở phần kết bài."
+    answer: b
+    explanation: "Đáp án b trích đúng cơ chế phân biệt Band 7 và Band 8 của tiêu chí Task Response: over-generalisation và lack of focus giữ bài ở Band 7, còn Band 8 đòi hỏi ý phù hợp, khai triển sâu và có dẫn chứng sắc nét. a sai vì không có yêu cầu 350 từ (thêm nhiều ý nông còn làm giảm điểm focus); c sai vì ví dụ cụ thể chính là cách hỗ trợ ý ở Band 8; d hoàn toàn sai và không nằm trong descriptor."
+    difficulty: medium
+    tags: [task-response, task-2, over-generalization, band-7-vs-8]
+
+  - id: q2
+    type: single_choice
+    prompt: "Trong một đoạn thân bài Task 2 dài 5 câu, thí sinh mở đầu lần lượt 4 câu bằng 'First of all,', 'Furthermore,', 'Moreover,' và 'Consequently,', đồng thời lặp nguyên văn cụm 'automated scoring algorithms' 3 lần. Điểm Coherence and Cohesion bị ảnh hưởng như thế nào?"
+    options:
+      a: "Tự động đạt Band 8 vì thí sinh sử dụng đúng 4 liên từ học thuật nâng cao."
+      b: "Tăng điểm Vocabulary nhưng không ảnh hưởng tới Coherence and Cohesion."
+      c: "Bị trừ cố định 1.5 band ở cả Task Response lẫn Coherence and Cohesion."
+      d: "Dễ bị kéo xuống vùng Band 6-7 vì mang đặc điểm 'mechanical' / 'over-use' liên từ và thiếu sự linh hoạt của reference cùng substitution."
+    answer: d
+    explanation: "Theo Band 6 descriptor, 'cohesion within and/or between sentences may be faulty or mechanical due to misuse, overuse or omission', và Band 7 đòi hỏi 'reference and substitution' dùng linh hoạt (Band 8: 'cohesion is well managed'). a sai vì nhồi liên từ đầu câu không tạo liên kết tự nhiên; b sai vì đây là lỗi CC trực tiếp; c sai vì IELTS không có cơ chế phạt trừ cố định 1.5 band."
+    difficulty: medium
+    tags: [coherence-and-cohesion, mechanical-linkers, referencing]
+
+  - id: q3
+    type: single_choice
+    prompt: "Một bài IELTS Academic Writing Task 1 chép chính xác 100% mọi con số của bảng dữ liệu từ năm 2018 đến năm 2024 nhưng hoàn toàn KHÔNG có câu hay đoạn Overview nào khái quát xu hướng chính. Điểm Task Achievement của bài này bị ảnh hưởng ra sao?"
+    options:
+      a: "Bị kìm lại ở vùng Band 5 vì bản tháng 5/2023 mô tả Band 5 là 'The recounting of detail is mainly mechanical' và mốc 'A relevant overview is attempted' mới xuất hiện từ Band 6."
+      b: "Vẫn đạt Band 8 nếu ngữ pháp sạch lỗi và dùng đủ từ vựng tăng giảm."
+      c: "Đạt Band 7 vì mọi số liệu đều chính xác 100% và không bỏ sót năm nào."
+      d: "Bị giới hạn cứng ở Band 1 giống bài dưới 20 từ."
+    answer: a
+    explanation: "Trong Public Writing Band Descriptors tháng 5/2023 cho Academic Task 1, Band 5 mô tả 'The recounting of detail is mainly mechanical', còn mốc 'A relevant overview is attempted.' mới bắt đầu ở Band 6. Vì vậy, dù số liệu đúng 100%, thiếu overview vẫn kìm TA ở Band 5. b và c sai vì độ chính xác số liệu không bù được việc thiếu overview và chọn lọc key features; d sai vì ở góc độ độ dài, trần Band 1 chủ yếu áp dụng cho bài <= 20 từ (hoặc bài lạc đề hoàn toàn / không truyền đạt thông điệp)."
+    difficulty: easy
+    tags: [task-achievement, task-1, overview, data-dump]
+
+  - id: q4
+    type: single_choice
+    prompt: "So sánh hai đoạn văn Task 2 có cùng nội dung: Đoạn X dùng các cụm 'a plethora of deleterious ramifications', 'ameliorate didactic velocity' và mắc 1 lỗi comma splice cùng 1 lỗi dangling modifier trong 3 câu; Đoạn Y dùng 'serious drawbacks', 'pace lessons effectively' và 3/3 câu sạch lỗi. Nhận định nào đúng nhất về LR và GRA?"
+    options:
+      a: "Đoạn X đạt Band 8 LR vì có nhiều từ C2 hiếm, còn Đoạn Y chỉ đạt Band 6 LR."
+      b: "Đoạn X và Y ngang điểm GRA vì câu phức của Đoạn X dài hơn."
+      c: "Đoạn Y có ưu thế rõ ở cả LR lẫn GRA vì Band 8 đòi hỏi từ chính xác, collocation tự nhiên và 'the majority of sentences are error-free' (bao gồm kiểm soát dấu câu)."
+      d: "Lỗi comma splice và dangling modifier không bị tính điểm vì chỉ là lỗi trình bày."
+    answer: c
+    explanation: "Đáp án c đúng theo tiêu chí Band 8 (May 2023): LR đánh giá 'skilful use of uncommon and/or idiomatic items when appropriate' với độ chính xác và collocation tự nhiên (không phải nhồi từ hiếm sai nghĩa như 'ameliorate didactic velocity'), còn GRA kiểm tra tỷ lệ câu sạch lỗi bao gồm cả dấu câu ('The majority of sentences are error-free, and punctuation is well managed. Occasional, non-systematic errors and inappropriacies occur...'). a, b và d đều là các ngộ nhận phổ biến ở thí sinh 6.5-7.0."
+    difficulty: medium
+    tags: [lexical-resource, grammatical-range-accuracy, collocation, punctuation]
+
+  - id: q5
+    type: true_false
+    prompt: "Trong IELTS Academic Writing Task 1, để đạt Band 8 ở tiêu chí Task Achievement, đoạn Overview bắt buộc phải chèn ít nhất 2-3 số liệu cụ thể (phần trăm hoặc giá trị tuyệt đối) nhằm chứng minh các xu hướng chính."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Overview nhằm tóm tắt bức tranh lớn ('main trends, differences or stages') chứ không phải liệt kê số liệu. Số liệu cụ thể thuộc về phần thân bài (Body paragraphs) để minh họa và so sánh cho các key features đã chọn."
+    difficulty: easy
+    tags: [task-achievement, task-1, overview]
+
+  - id: q6
+    type: multi_choice
+    prompt: "Những nhận định nào sau đây ĐÚNG về ranh giới Band 7 và Band 8 trong Public Writing Band Descriptors tháng 5/2023?"
+    options:
+      a: "Band 8 không đòi hỏi hoàn hảo tuyệt đối: GRA vẫn cho phép 'Occasional, non-systematic errors and inappropriacies' (tác động tối thiểu), còn LR vẫn cho phép 'occasional inaccuracies in word choice and collocation'."
+      b: "Ở Task 2, mở rộng câu trả lời bằng cách bổ sung nhiều ý phụ ở mức bề mặt luôn tốt hơn là phát triển sâu 1 ý chính mỗi đoạn thân bài."
+      c: "Ở Task 1 Band 8, bài viết 'covers all the requirements of the task appropriately, relevantly and sufficiently' và minh họa rõ key features, trong khi Band 7 vẫn có thể mở rộng hoặc minh họa sâu hơn."
+      d: "Ở Band 8 Coherence and Cohesion, giám khảo cấm hoàn toàn việc sử dụng bất kỳ liên từ đầu câu nào như 'However,' hay 'Conversely,'."
+    answer: [a, c]
+    explanation: "a và c phản ánh đúng wording chính thức của Band 7 và Band 8 (May 2023). b sai vì nhiều ý bề mặt dễ dẫn tới 'under-developed ideas' và 'lack of focus'. d sai vì liên từ đầu câu vẫn được dùng khi cần đánh dấu chuyển ý logic thực sự; vấn đề chỉ phát sinh khi dùng dày đặc, máy móc."
+    difficulty: hard
+    tags: [band-descriptors-2023, band-7-vs-8, writing]
+
+  - id: q7
+    type: multi_choice
+    prompt: "Khi đánh giá Task 1 dạng Process và Map ở mức Band 7-8, những lỗi nào sau đây sẽ kìm điểm Task Achievement?"
+    options:
+      a: "Viết Overview của Process nêu tổng số giai đoạn, bản chất tuần hoàn (cyclical/closed-loop), điểm bắt đầu và đầu ra cuối cùng."
+      b: "Trong Process diagram, bỏ sót nhánh phụ phân loại/tái xử lý (rejection loop) hoặc gọi sai quy trình tái chế thành sản xuất mới."
+      c: "Trong Map Overview, nêu khái quát sự chuyển đổi công năng toàn khu (ví dụ từ thư viện/buồng cá nhân sang không gian mở số hóa và hợp tác)."
+      d: "Trong Map Overview, chỉ nhận xét mơ hồ 'the map changed a lot' rồi liệt kê rời rạc 3-4 chi tiết nhỏ như dời màn hình hay thu nhỏ quầy lễ tân."
+    answer: [b, d]
+    explanation: "b và d là hai lỗi trực tiếp kéo điểm TA xuống Band 5-6 vì không nắm đúng các giai đoạn chính của Process và thiếu bức tranh biến đổi tổng thể của Map. Ngược lại, a và c là đặc trưng chuẩn xác của Overview đạt Band 8."
+    difficulty: medium
+    tags: [task-1, process-diagram, map, task-achievement]
+
+  - id: q8
+    type: short_answer
+    prompt: "Trong Public Writing Band Descriptors tháng 5/2023, ngoài các liên từ thông thường, tiêu chí Coherence and Cohesion ở Band 7 nêu đích danh hai kỹ thuật gắn kết câu nào cần được dùng linh hoạt? (Trả lời bằng 2 thuật ngữ tiếng Anh, cách nhau bởi 'and', ví dụ: X and Y)"
+    answer: ["reference and substitution", "referencing and substitution", "substitution and reference", "substitution and referencing", "reference, substitution", "referencing, substitution"]
+    explanation: "Band 7 Coherence and Cohesion ghi rõ: 'A range of cohesive devices including reference and substitution is used flexibly but with some inaccuracies or some over/under use.' Việc nắm và thực hành thành thạo reference (this, these, such, the former/latter) và substitution (one, ones, do so) là cầu nối bắt buộc để thoát khỏi kiểu viết mechanical cohesive devices."
+    difficulty: medium
+    tags: [coherence-and-cohesion, referencing, substitution, band-descriptors-2023]

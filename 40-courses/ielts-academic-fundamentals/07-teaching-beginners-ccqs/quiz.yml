@@ -1,0 +1,98 @@
+lesson: 07-teaching-beginners-ccqs
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Cho đoạn đọc: 'All weekday seminars start at 9:00 AM, and the auditorium is closed on weekends.' Câu hỏi: 'Students can attend a seminar in the auditorium on Saturday morning.' Bộ CCQ nào dưới đây là TỐT NHẤT để dẫn dắt học viên mới tự kết luận FALSE?"
+    options:
+      a: "1) What day is in the question? (Saturday) | 2) What does the text say about weekends? (Closed) | 3) Can both sentences be true at the same time? (No)"
+      b: "1) Do you understand why this statement contradicts the passage? (Yes) | 2) So is this False or Not Given?"
+      c: "1) Does the passage explicitly mention the word 'Saturday'? (No) | 2) So is it unmentioned?"
+      d: "1) Are seminars usually held on weekends in universities? (No) | 2) Would you go to school on Saturday?"
+    answer: a
+    explanation: "Đáp án a đúng vì tách yếu tố cốt lõi (thời điểm cuối tuần vs trạng thái đóng cửa) bằng ngôn ngữ đơn giản, trả lời ngắn và không dùng thuật ngữ meta. Đáp án b hỏng vì dùng 'Do you understand?' và 'contradicts'. Đáp án c dẫn sai hướng sang Not Given vì bẫy lặp từ (không thấy chữ 'Saturday' nhưng đã có 'weekends'). Đáp án d sai vì kéo học viên ra khỏi văn bản bằng kiến thức đời thường."
+    difficulty: medium
+    tags: [ccq, true-false-not-given, pedagogy]
+
+  - id: q2
+    type: single_choice
+    prompt: "Một học viên đầu vào Band 5.0 (mục tiêu 6.0-6.5 trong 10 tuần) bị giáo viên ép phải dùng complex hedging ('it could tentatively be contended that...') và các thành ngữ C2 hiếm ngay từ tuần 1. Kết quả dễ xảy ra nhất ở bài kiểm tra sau 4 tuần là gì?"
+    options:
+      a: "Điểm Lexical Resource tăng vọt lên 7.5 bất chấp lỗi ngữ pháp cơ bản."
+      b: "Độ chính xác ngữ pháp/từ vựng và độ trôi chảy cùng sụt giảm do quá tải nhận thức (cognitive overload), đồng thời học viên bỏ lỡ nền tảng bắt buộc như Overview và ý chính."
+      c: "Học viên tự động hiểu bản chất Band 8.5 và hoàn thiện luôn nền tảng Band 6.5 cùng lúc."
+      d: "Chỉ duy nhất điểm Pronunciation bị ảnh hưởng, các tiêu chí còn lại không đổi."
+    answer: b
+    explanation: "Đáp án b đúng vì đây là cơ chế hồi quy (regression) khi bỏ qua scaffolding: ép kỹ thuật Band 8.5 trên nền B1 yếu gây lỗi collocation, gãy câu phức (tụt GRA/LR), tăng language-related hesitation (tụt FC) và lấy mất thời gian của các nền tảng thiết yếu như Task 1 overview. Các đáp án a, c và d đều bỏ qua chi phí nhận thức và thực tế chấm điểm của Band Descriptors."
+    difficulty: medium
+    tags: [scaffolding, cognitive-load, beginner-teaching]
+
+  - id: q3
+    type: single_choice
+    prompt: "Một học viên tin rằng 'phải viết 350 từ Task 2 và nói giọng Anh-Anh mới được Band 7.5'. Cách phản biện nào dùng bằng chứng CHÍNH XÁC nhất từ Public Band Descriptors?"
+    options:
+      a: "Xác nhận Task 2 cần 350 từ để không bị trừ cố định 1.0 band, nhưng trấn an rằng nói giọng Anh-Mỹ vẫn được chấp nhận ngang Anh-Anh."
+      b: "Cho biết Public Speaking Band Descriptors yêu cầu giọng British hoặc Australian ở Band 8+, nhưng Band 7.5 có thể giữ giọng địa phương."
+      c: "Mở bảng chính thức chỉ rõ: đề thi (Test Format) chỉ yêu cầu tối thiểu 250 từ (bản Band Descriptors tháng 5/2023 không có phạt cố định theo số từ và không chấm 350 từ) mà chấm độ phát triển ý; Speaking Pronunciation đo intelligibility (Band 8 nêu rõ 'L1 accent has minimal effect on intelligibility')."
+      d: "Khuyên học viên trộn lẫn cả chính tả Anh-Anh lẫn Anh-Mỹ để giám khảo thấy vốn từ đa dạng và không cần quan tâm đến độ dài bài viết."
+    answer: c
+    explanation: "Đáp án c trích đúng cả hai nguồn bằng chứng chính thức từ ielts.org. Đáp án a sai vì bịa ra yêu cầu 350 từ và mức phạt trừ cố định (bản tháng 5/2023 đã minh bạch hóa việc không trừ điểm tự động theo số từ). Đáp án b sai hoàn toàn vì không hề có yêu cầu giọng British/Australian ở Band 8 hay 9. Đáp án d sai vì trộn lẫn chính tả Anh-Anh và Anh-Mỹ trong cùng bài gây rủi ro về tính nhất quán chính tả."
+    difficulty: hard
+    tags: [band-descriptors, word-count, pronunciation, myth-busting]
+
+  - id: q4
+    type: single_choice
+    prompt: "Bốn giáo viên cùng viết feedback cho một học viên B1+ vừa nộp bài Task 1 thiếu Overview (chỉ liệt kê số liệu, kèm 6 lỗi dấu phẩy và mạo từ). Phản hồi nào áp dụng tốt nhất khung Strength -> 1 Priority Gap -> Concrete Next Step?"
+    options:
+      a: "Bài viết tốt lắm, cứ cố gắng luyện thêm mỗi ngày nhé!"
+      b: "TA bị kìm vì recounts detail mechanically with no clear overview; GRA còn nhiều lỗi punctuation và articles cần cải thiện toàn diện."
+      c: "Em sửa ngay 6 lỗi dấu phẩy và mạo từ cô khoanh đỏ này trước rồi mình tính tiếp."
+      d: "Em lấy số liệu từ biểu đồ chính xác rồi. Điểm cần sửa ưu tiên nhất lúc này là thiếu 2 câu tóm tắt xu hướng lớn (Overview). Ở bài tới, hãy viết 2 câu chỉ nêu nhóm cao nhất và xu hướng tăng/giảm chính (không chèn số liệu lẻ) ngay sau mở bài."
+    answer: d
+    explanation: "Đáp án d đúng vì tuân thủ đủ 3 phần: ghi nhận điểm mạnh cụ thể (đúng số liệu), chỉ đúng bottleneck lớn nhất (thiếu Overview kéo trần TA về Band 5), và đưa bước hành động tự kiểm tra được. Đáp án a quá mơ hồ; b sao chép nguyên jargon descriptor khiến học viên rối; c sa đà vào 6 lỗi nhỏ mà bỏ qua lỗi trần điểm lớn nhất."
+    difficulty: easy
+    tags: [feedback, band-descriptors, writing-task-1]
+
+  - id: q5
+    type: true_false
+    prompt: "Trong Public Speaking Band Descriptors chính thức trên ielts.org, tiêu chí Pronunciation ở Band 7 quy định thí sinh phải loại bỏ hoàn toàn giọng tiếng mẹ đẻ (L1 accent) thì mới được chấm 7.0."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Public Speaking Band Descriptors không yêu cầu loại bỏ giọng L1 ở Band 7 (thực tế Band 7 được mô tả là thể hiện mọi điểm tích cực của Band 6 và một số điểm tích cực của Band 8). Ngay cả Band 8 vẫn ghi rõ 'L1 accent has minimal effect on intelligibility', và chỉ Band 9 mới ghi 'accent has no effect on intelligibility'. Thước đo cốt lõi là độ dễ hiểu (intelligibility)."
+    difficulty: medium
+    tags: [speaking, pronunciation, band-descriptors]
+
+  - id: q6
+    type: multi_choice
+    prompt: "Khi soạn mini-lesson 20 phút dạy Task 1 Overview cho người mới, những thực hành nào sau đây là ĐÚNG về cách dùng CCQ và ICQ?"
+    options:
+      a: "Dùng câu 'Are you writing a full report or only 2 overview sentences?' để làm CCQ kiểm tra học viên hiểu khái niệm Overview."
+      b: "Dùng câu 'Should an Overview include exact percentages like 34.5%?' (No) để kiểm tra học viên hiểu bản chất Overview (CCQ)."
+      c: "Dùng câu 'When you finish, do you check alone or swap with your partner?' để kiểm tra học viên hiểu yêu cầu hoạt động (ICQ)."
+      d: "Dùng càng nhiều thuật ngữ học thuật trong CCQ càng giúp học viên quen dần với bài thi thật."
+    answer: [b, c]
+    explanation: "Đáp án b là một CCQ chuẩn (kiểm tra yếu tố nghĩa cốt lõi của Overview: không nhét số liệu lẻ chi tiết). Đáp án c là một ICQ chuẩn (kiểm tra cách thực hiện hoạt động trên lớp). Đáp án a nhầm lẫn giữa CCQ và ICQ (đây là ICQ, không phải CCQ). Đáp án d sai vì CCQ bắt buộc phải dùng ngôn ngữ đơn giản hơn khái niệm đang dạy."
+    difficulty: medium
+    tags: [ccq, icq, lesson-planning]
+
+  - id: q7
+    type: multi_choice
+    prompt: "Những phát biểu nào sau đây là ĐÚNG theo Public Writing Band Descriptors cập nhật tháng 5/2023 khi dùng làm bằng chứng giảng dạy cho người mới?"
+    options:
+      a: "Bài Task 1 kể lại chi tiết một cách cơ học (mainly mechanical) mà không đề cập bức tranh lớn/Overview bị mô tả ở mức Band 5 Task Achievement."
+      b: "Từ tháng 5/2023, đề thi Writing Task 2 đã bỏ hoàn toàn dòng hướng dẫn 'Write at least 250 words'."
+      c: "Nếu viết thiếu dưới 250 từ dù chỉ 5 từ, bài Task 2 tự động bị trừ cố định 1.0 band ở mọi tiêu chí."
+      d: "Bài viết từ 20 từ trở xuống bị giới hạn cứng ở Band 1; bài viết thiếu từ vừa phải sẽ bị giảm điểm tự nhiên nếu không đủ bằng chứng phát triển ý, từ vựng và ngữ pháp."
+    answer: [a, d]
+    explanation: "Đáp án a đúng (đây là limiting feature kinh điển của Task 1 Band 5 TA) và đáp án d đúng theo bản công bố tháng 5/2023. Đáp án b sai vì hướng dẫn tối thiểu 150 từ (Task 1) và 250 từ (Task 2) vẫn giữ nguyên trên đề thi. Đáp án c sai vì IELTS không áp dụng mức trừ điểm cố định tự động kiểu đó."
+    difficulty: hard
+    tags: [band-descriptors-2023, word-count, task-1-overview]
+
+  - id: q8
+    type: short_answer
+    prompt: "Trong tiêu chí Pronunciation của IELTS Speaking Band Descriptors, thuật ngữ tiếng Anh cốt lõi nào mô tả 'mức độ dễ hiểu đối với người nghe' (thay vì đòi hỏi thí sinh bắt chước giọng Anh-Anh hay Anh-Mỹ)?"
+    answer: ["intelligibility", "Intelligibility", "dễ hiểu", "độ dễ hiểu"]
+    explanation: "Thước đo chính thức của tiêu chí Pronunciation trong Public Speaking Band Descriptors là intelligibility (độ dễ hiểu). Cụ thể, Band 8 ghi 'easy to understand throughout; L1 accent has minimal effect on intelligibility', nhấn mạnh giọng bản địa không phải rào cản nếu phát âm rõ ràng, trọng âm và ngữ điệu hợp lý."
+    difficulty: easy
+    tags: [speaking, pronunciation, terminology]

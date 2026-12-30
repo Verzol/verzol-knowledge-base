@@ -1,0 +1,93 @@
+lesson: 05-diagnostic-error-analysis-lab
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Khi tự chấm bài Writing Task 2 của mình ngay sau khi vừa viết xong, một học viên thấy câu chuyển ý thiếu từ liên kết vẫn 'rất mượt và dễ hiểu' vì nhớ rõ ý định trong đầu trước lúc viết. Đây là thiên kiến (bias) nào?"
+    options:
+      a: "Halo effect (hiệu ứng hào quang)"
+      b: "Familiarity bias (thiên kiến quen thuộc với ý định gốc)"
+      c: "Effort justification (biện minh cho công sức)"
+      d: "Severity bias (thiên kiến khắt khe quá mức)"
+    answer: b
+    explanation: "Đáp án đúng là b: Familiarity bias xảy ra khi não tự điền vào khoảng trống logic trên trang giấy bằng ý định ban đầu của chính người viết, khiến họ đánh giá quá cao CC và TR. Đáp án a sai vì halo effect là để một điểm mạnh nổi bật (như từ vựng hay) kéo điểm cả 3 tiêu chí còn lại; đáp án c sai vì liên quan đến việc lấy thời gian bỏ ra để biện minh điểm số; đáp án d đi ngược lại tình huống vì đây là chấm quá dễ dãi."
+    difficulty: easy
+    tags: [self-assessment, diagnostic-bias, writing]
+
+  - id: q2
+    type: single_choice
+    prompt: "Một thí sinh đang có điểm trung bình ước lượng: Task 1 đạt 7.50 (TA 7.5, CC 7.5, LR 7.5, GRA 7.5) và Task 2 đạt 6.50 (TR 6.0, CC 6.5, LR 7.0, GRA 6.5). Nếu nâng Task 2 TR từ 6.0 lên 7.0 (+1.0 điểm tiêu chí) trong khi giữ nguyên Task 1, Writing Weighted Mean thay đổi chính xác như thế nào?"
+    options:
+      a: "Tăng từ 7.000 lên 7.125 (+0.125) vì hai bài có trọng số ngang nhau."
+      b: "Tăng từ 6.833 lên 6.917 (+0.083) vì mỗi tiêu chí chỉ chiếm 1/12 điểm Writing."
+      c: "Tăng từ 6.833 lên 7.000 (+0.167) vì Task 2 chiếm trọng số 2/3 điểm Writing."
+      d: "Không thay đổi vì cần tăng đồng thời ít nhất 2 tiêu chí mới làm thay đổi trung bình."
+    answer: c
+    explanation: "Đáp án đúng là c: Ban đầu Weighted Mean = (7.50 + 2 x 6.50) / 3 = 20.50 / 3 = 6.833. Khi Task 2 TR tăng +1.0, Task 2 Mean tăng từ 6.50 lên 27.0 / 4 = 6.75; Weighted Mean mới = (7.50 + 2 x 6.75) / 3 = 21.00 / 3 = 7.000 (mức tăng +0.167, gấp đôi mức +0.083 ở đáp án b vốn chỉ đúng khi tăng +1.0 ở Task 1). Đáp án a sai vì nhầm trọng số 50/50 giữa Task 1 và Task 2."
+    difficulty: medium
+    tags: [writing-weighting, roi-analysis, arithmetic]
+
+  - id: q3
+    type: single_choice
+    prompt: "Một thí sinh đạt Academic Reading 34/40 với 6 lỗi gồm: 3 câu TFNG/YNNG (bẫy extreme modifier và suy diễn ngoài bài), 2 câu cuối Passage 3 phải đoán vội, và 1 câu viết thừa chữ ở phần ONE WORD ONLY (0 lỗi do thiếu từ vựng). Hướng can thiệp có ROI cao nhất là gì?"
+    options:
+      a: "Tập chứng minh bằng chứng văn bản cho TFNG/YNNG và chỉnh phân bổ thời gian Passage 3 kèm soát giới hạn từ."
+      b: "Học thuộc 500 từ vựng học thuật C2 cho chủ đề khoa học và xã hội."
+      c: "Làm thêm 2 full test Reading mỗi ngày mà không cần đổi cách làm Passage 3."
+      d: "Luyện đọc chậm lại ở Passage 1 và Passage 2 để chắc chắn đúng 100% 26 câu đầu."
+    answer: a
+    explanation: "Đáp án đúng là a vì 100% lỗi (6/6 câu) nằm ở cơ chế distractor TFNG/YNNG, áp lực thời gian cuối Passage 3 và lỗi tuân thủ giới hạn từ; sửa đúng hai nhóm này nhắm trực tiếp lên toàn bộ khoảng cách đến 39-40/40. Đáp án b có ROI gần như bằng 0 vì không có lỗi từ vựng. Đáp án c lặp lại quy trình sai mà không gỡ nguyên nhân gốc. Đáp án d phản tác dụng vì lấy thêm thời gian của Passage 3 vốn đang thiếu giờ."
+    difficulty: medium
+    tags: [reading, error-analysis, pacing]
+
+  - id: q4
+    type: single_choice
+    prompt: "Khi chỉ có bản chép lời (transcript) của một phần thi Speaking Part 3 (không có file ghi âm), đâu là cách đánh giá CHÍNH XÁC nhất đối với 4 tiêu chí?"
+    options:
+      a: "Chấm cả 4 tiêu chí bình thường bằng cách suy luận phát âm từ lỗi chính tả của người chép lời."
+      b: "Lấy trung bình của FC, LR và GRA làm điểm Speaking chính thức luôn."
+      c: "Mặc định Pronunciation bằng với điểm Lexical Resource vì học viên dùng được từ khó."
+      d: "Chỉ chẩn đoán FC, LR, GRA kèm bằng chứng trích dẫn và ghi rõ Pronunciation chưa đủ dữ liệu (cần audio gốc)."
+    answer: d
+    explanation: "Đáp án đúng là d: Transcript không phản ánh âm vị, trọng âm từ/câu, ngữ điệu, connected speech hay độ dễ hiểu (intelligibility) của giọng nói, mà Pronunciation chiếm đúng 25% điểm Speaking. Do đó không được lấy trung bình 3 tiêu chí còn lại (đáp án b), không được suy đoán từ chính tả transcript (đáp án a), và càng không được mắc halo effect gán P theo LR (đáp án c)."
+    difficulty: easy
+    tags: [speaking, pronunciation, diagnostic-limits]
+
+  - id: q5
+    type: multi_choice
+    prompt: "Khi thực hiện một lượt diagnostic audit cho bài luận Writing Task 2 theo Public Band Descriptors tháng 5/2023, những nguyên tắc nào sau đây là ĐÚNG? (Chọn tất cả đáp án đúng)"
+    options:
+      a: "Chấm tách rời từng tiêu chí và trích dẫn câu văn nguyên văn làm bằng chứng cho mọi band điểm."
+      b: "Nếu bài có 2 lỗi nhỏ về hòa hợp chủ-vị trên tổng 15 câu thì lập tức hạ GRA xuống dưới Band 6.0."
+      c: "Kiểm tra tính nhất quán của lập trường từ mở bài đến kết bài và đếm tần suất mở câu bằng transition marker máy móc."
+      d: "Cộng thêm điểm thưởng độ dài cố định nếu bài vượt quá 320 từ dù lập luận bị lặp ý."
+    answer: [a, c]
+    explanation: "Đáp án đúng là a và c: Chấm tách rời kèm trích dẫn ngăn halo effect, còn kiểm tra tính nhất quán lập trường và lạm dụng cohesive devices trực tiếp đánh trúng 2 tiêu chí dễ kìm trần điểm (TR và CC). Đáp án b sai vì ở Band 7 (và thậm chí Band 8) GRA vẫn cho phép một vài lỗi nhỏ không cản trở giao tiếp. Đáp án d sai vì Public Band Descriptors không cộng điểm thưởng hay trừ phạt cố định theo số từ; viết dài lặp ý làm giảm TR và CC."
+    difficulty: medium
+    tags: [writing, band-descriptors-2023, diagnostic-audit]
+
+  - id: q6
+    type: true_false
+    prompt: "Vì 4 tiêu chí Writing đều chiếm đúng 25% trọng số ngang nhau trong một bài luận, nên đối với một thí sinh đang ở hồ sơ TR 6.5, CC 7.0, LR 7.5, GRA 7.0, việc đầu tư thời gian đẩy LR từ 7.5 lên 8.0 luôn mang lại ROI thực tế ngang bằng việc đẩy TR từ 6.5 lên 7.0."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Mặc dù về mặt số học tuyến tính cả hai đều cộng đúng +0.125 vào trung bình bài đó, ROI thực tế hoàn toàn khác nhau: đẩy TR 6.5 -> 7.0 tốn ít nỗ lực hơn (diminishing returns), giảm hiệu ứng kéo tụt chéo sang CC và tăng độ ổn định trước đề lạ; ngược lại, cố đẩy LR 7.5 -> 8.0 bằng từ hiếm rất dễ gây sai collocation và làm hại cả LR lẫn TR/GRA."
+    difficulty: medium
+    tags: [bottleneck-criterion, roi-analysis, writing]
+
+  - id: q7
+    type: short_answer
+    prompt: "Trong 5 thiên kiến tự đánh giá, thuật ngữ tiếng Anh gọi tên lỗi 'đánh giá quá cao một bài viết thiếu liên kết vì não tự dùng ý định ban đầu của chính mình để lấp chỗ trống' là gì? (Trả lời bằng 2 từ tiếng Anh)"
+    answer: ["familiarity bias", "familiarity-bias"]
+    explanation: "Đáp án chính xác là Familiarity bias. Vì người viết đã biết sẵn mình muốn truyền đạt điều gì nên rất khó nhìn thấy câu chữ bị nhảy bước hoặc mâu thuẫn mà một giám khảo độc lập sẽ gặp phải. Để khóa thiên kiến này, cần tách thời gian viết và chấm (tối thiểu 24 giờ) và chỉ chấm dựa trên bằng chứng hiển thị trực tiếp trên văn bản."
+    difficulty: easy
+    tags: [self-assessment, diagnostic-bias]
+
+  - id: q8
+    type: short_answer
+    prompt: "Một thí sinh đạt Writing Task 1 = 7.50 và Task 2 = 6.50. Theo trọng số chính thức (Task 1 chiếm 1/3, Task 2 chiếm 2/3), điểm trung bình có trọng số chính xác (làm tròn 2 chữ số thập phân) là bao nhiêu?"
+    answer: ["6.83", "6.833", "6.8333"]
+    explanation: "Công thức chính xác: (7.50 + 2 x 6.50) / 3 = (7.50 + 13.00) / 3 = 20.50 / 3 = 6.8333..., làm tròn 2 chữ số thập phân là 6.83. Nếu tính nhầm trọng số 50/50 sẽ ra 7.00 và đánh giá sai vị thế thực tế của thí sinh trước ngưỡng an toàn Band 7.0."
+    difficulty: medium
+    tags: [writing-weighting, arithmetic, scoring]

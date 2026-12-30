@@ -14,7 +14,7 @@ For the rules on notes, read [CONVENTIONS.md](CONVENTIONS.md). For the learning 
 ## Current state
 
 - **Structure:** `00-inbox`, `10-knowledge` (4 domains), `20-findings`, `30-experience`, `40-courses`, `50-resources`, `60-glossary`, `templates`, `assets`, `scripts`, `web`. Root docs: README, CONVENTIONS, ROADMAP, AGENTS, CLAUDE, GEMINI, WORKLOG.
-- **Content:** 62 notes, 26 quizzes, 4 courses as of 2026-12-30 (`validate.py` count; 118 graph edges, 74 assets in `build_site_data.py`). Three courses are complete: `sql-fundamentals` (10/10 lessons, SQL labs, payment-ledger capstone), `sql-for-analytics` (7/7 lessons, SQL labs, retail-banking capstone), and `business-analysis-and-product-ownership` (8/8 lessons on the fictional VZ Wallet case: text labs on 01–05, 07–08, SQL lab on 06, 8-task QR-transfer capstone on 08, 8-question `quiz.yml` each). `ielts-academic-fundamentals` has Lesson 01/07 (informational, no lab). All SQL labs were executed on `sqlite3 3.49.1` and every lesson went through `kb-fact-checker`.
+- **Content:** 68 notes, 32 quizzes, 4 courses as of 2026-12-30 (`validate.py` count; 126 graph edges, 86 assets in `build_site_data.py`). All four courses are now complete: `sql-fundamentals` (10/10 lessons, SQL labs, payment-ledger capstone), `sql-for-analytics` (7/7 lessons, SQL labs, retail-banking capstone), `business-analysis-and-product-ownership` (8/8 lessons on the fictional VZ Wallet case: text labs on 01–05, 07–08, SQL lab on 06, 8-task QR-transfer capstone on 08, 8-question `quiz.yml` each), and `ielts-academic-fundamentals` (7/7 lessons: informational Lesson 01, text labs on 02–07, 8-question `quiz.yml` each). All SQL labs were executed on `sqlite3 3.49.1` and every lesson went through `kb-fact-checker`.
 - **Languages:** notes are Vietnamese. An English copy is a separate `.en.md` file next to the original. Public docs (README files, `web/` UI copy, diagrams) are English/Vietnamese as appropriate. CONVENTIONS.md, ROADMAP.md and the templates are Vietnamese.
 - **Tooling:** `validate.py`, `quiz.py`, `new_note.py` (including `--translate`), `build_site_data.py`, `sync_agents.py` and `audit_tools.py` in [scripts/](scripts/). Python 3.11+ with PyYAML, plus Node.js 20+ for `web/`.
 - **Skills:** the `learn` skill (`start`, `lesson`, `study` and `audit` modes), written once in tool-neutral form in [.agents/](.agents/skills/learn/SKILL.md), together with 5 sub-agent roles (`kb-researcher`, `kb-lesson-author`, `kb-examiner`, `kb-fact-checker`, `kb-grader`) that each carry a tier (planning or routine). `scripts/sync_agents.py` generates the copies for Claude Code (`.claude/skills`, `.claude/agents`) and Antigravity CLI (`.agents/agents`); Antigravity, Codex and other tools read `.agents/skills` directly. Claude Code also has hand-written workflows in `.claude/workflows/` (`learn-research`, `learn-lesson`, `learn-audit-prep`, `learn-audit-grade`). The deterministic audit steps are in `scripts/audit_tools.py`. Project rules are in `AGENTS.md`, which `CLAUDE.md` imports and Antigravity reads directly.
@@ -44,7 +44,25 @@ For the rules on notes, read [CONVENTIONS.md](CONVENTIONS.md). For the learning 
 
 ## Entries
 
-### 2026-12-30: Complete BA/PO Lessons 02–08 (`/learn lesson`)
+### 2026-12-30: Complete IELTS Academic Fundamentals Lessons 02–07 (`/learn lesson`)
+
+- **Changed:**
+  - Authored and installed the 6 remaining lessons of `40-courses/ielts-academic-fundamentals/` via parallel `kb-lesson-author` + `kb-fact-checker` subagents (Level B):
+    - `02-listening-reading-high-band` (text lab, 6 tasks, 8-q quiz, 2 PNGs)
+    - `03-writing-task1-task2-band7-vs-8` (text lab, 6 tasks, 8-q quiz, 2 PNGs)
+    - `04-speaking-parts-1-3-discourse` (text lab, 6 tasks, 8-q quiz, 2 PNGs)
+    - `05-diagnostic-error-analysis-lab` (text lab, 6 tasks, 8-q quiz, 2 PNGs)
+    - `06-common-misunderstandings-myths` (text lab, 6 tasks, 8-q quiz, 2 PNGs)
+    - `07-teaching-beginners-ccqs` (text lab, 6 tasks, 8-q quiz, 2 PNGs)
+  - Updated [course.yml](40-courses/ielts-academic-fundamentals/course.yml) (now contiguous 01–07) and linked Lessons 02–07 in [ielts-academic-fundamentals.md](10-knowledge/english-teaching/ielts-academic-fundamentals.md) (`related` + `## Liên quan` only; hub note stays `status: seed` with owner sections untouched).
+- **Why:** owner committed BA/PO (`bec048a`) and asked to complete the final remaining course (`ielts-academic-fundamentals`) using `/learn lesson`.
+- **Verified:**
+  - All 12 new PNG diagrams rendered at 300 DPI via `doc-diagrams` and visually inspected; flattened clipped subgraphs in `03-cohesion-mechanical-vs-organic.png`, `04-speaking-parts-shift.png` (vertical cascade without crossed lines), and `07-scaffolding-band6-vs-8.png`, fixed `Q1` / `Any Clause Contradicted` logic in `02-tfng-decision-tree.png` and `07-ccq-false-vs-ng.png`, and added line break in `06-framework-vs-template.png`.
+  - Independent `kb-fact-checker` (`model: flash`) ran on all 6 lessons against `ielts.org` / `cambridgeenglish.org`; all findings fixed: L02 (`Q22-40` = 19/18 questions and `24/18 = 1.33`, standard `ONE WORD AND/OR A NUMBER` / `A NUMBER ONLY` rubrics, `35-36/40`), L03/L05/L06/L07 (replaced legacy pre-May 2023 Writing descriptor quotes with exact May 2023 wording including Task 1 B5/B6/B7/B8, Task 2 TR B7/B8, CC B8/B9, LR B6–9, GRA B7/B8, Band 0/1 copied rubric & memorised rules), L03 (fixed 8 sample word counts and `5/6` linker count, Band 8 LR `occasional inaccuracies` vs Band 9 `'slips'`), L04 (removed `of`/`don't` from weak forms, noted whole-band examiner scoring vs `.5` teacher estimates, classic vs expanded Speaking PDF wording), L05 (Reading summary `R-Q25`/`Q40`, exact `292` words / `15` sentences / `11/15` linkers / `13/15` error-free, Band 8 Speaking `L1 accent`), L06 (cleaned `exercise.md` artifacts, Oxford spelling note, Writing LR `idiomatic items`), L07 (exact `50`-word / `89`-word Example 3 counts, Speaking B9 `"Can be effortlessly understood throughout"`, `GRA 5` whole band in Lan profile, labeled teacher heuristics).
+  - `python scripts/validate.py` PASSED (68 notes, 32 quizzes, 4 courses, 0 errors, 0 warnings). `python scripts/build_site_data.py` succeeded (68 notes, 4 courses, 126 graph edges, 86 assets).
+- **Open:** not checked in browser yet; nothing in this IELTS batch is committed yet. All 4 courses are now complete; next learning step is owner self-study, writing hub notes, and running `/learn audit`.
+
+### 2026-12-30: Complete BA/PO Lessons 02–08 (`/learn lesson`) (`bec048a`)
 
 - **Changed:**
   - Authored and installed the 7 remaining lessons of `40-courses/business-analysis-and-product-ownership/` via parallel `kb-lesson-author` + `kb-fact-checker` subagents (Level B), continuing the fictional **VZ Wallet** case:
@@ -62,7 +80,7 @@ For the rules on notes, read [CONVENTIONS.md](CONVENTIONS.md). For the learning 
   - Lesson 06 SQL lab (all 6 tasks) executed on `sqlite3 3.49.1` and matched expected rows; OpenAPI YAML parsed cleanly. Every quiz has balanced single-choice keys (`a/b/c/d`).
   - Independent `kb-fact-checker` ran on all 7 lessons; all findings fixed: L02 (BABOK public-summary attribution, Scrum Guide "trying to convince", Power/Interest 4 quadrants), L03 (`--)` -> `-)` async arrow, BPMN Message Flow rule, `+`->`X` duplicate execution consequence, `4xx` Mermaid branch), L04 (Gherkin `Rule` nesting & `Background` limits, RTM row `F3` backward link `B1, B2`, Scrum single DoD phrasing), L05 (Jeff Patton metaphor, "Quality does not decrease", uniform `Reach` window & `0.5` Effort floor, PO+Developers scope negotiation), L06 (PG `AT TIME ZONE` cast caveat, `LEFT JOIN ... ON ... is_active = 1`), L07 (Vietnam NHNN update: `Thông tư 50/2024/TT-NHNN` / `TT 77/2025/TT-NHNN` superseding repealed `QĐ 2345/QĐ-NHNN`, Loại A/B/C/D & new-device rule, closed-funnel assumption), L08 (double-entry invariant `SUM(debit) = SUM(credit)` vs wallet-level formula, RACI single `A`, OpenAPI `oneOf`/`anyOf` nullability, Stripe `POST`-only & `409` concurrent lock, added Pre-release Readiness table in Section 6, `q7`/`q8` fixes).
   - `python scripts/validate.py` PASSED (62 notes, 26 quizzes, 4 courses, 0 errors, 0 warnings). `python scripts/build_site_data.py` succeeded (62 notes, 4 courses, 118 graph edges, 74 assets; BA/PO 8/8 lessons compiled with exact task/solution/quiz counts).
-- **Open:** not checked in browser yet; `ielts-academic-fundamentals` still needs 02–07; nothing in this BA/PO batch is committed yet.
+- **Open:** not checked in browser yet (committed as `bec048a`).
 
 ### 2026-12-30: Complete `sql-fundamentals` Lessons 05, 09, 10 (`/learn lesson`) (`e968d12`)
 

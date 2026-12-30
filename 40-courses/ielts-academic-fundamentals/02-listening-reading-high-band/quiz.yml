@@ -1,0 +1,98 @@
+lesson: 02-listening-reading-high-band
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Một học viên trình độ C1 đọc đoạn văn về pin mặt trời (không hề nhắc tới lượng phát thải trong vận hành) và thấy câu TFNG: 'Solar panels emit no greenhouse gases while operating.' Học viên chọn TRUE vì điều đó đúng về mặt khoa học. Nguyên nhân chính dẫn tới lỗi sai này là gì?"
+    options:
+      a: "Nhầm lẫn giữa giới hạn từ trong bài và định nghĩa TFNG."
+      b: "Bỏ sót từ hạn định cực đoan (Extreme Modifier) trong văn bản gốc."
+      c: "Ô nhiễm kiến thức nền (prior-knowledge contamination), thay thế logic văn bản bằng sự thật ngoài đời thay vì chọn NOT GIVEN."
+      d: "Phản xạ Keyword Echo khi thấy cụm từ 'solar panels' trùng với tiêu đề đoạn."
+    answer: c
+    explanation: "C đúng vì IELTS áp dụng closed-world logic: bất kỳ thông tin nào không được văn bản nêu ra đều phải là NOT GIVEN, dù đúng 100% ngoài đời thực. Đáp án b sai vì không có dữ kiện về hedging trong đoạn gốc được nhắc đến; a và d không giải thích được việc học viên lấy kiến thức khoa học ngoài bài để chọn TRUE."
+    difficulty: medium
+    tags: [tfng, prior-knowledge, c1-traps]
+
+  - id: q2
+    type: single_choice
+    prompt: "Đoạn văn gốc viết: 'Automated screening reduced confirmed card-present fraud losses by 38 percent.' Câu hỏi TFNG phát biểu: 'Automated screening was the most effective method for cutting card-present fraud losses.' Đáp án chính xác và lý do đúng nhất là gì?"
+    options:
+      a: "NOT GIVEN - vì đoạn văn không so sánh phương pháp này với bất kỳ công cụ phòng chống gian lận nào khác để xác nhận danh hiệu 'the most effective'."
+      b: "FALSE - vì mọi phát biểu có chứa so sánh nhất (superlative) như 'the most effective' đều tự động mâu thuẫn với số liệu phần trăm."
+      c: "TRUE - vì mức giảm 38% chứng minh công cụ này có hiệu quả rất cao."
+      d: "FALSE - vì câu gốc chỉ đề cập 'confirmed' fraud losses chứ không giảm toàn bộ tổn thất."
+    answer: a
+    explanation: "A đúng vì đây là bẫy Extreme Modifier dạng so sánh không kiểm chứng: bài đọc chỉ nêu kết quả của riêng một công cụ (38%), không hề xếp hạng nó với phương pháp khác. B sai vì từ cực đoan chỉ tạo ra FALSE khi mâu thuẫn trực tiếp với phạm vi/hedging trong bài (ví dụ 'all' vs 'some'); c mắc lỗi suy diễn quá đà."
+    difficulty: hard
+    tags: [extreme-modifier, tfng, distractor-mechanics]
+
+  - id: q3
+    type: single_choice
+    prompt: "Trong một đoạn Listening Part 2, người hướng dẫn nói: 'Originally, the east wing housed a café, but after the renovation it became a digital archive.' Một thí sinh ghi ngay đáp án 'café' cho câu hỏi 'Current use of the east wing'. Cơ chế distractor nào đã bẫy thí sinh này?"
+    options:
+      a: "Soundalike trap (nhầm hai từ phát âm gần giống nhau)."
+      b: "Speaker disagreement (hai người nói bất đồng quan điểm)."
+      c: "Word-limit violation (vượt quá số từ cho phép)."
+      d: "Past vs. present shift kết hợp với thói quen khóa đáp án ngay ở danh từ đầu tiên nghe được."
+    answer: d
+    explanation: "D đúng vì 'Originally' báo hiệu thông tin cũ ('café'), còn 'after the renovation it became' mới dẫn tới trạng thái hiện tại ('digital archive'). Các đáp án a, b và c sai vì chỉ có một người nói (monologue), hai danh từ không hề đồng âm, và 'café' chỉ có 1 từ."
+    difficulty: easy
+    tags: [listening, distractors, past-present-shift]
+
+  - id: q4
+    type: single_choice
+    prompt: "Trong Academic Reading, bạn đang ở phút 28/60 và mắc kẹt câu Q19 (TFNG) đã 3.5 phút (còn 21 câu Q20-40). Vì sao dừng thêm 3 phút nữa để cố chắc chắn 100% câu Q19 lại gây hại trực tiếp tới mục tiêu Band 8.0?"
+    options:
+      a: "Vì các câu cuối Passage 3 luôn có trọng số 2 điểm/câu nên quan trọng hơn Q19."
+      b: "Vì mọi câu đều bằng đúng 1 điểm: mất thêm 3 phút khiến thời gian còn lại giảm xuống ~1.38 phút/câu, làm tăng nguy cơ bỏ trống 3-4 câu dễ ở cuối để đổi lấy mức tăng xác suất nhỏ ở 1 câu."
+      c: "Vì câu trả lời đúng sẽ bị trừ điểm nếu thí sinh mất quá 3 phút."
+      d: "Vì hệ thống thi máy sẽ tự động khóa Passage 2 sau phút thứ 30."
+    answer: b
+    explanation: "B đúng theo bài toán chi phí chìm (sunk-cost) và giá trị kỳ vọng: tất cả 40 câu đều nặng 1 điểm ngang nhau, nên hy sinh 3-4 câu cuối để cứu 1 câu mơ hồ gây lỗ ròng. A sai vì không câu nào được 2 điểm; c sai vì không có negative marking; d sai vì thí sinh tự phân bổ 60 phút giữa 3 bài đọc."
+    difficulty: medium
+    tags: [time-management, sunk-cost, reading]
+
+  - id: q5
+    type: multi_choice
+    prompt: "Những nhận định nào sau đây là ĐÚNG về quy định chính thức của IELTS Listening và Academic Reading?"
+    options:
+      a: "Từ ghép có dấu gạch nối như 'state-of-the-art' hoặc 'part-time' được tính là một từ khi xét giới hạn từ."
+      b: "Cả hai kỹ năng đều trừ 0.25 điểm cho mỗi câu trả lời sai nhằm hạn chế việc đoán mò."
+      c: "Trong bài thi IELTS on Computer, thí sinh chỉ có 2 phút kiểm tra cuối giờ ở Listening (không có 10 phút transfer time) và không có thời gian cộng thêm ở Reading."
+      d: "Mọi dạng câu hỏi trong Academic Reading, bao gồm cả Matching Headings, đều xuất hiện theo đúng thứ tự đoạn văn từ trên xuống dưới."
+    answer: [a, c]
+    explanation: "A và c đúng theo quy chuẩn chính thức của IELTS. B sai vì Listening và Reading tuyệt đối không trừ điểm câu sai (nên không bao giờ để trống đáp án). D sai vì Matching Headings kiểm tra ý chính toàn đoạn và không theo thứ tự tuyến tính như TFNG/YNNG."
+    difficulty: medium
+    tags: [exam-format, word-limit, computer-delivered]
+
+  - id: q6
+    type: multi_choice
+    prompt: "Những đặc điểm nào sau đây mô tả đúng hai cơ chế distractor 'Partial Truth' và 'Keyword Echo' trong Academic Reading?"
+    options:
+      a: "Keyword Echo luôn là dấu hiệu đảm bảo chắc chắn đáp án đó đúng vì tác giả câu hỏi muốn giữ nguyên thuật ngữ."
+      b: "Partial Truth giữ lại 70-80% nội dung đúng để khiến người quét từ khóa chốt sớm, nhưng giấu một mệnh đề phụ sai (FALSE/NO) hoặc chưa được đề cập (NOT GIVEN)."
+      c: "Nếu một câu TFNG có vế đầu đúng và vế sau hoàn toàn không xuất hiện trong bài, đáp án bắt buộc là FALSE."
+      d: "Trong câu hỏi Multiple Choice, đáp án đúng thường dựa trên paraphrase (đồng nghĩa, danh hóa, đổi cấu trúc), còn Keyword Echo lặp lại từ nổi bật nhưng bóp méo quan hệ nghĩa."
+    answer: [b, d]
+    explanation: "B và d mô tả chính xác hai cơ chế phá vỡ scan-keyword truyền thống. A sai vì lặp nguyên văn từ hiếm lại thường là tín hiệu cảnh giác của Keyword Echo. C sai vì khi không có mệnh đề nào bị bác bỏ trực tiếp mà chỉ thiếu thông tin ở vế sau, đáp án phải là NOT GIVEN, không phải FALSE."
+    difficulty: hard
+    tags: [partial-truth, keyword-echo, reading]
+
+  - id: q7
+    type: true_false
+    prompt: "Trong dạng bài Yes/No/Not Given (YNNG), nếu bài đọc trích lời một chuyên gia nói rằng 'X sẽ thay thế hoàn toàn Y' nhưng ngay câu sau tác giả phản bác quan điểm đó, phát biểu YNNG 'X sẽ thay thế hoàn toàn Y' vẫn được tính là YES vì có xuất hiện trong bài."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Dạng YNNG (Identifying Writer's Views/Claims) đối chiếu phát biểu với quan điểm của chính TÁC GIẢ, không phải ý kiến của nhân vật thứ ba bị tác giả bác bỏ. Trong tình huống này, phát biểu mâu thuẫn trực tiếp với thái độ của tác giả nên đáp án đúng là NO."
+    difficulty: medium
+    tags: [ynng, writers-view, distractor-mechanics]
+
+  - id: q8
+    type: short_answer
+    prompt: "Với tổng thời lượng 60 phút cho 40 câu Academic Reading (chưa trừ thời gian rà soát), thời gian trung bình trên mỗi câu hỏi là bao nhiêu phút? (Chỉ ghi con số thập phân, ví dụ: 2.0)"
+    answer: ["1.5", "1,5", "1.5 phút", "1.5 min"]
+    explanation: "60 phút chia cho 40 câu = 1.5 phút/câu trung bình. Tuy nhiên, vì 3 bài đọc tăng dần độ khó và mật độ phân tích, thực tế nên phân bổ lệch hợp lý khoảng 17-18 phút (Passage 1), 20 phút (Passage 2) và 22-23 phút (Passage 3)."
+    difficulty: easy
+    tags: [time-management, pacing, reading]

@@ -16,3 +16,15 @@ estimated_hours: 18
 lessons:
   - id: 01-exam-architecture-scoring-updates
     title: "Exam Architecture, Scoring Mechanics & 2023-2026 Format Updates"
+  - id: 02-listening-reading-high-band
+    title: "Listening & Academic Reading: High-Band Accuracy & Distractor Mechanics"
+  - id: 03-writing-task1-task2-band7-vs-8
+    title: "Academic Writing Task 1 & Task 2: Band 7 vs. Band 8+ Criteria"
+  - id: 04-speaking-parts-1-3-discourse
+    title: "Speaking Parts 1-3: Natural C1/C2 Discourse & Pronunciation"
+  - id: 05-diagnostic-error-analysis-lab
+    title: "Hands-On Applied Diagnostic & Error-Analysis Lab"
+  - id: 06-common-misunderstandings-myths
+    title: "Common Misunderstandings & High-Band Myths"
+  - id: 07-teaching-beginners-ccqs
+    title: "Explaining IELTS Academic Fundamentals to Beginners"

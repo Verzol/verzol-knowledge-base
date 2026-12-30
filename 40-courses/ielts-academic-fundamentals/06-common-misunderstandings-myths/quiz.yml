@@ -1,0 +1,96 @@
+lesson: 06-common-misunderstandings-myths
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Một thí sinh Writing Task 2 liên tục thay các từ thông dụng bằng từ hiếm từ từ điển đồng nghĩa (ví dụ: viết 'opulent remuneration' và 'nascent graduates'), khiến câu nghe gượng và sai sắc thái. Theo Public Writing Band Descriptors (tháng 5/2023), vì sao chiến lược này thường giữ điểm Lexical Resource ở Band 6.5-7.0 thay vì đẩy lên Band 8.0+?"
+    options:
+      a: "Vì tiêu chí Lexical Resource đánh giá độ chính xác, sự linh hoạt, văn phong và collocation (Band 8 đòi hỏi dùng từ ít gặp một cách khéo léo), chứ không đếm số lượng từ hiếm hay từ dán nhãn C2."
+      b: "Vì IELTS áp dụng danh sách đen (blacklist) trừ tự động 0.5 band cho mỗi từ học thuật hiếm."
+      c: "Vì Band 8 Lexical Resource chỉ cho phép sử dụng từ vựng trong phạm vi CEFR B1-B2."
+      d: "Vì giám khảo chỉ chấm từ vựng ở mở bài và kết bài nên từ hiếm ở thân bài không được tính."
+    answer: a
+    explanation: "Đúng theo Public Writing Band Descriptors tháng 5/2023: Band 6 chấp nhận từ đủ dùng nhưng tăng sai sót nếu mạo hiểm ('higher degrees of inaccuracy or inappropriacy'), Band 7 thể hiện nhận thức về style và collocation, còn Band 8 yêu cầu 'skilful use of uncommon and/or idiomatic items when appropriate' để truyền đạt nghĩa chính xác. Các đáp án b, c và d đều là quy tắc bịa đặt không tồn tại trong thang chấm chính thức."
+    difficulty: medium
+    tags: [lexical-resource, collocation, band-descriptors-2023, myths]
+
+  - id: q2
+    type: single_choice
+    prompt: "Giữa một 'flexible structural framework' và một 'memorized template' trong Writing Task 2, nhận định nào mô tả ĐÚNG ranh giới và cơ chế chấm điểm của giám khảo?"
+    options:
+      a: "Mọi cấu trúc tổ chức đoạn bài (như paraphrase -> lập trường -> câu chủ đề -> ví dụ) đều bị coi là template và tự động trừ cố định 1.0 band."
+      b: "Framework tái sử dụng thứ tự chức năng tư duy với ý và câu chữ bám sát đề; template dán các câu văn sáo rỗng cố định nên làm tụt điểm tự nhiên qua TR (khái quát/lạc đề), CC (nối ý máy móc) và LR (lệch văn phong)."
+      c: "Memorized template chỉ bị phạt trong Speaking, còn Writing Task 2 luôn khuyến khích học thuộc sẵn mở bài và kết bài."
+      d: "Nếu bài có template thì điểm Lexical Resource vẫn có thể đạt Band 9 miễn sao không sai chính tả."
+    answer: b
+    explanation: "Không có lệnh phạt cố định '-1 band cho template'. Tuy nhiên, dán câu văn học thuộc khiến bài mất sự liên quan cụ thể tới đề (TR), lạm dụng từ nối máy móc (CC Band 6: 'mechanical'), và tạo sự chênh lệch văn phong/năng lực với phần tự viết (LR/GRA). Đáp án a nhầm khung tư duy với template; c và d đi ngược tiêu chí đánh giá tự nhiên và linh hoạt."
+    difficulty: medium
+    tags: [templates, task-response, coherence-cohesion, writing]
+
+  - id: q3
+    type: single_choice
+    prompt: "Thí sinh viết lẫn British spelling ('programme', 'centre') và American spelling ('behavior', 'organizations') trong cùng một bài Writing Task 2, đồng thời viết sai '*enviroment'. Đánh giá nào sau đây là CHÍNH XÁC theo hướng dẫn chính thức của IELTS?"
+    options:
+      a: "Cả BrE và AmE đều được chấp nhận, nhưng vì có trộn hai chuẩn nên bài tự động bị trừ cố định 1.0 band theo quy định công khai trong Public Band Descriptors."
+      b: "Thí sinh bắt buộc phải dùng British spelling vì IELTS do Cambridge và British Council đồng sở hữu; mọi từ American spelling đều bị tính là lỗi sai."
+      c: "Cả BrE và AmE đều được chấp nhận 100%, không có án phạt tự động cố định khi trộn; tuy nhiên trộn không nhất quán gây rủi ro về kiểm soát chính tả trong LR, và lỗi sai thật '*enviroment' chắc chắn làm giảm độ chính xác (thậm chí mất trọn 1 điểm nếu ở Listening/Reading)."
+      d: "Trong Listening và Reading, thí sinh phải luôn dùng chuẩn giống giọng nói của người đọc trong file audio mới được tính điểm."
+    answer: c
+    explanation: "IELTS chấp nhận ngang nhau cả BrE và AmE (nên b sai), cũng không có quy tắc trừ cố định 1.0 band khi trộn trong Public Band Descriptors (nên a sai). Rủi ro thật nằm ở tính nhất quán trong Writing LR và nguy cơ tạo lỗi chính tả thật/dạng lai sai (mất điểm 0/1 ở L/R). Accent trong audio Listening không ép chuẩn chính tả (nên d sai)."
+    difficulty: hard
+    tags: [spelling, british-american, lexical-resource, listening-reading]
+
+  - id: q4
+    type: single_choice
+    prompt: "Nhận định nào sau đây là ĐÚNG về đoạn kết luận (Conclusion) và Overview trong Academic Writing Task 1?"
+    options:
+      a: "Task 1 bắt buộc phải có đoạn 'In conclusion' riêng biệt giống Task 2, nếu không điểm Task Achievement sẽ bị chặn ở Band 5."
+      b: "Nếu đã có số liệu chi tiết đầy đủ ở hai đoạn thân bài, thí sinh có thể bỏ hoàn toàn Overview mà vẫn đạt Task Achievement Band 7."
+      c: "Overview chỉ được phép đặt ở đoạn cuối cùng, không được đặt ngay sau câu mở bài."
+      d: "Task 1 không yêu cầu Conclusion hình thức mà yêu cầu một Overview rõ ràng về xu hướng/điểm khác biệt/giai đoạn chính (đặt sau mở bài hoặc cuối bài); thiếu Overview sẽ kìm điểm Task Achievement ở Band 5."
+    answer: d
+    explanation: "Theo Public Writing Band Descriptors (tháng 5/2023) cho Writing Task 1, tiêu chí Task Achievement mô tả Band 7 là 'presents a clear overview, the data are appropriately categorised, and main trends or differences are identified', còn Band 5 là 'The recounting of detail is mainly mechanical' (mốc 'A relevant overview is attempted' mới xuất hiện ở Band 6, nên thiếu overview kìm điểm ở Band 5; b sai). Task 1 không đòi hỏi Conclusion riêng (a sai), và overview có thể linh hoạt đặt ngay sau mở bài hoặc ở cuối bài (c sai)."
+    difficulty: easy
+    tags: [task-1, overview, task-achievement, myths]
+
+  - id: q5
+    type: true_false
+    prompt: "Trong Writing Task 2 học thuật, giám khảo yêu cầu thí sinh sử dụng ít nhất 2 thành ngữ (idioms) mỗi đoạn để đạt tiêu chí Lexical Resource Band 8."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Không hề có hạn ngạch số lượng idioms trong cả Writing lẫn Speaking. Hơn nữa, Writing Task 2 đòi hỏi văn phong học thuật (style and collocation), nên việc ép các thành ngữ khẩu ngữ (như 'every coin has two sides' hoặc 'once in a blue moon') vào bài luận thường gây lệch văn phong và làm giảm điểm LR."
+    difficulty: easy
+    tags: [idioms, lexical-resource, academic-register, myths]
+
+  - id: q6
+    type: multi_choice
+    prompt: "Những nhận định nào sau đây PHẢN ÁNH ĐÚNG các tiêu chí chính thức trên ielts.org và Public Band Descriptors (tháng 5/2023)?"
+    options:
+      a: "Speaking Pronunciation chấp nhận mọi accent quốc tế miễn không ảnh hưởng đến độ dễ nghe (intelligibility)."
+      b: "Viết Writing Task 2 dài trên 350 từ sẽ tự động đảm bảo điểm Task Response tối thiểu Band 7.5."
+      c: "Ở tiêu chí Grammatical Range and Accuracy, câu phức hiệu quả là câu rõ nghĩa và được kiểm soát chính xác, không phải câu dài 40-50 từ nối rối rắm."
+      d: "Trong Speaking, các câu học thuộc lòng được tính là bằng chứng đầy đủ nhất cho năng lực ngữ pháp Band 7 trở lên."
+    answer: [a, c]
+    explanation: "a và c hoàn toàn khớp với Public Band Descriptors: Pronunciation chấm intelligibility và đặc điểm ngữ âm linh hoạt (không đòi hỏi giọng Anh-Anh RP); GRA đánh giá cả độ đa dạng lẫn tần suất câu không lỗi (Band 8: phần lớn câu không lỗi). b sai vì không có điểm thưởng độ dài (lặp ý/viết vội còn hại điểm TR/CC/GRA). d sai vì Band Descriptors loại trừ rõ ngôn ngữ học thuộc (memorised utterances) ở các band thấp (Band 1-3)."
+    difficulty: medium
+    tags: [band-descriptors-2023, pronunciation, grammar, word-count]
+
+  - id: q7
+    type: true_false
+    prompt: "Trong kỳ thi IELTS Listening, nếu 3 câu trước thí sinh trả lời theo chính tả Anh-Anh (ví dụ: 'colour') nhưng đến câu 4 thí sinh trả lời đúng chính tả Anh-Mỹ ('behavior'), câu 4 sẽ tự động bị chấm 0 điểm do không nhất quán."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. Cả chính tả British English và American English đều được chấp nhận ngang nhau trong Listening và Reading; từng câu được chấm độc lập (0 hoặc 1) miễn từ đó viết đúng hoàn toàn theo một chuẩn hợp lệ. Quy tắc giữ nhất quán là khuyến nghị quan trọng cho bài viết dài ở Writing (tránh gây cảm giác cẩu thả trong LR), không phải cơ chế hủy câu trả lời đúng trong Listening."
+    difficulty: medium
+    tags: [spelling, listening, british-american, myths]
+
+  - id: q8
+    type: short_answer
+    prompt: "Trong bài thi Academic Writing Task 1, việc liệt kê chi tiết máy móc mà không có một Overview rõ ràng sẽ kìm điểm ở tiêu chí nào (ghi tên đầy đủ bằng tiếng Anh hoặc từ viết tắt 2 chữ cái)?"
+    answer: ["Task Achievement", "TA"]
+    explanation: "Đáp án đúng là Task Achievement (TA) - tiêu chí đánh giá riêng cho Task 1 (phân biệt với Task Response ở Task 2). Theo Public Writing Band Descriptors tháng 5/2023, Band 5 mô tả 'The recounting of detail is mainly mechanical', còn mốc 'A relevant overview is attempted' mới bắt đầu ở Band 6, nên bài thiếu overview bị giới hạn trần ở Band 5 ở tiêu chí Task Achievement."
+    difficulty: easy
+    tags: [task-1, task-achievement, overview, band-descriptors-2023]

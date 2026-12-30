@@ -1,0 +1,98 @@
+lesson: 04-speaking-parts-1-3-discourse
+questions:
+  - id: q1
+    type: single_choice
+    prompt: "Đọc đoạn transcript Part 3 sau: 'I think remote work has a lot of benefits... [pause 0.5s] wait, actually, I should qualify that — it mostly benefits experienced staff who already know the workflow.' Dấu hiệu ngắt nghỉ và tự sửa này thuộc nhóm nào và phù hợp với band FC nào?"
+    options:
+      a: "Language-related hesitation vì có động tác tự sửa ('wait, actually') nên bị chặn ở Band 6."
+      b: "Content-related hesitation và reformulation để làm chính xác lập luận, hoàn toàn tương thích với FC Band 8."
+      c: "Lỗi thiếu mạch lạc vì không giữ vững một quan điểm duy nhất suốt câu trả lời."
+      d: "Lỗi memorized opener vì dùng cụm 'I should qualify that'."
+    answer: b
+    explanation: "Khoảng dừng 0.5s rơi đúng ranh giới ý sau mệnh đề hoàn chỉnh và hành động tự sửa nhằm tinh chỉnh độ chính xác của lập luận ('qualify' phạm vi sang experienced staff), không phải để tìm từ hay sửa ngữ pháp. Theo Public Speaking Band Descriptors, FC Band 8 cho phép 'occasional repetition or self-correction' khi ngắt nghỉ mang tính content-related. Đáp án a sai vì đánh đồng mọi self-correction với language-related; đáp án c sai vì thu hẹp phạm vi (nuancing) là điểm mạnh của Band 8+, không phải mất nhất quán."
+    difficulty: medium
+    tags: [fluency-coherence, hesitation-analysis]
+
+  - id: q2
+    type: single_choice
+    prompt: "Vì sao chiến lược cố nói thật nhanh không ngắt nghỉ ('speed-talking') thường khiến thí sinh Band 7.0 thất bại khi nhắm tới Band 8.0?"
+    options:
+      a: "Vì IELTS Speaking có giới hạn tối đa 150 từ/phút và tự động trừ 0.5 band nếu vượt ngưỡng."
+      b: "Vì tốc độ cao làm giám khảo không kịp ghi chép điểm lẻ riêng cho Part 1, Part 2 và Part 3."
+      c: "Vì nói nhanh khiến câu trả lời Part 2 kết thúc trước 1 phút dù nội dung đã đủ."
+      d: "Vì tốc độ quá nhanh phá vỡ chunking, stress-timing và độ rõ âm cuối (Pronunciation), đồng thời rút cạn thời gian lập kế hoạch ý tiếp theo (FC)."
+    answer: d
+    explanation: "Bản mô tả Pronunciation mở rộng chỉ rõ nhịp điệu có thể bị ảnh hưởng tiêu cực bởi 'a rapid speech rate' và thiếu stress-timing; nói quá nhanh khiến âm tiết bị ép phẳng, mất tonic stress và dễ nuốt âm cuối, đồng thời làm mất bộ đệm nhận thức để sắp xếp ý ở FC. Đáp án a sai vì IELTS không đặt trần cứng số từ/phút; đáp án b sai vì Speaking chấm tổng thể (holistic), không chấm điểm lẻ từng phần; đáp án c không phải cơ chế cốt lõi của speed-talking."
+    difficulty: medium
+    tags: [fluency-coherence, pronunciation, speed-talking]
+
+  - id: q3
+    type: true_false
+    prompt: "Trong Public Speaking Band Descriptors, Band 7 Pronunciation yêu cầu thí sinh bắt buộc phải nói theo chuẩn accent Anh-Anh (RP) hoặc Anh-Mỹ (General American) và loại bỏ hoàn toàn dấu vết giọng L1."
+    options:
+      a: "Đúng"
+      b: "Sai"
+    answer: b
+    explanation: "Sai. IELTS không chấm điểm accent. Ở Band 7, Public Speaking Band Descriptors định nghĩa bằng cầu nối: thể hiện toàn bộ đặc điểm tích cực của Band 6 và một phần (chưa đủ hết) đặc điểm tích cực của Band 8. Ngay cả ở Band 8, tiêu chí chính thức vẫn chấp nhận ảnh hưởng của giọng L1 miễn là 'L1 accent has minimal effect on intelligibility' và thí sinh duy trì linh hoạt các đặc trưng ngữ âm."
+    difficulty: easy
+    tags: [pronunciation, band-descriptors, intelligibility]
+
+  - id: q4
+    type: multi_choice
+    prompt: "Những nhận định nào sau đây phản ánh ĐÚNG sự khác biệt và bản chất của tiêu chí Pronunciation ở Band 8 so với Band 6-7?"
+    options:
+      a: "Thí sinh duy trì linh hoạt ('sustains flexible use') đa dạng đặc trưng ngữ âm như stress, intonation và rhythm trên chuỗi lời nói dài, chỉ đôi lúc sa sút."
+      b: "Thí sinh phải sở hữu phát âm giống người bản xứ Anh hoặc Mỹ mà không còn bất kỳ âm nào chịu ảnh hưởng từ L1."
+      c: "Thí sinh dễ hiểu xuyên suốt bài thi ('easy to understand throughout'), còn giọng L1 chỉ gây ảnh hưởng tối thiểu đến độ dễ hiểu ('intelligibility')."
+      d: "Thí sinh cần đọc nhanh, giữ âm lượng và cao độ ổn định một đường thẳng để tránh biến thiên gây xao nhãng."
+    answer: [a, c]
+    explanation: "a và c trích đúng bản chất tiêu chí Pronunciation Band 8 trong Public Speaking Band Descriptors. b sai vì IELTS đánh giá intelligibility và độ linh hoạt ngữ âm, không đòi hỏi mất hoàn toàn giọng L1 hay theo chuẩn Anh/Mỹ. d sai vì giữ cao độ đi ngang (monotone) và đọc nhanh ngược hoàn toàn với yêu cầu sử dụng linh hoạt stress, intonation và rhythm."
+    difficulty: medium
+    tags: [pronunciation, band-descriptors, intelligibility]
+
+  - id: q5
+    type: single_choice
+    prompt: "Trong một câu trả lời Part 2 về dự án thất bại ở công ty, thí sinh mở đầu 'I am thrilled to shed light on an unforgettable journey that left an indelible mark on my mind' rồi chêm liên tiếp 'once in a blue moon', 'raining cats and dogs' và 'every cloud has a silver lining'. Hệ quả sát nhất lên điểm số là gì?"
+    options:
+      a: "Giảm đồng thời cả FC (lộ dấu hiệu học thuộc lòng, gãy nhịp tự nhiên giữa câu mẫu và lời nói thật) và LR (lệch văn phong/ngữ cảnh và dùng idiom thiếu chính xác)."
+      b: "Tăng mạnh LR lên Band 8.5 vì dùng được nhiều thành ngữ hiếm, còn FC không bị ảnh hưởng."
+      c: "Chỉ bị trừ điểm GRA vì thành ngữ thường làm câu dài hơn và dễ sai thì."
+      d: "Giám khảo bỏ qua câu mở đầu và chỉ chấm 90 giây giữa của Part 2."
+    answer: a
+    explanation: "Band 8 LR đòi hỏi dùng idiomatic language một cách khéo léo ('skilfully') để truyền đạt nghĩa chính xác và hợp style/collocation, trong khi FC đòi hỏi độ trôi chảy tự nhiên và phát triển ý mạch lạc. Nhồi opener kịch bản và idioms sai ngữ cảnh tạo ra độ chênh rõ rệt (truy xuất gượng, gãy nhịp) gây thiệt hại kép cho cả FC lẫn LR. Đáp án b sai vì số lượng idiom không bù đắp được sự thiếu tự nhiên và sai văn phong."
+    difficulty: medium
+    tags: [lexical-resource, fluency-coherence, idiomatic-language, memorized-templates]
+
+  - id: q6
+    type: single_choice
+    prompt: "Với câu hỏi Part 3 'How might rising housing costs change the way young adults plan their careers?', phương án mở đầu nào thể hiện đúng tầng diễn ngôn và register kỳ vọng ở Band 8.0+?"
+    options:
+      a: "Yes, renting in my neighborhood is super expensive right now, so last month I moved back in with my parents."
+      b: "First and foremost, it is an indisputable fact in modern society that housing is a double-edged sword for everyone."
+      c: "It'll probably push a lot of graduates to prioritize short-term earning potential over riskier passion projects, at least in major cities where living costs have outpaced entry-level pay."
+      d: "Actually, my friend works in banking and he bought a tiny apartment last year after saving for five years."
+    answer: c
+    explanation: "Đáp án c giữ đúng tầng thảo luận xã hội trừu tượng của Part 3, dùng hedging tự nhiên ('probably', 'at least in major cities'), và đưa ra lập luận phân tích cụ thể có cơ chế ('living costs have outpaced entry-level pay'). Đáp án a và d bị lỗi cá nhân hóa quá đà (chỉ kể chuyện bản thân/bạn bè thay vì phân tích xu hướng xã hội). Đáp án b dùng liên từ Writing cứng nhắc ('First and foremost'), khẳng định cực đoan ('indisputable fact') và nhét idiom sai nghĩa ('double-edged sword')."
+    difficulty: hard
+    tags: [speaking-parts, discourse-shift, hedging]
+
+  - id: q7
+    type: multi_choice
+    prompt: "Một học viên mục tiêu Band 8.0 đang kẹt ở hồ sơ Speaking FC 7 / LR 7 / GRA 7 / P 7. Hai hoạt động luyện tập nào dưới đây đánh trúng nút thắt theo đúng chuẩn Band Descriptors?"
+    options:
+      a: "Học thuộc lòng 50 idioms nâng cao rồi ép bản thân dùng tối thiểu 3 idioms trong mỗi bài nói Part 2."
+      b: "Ghi âm câu trả lời Part 3, gắn nhãn từng chỗ khựng là content-related hay language-related, rồi ghi âm lại ở tốc độ vừa phải với thought groups rõ ràng."
+      c: "Tập đọc to văn bản thật nhanh (~200 từ/phút) mỗi ngày để loại bỏ hoàn toàn mọi khoảng nghỉ."
+      d: "Luyện Part 2 bằng dàn ý tối đa 8-12 từ khóa theo trục thời gian và rèn collocations/hedging đúng ngữ cảnh cho các chủ đề xã hội ngoài chuyên môn."
+    answer: [b, d]
+    explanation: "b giúp chẩn đoán đúng bản chất hesitation (chìa khóa từ FC 7 -> 8) và sửa đồng thời chunking/stress-timing ở Pronunciation; d loại bỏ thói quen kịch bản học thuộc và nâng tính linh hoạt/chính xác (precision) của LR cùng mạch tự nhiên của FC. a gây phản tác dụng kép như phân tích ở câu 5; c đẩy người học vào bẫy speed-talking làm hỏng nhịp điệu và độ rõ ngữ âm."
+    difficulty: medium
+    tags: [fluency-coherence, lexical-resource, pronunciation, coaching]
+
+  - id: q8
+    type: short_answer
+    prompt: "Trong Public Speaking Band Descriptors (FC Band 8 và Band 9), thuật ngữ tiếng Anh chính xác dùng để chỉ kiểu ngắt nghỉ nhằm suy nghĩ về nội dung/ý tưởng (thay vì tìm từ vựng hay ngữ pháp) là gì?"
+    answer: ["content-related hesitation", "content-related", "content-related pausing", "hesitation is content-related"]
+    explanation: "Bản Public Speaking Band Descriptors cổ điển ghi ở Band 8 'hesitation is usually content-related and only rarely to search for language' và Band 9 'any hesitation is content-related rather than to find words or grammar' (bản PDF mở rộng hiện hành trên ielts.org diễn giải tương đương thành 'most is about content' / 'used only to prepare the content of the next utterance'). Phân biệt content-related hesitation với language-related hesitation (xuất hiện ở Band 7) là chìa khóa cốt lõi khi chẩn đoán độ trôi chảy."
+    difficulty: easy
+    tags: [fluency-coherence, hesitation-analysis, band-descriptors]
